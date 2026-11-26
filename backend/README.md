@@ -32,7 +32,7 @@ uvicorn app.main:app --reload
 python -m pytest
 ```
 
-## Endpoints (v0.1)
+## Endpoints (v0.3)
 
 | Method | Path | Auth | What it does |
 |---|---|---|---|
@@ -40,15 +40,44 @@ python -m pytest
 | POST | /auth/login | no | Get a token (FORM data: username=email, password) |
 | GET | /auth/me | yes | Current user profile |
 | PATCH | /auth/me | yes | Update weight, height, age, goal |
-| GET | /exercises | no | List of exercises (seeded on first run) |
+| GET | /exercises | no | Search the 876-exercise library: ?q=&muscle=&equipment=&limit=&offset= |
+| GET | /exercises/{id} | no | One exercise with instructions and image URLs |
+| GET | /exercises/{id}/last-session | yes | Your sets from last time (to pre-fill the workout form) |
+| GET | /exercises/{id}/progress | yes | Best estimated 1RM per day (for the chart) |
 | GET | /tools/1rm | no | 1RM calculator: ?weight_kg=100&reps=10&formula=epley |
-| POST | /workouts | yes | Log a workout with its sets |
+| POST | /workouts | yes | Log a workout with its sets (each set comes back with `is_pr`) |
 | GET | /workouts | yes | Your workout history |
 | DELETE | /workouts/{id} | yes | Delete one of your workouts |
-| GET | /exercises/{id}/progress | yes | Best 1RM per day (for the chart) |
+| GET | /stats/activity | yes | Training per day (for the heatmap): ?days=365 |
+| GET | /stats/muscle-volume | yes | Sets and volume per muscle group: ?days=7 |
+| GET | /foods | yes | Search foods (every word must match, English or Arabic): ?q=&mine=&limit=&offset= |
+| GET | /foods/{id} | yes | One food (values are per 100 g) |
+| POST | /foods | yes | Add your own food; only you can see and log it |
+| POST | /meals | yes | Log a meal: food_id, quantity_g, optional date and meal_type |
+| GET | /meals | yes | One day's meals plus totals: ?date=YYYY-MM-DD (default today) |
+| DELETE | /meals/{id} | yes | Delete one of your meal entries |
+| GET | /stats/nutrition | yes | Calories and macros per day: ?days=7 |
 | POST | /advice | yes | AI advice (MOCK for now) |
 
 Protected routes need the header: `Authorization: Bearer <token>`
+
+**PR rule:** a set gets `is_pr: true` only if its estimated 1RM beats your previous best for that
+exercise. The first time you ever do an exercise is not flagged.
+
+## Food data (USDA + your own local foods)
+
+1. Download the **CSV** versions of **Foundation Foods** and **SR Legacy** from https://fdc.nal.usda.gov/download-datasets
+2. Extract them into `backend/data/usda_raw/foundation/` and `backend/data/usda_raw/sr_legacy/`
+   (the `.csv` files can sit in a sub-folder; they are searched for). This folder is git-ignored.
+3. `python scripts/build_foods_seed.py` creates `data/foods_seed.json` (small; **commit this file**).
+4. `python scripts/import_foods.py` loads it into your database. Teammates just get it on first start.
+5. Local dishes: fill in `data/custom_foods.csv` (values **per 100 g**). Open it in Excel or Google Sheets and save as
+   **CSV UTF-8** so the Arabic stays correct. Rows with empty values are skipped. Then run `import_foods.py` again.
+
+Credit: food data from USDA FoodData Central (public domain, CC0).
+
+**If the database structure changes** (new columns), delete `ironcoach.db` and restart the server.
+That is fine during development because it only holds test data. We will add proper migrations later.
 
 ## Notes for the Flutter developer
 
@@ -68,14 +97,17 @@ app/
   schemas.py       request/response shapes
   security.py      password hashing + JWT tokens
   deps.py          "who is the logged-in user" helper
-  routers/         endpoints (auth, workouts, advice)
-  services/        business logic (one_rm.py)
+  routers/         endpoints (auth, workouts, foods, meals, stats, advice)
+  services/        business logic (one_rm, exercise_import, food_import, usda_build, nutrition)
+data/              bundled exercise library (free-exercise-db)
+scripts/           helper scripts (export_openapi.py)
 tests/             automated tests
 ```
 
 ## TODO
 
-- [ ] Meals + foods endpoints
+- [x] Exercise library import, last-session, PR flag, activity, muscle volume
+- [x] Foods, meal logging, nutrition stats (code done; waiting for the real USDA seed)
 - [ ] Real LLM call in /advice
 - [ ] Chat endpoint
 - [ ] Alembic migrations

@@ -6,29 +6,24 @@ from sqlalchemy import select
 
 from app import models
 from app.database import Base, SessionLocal, engine
-from app.routers import advice, auth, workouts
-
-SEED_EXERCISES = [
-    ("Barbell Back Squat", "legs"),
-    ("Romanian Deadlift", "hamstrings"),
-    ("Conventional Deadlift", "back"),
-    ("Barbell Bench Press", "chest"),
-    ("Incline Dumbbell Press", "chest"),
-    ("Overhead Press", "shoulders"),
-    ("Barbell Row", "back"),
-    ("Pull-Up", "back"),
-    ("Lat Pulldown", "back"),
-    ("Barbell Curl", "biceps"),
-    ("Triceps Pushdown", "triceps"),
-    ("Leg Press", "legs"),
-]
+from app.routers import advice, auth, foods, meals, stats, workouts
+from app.services.exercise_import import import_exercises
+from app.services.food_import import import_foods
 
 
 def seed_exercises() -> None:
+    """On first run (empty table) load the bundled exercise library."""
     with SessionLocal() as db:
         if db.scalar(select(models.Exercise.id).limit(1)) is None:
-            db.add_all(models.Exercise(name=n, muscle_group=g) for n, g in SEED_EXERCISES)
-            db.commit()
+            import_exercises(db)
+
+
+def seed_foods() -> None:
+    """On first run (empty table) load foods_seed.json (USDA) and custom_foods.csv, if present.
+    After building a new seed later, run: python scripts/import_foods.py"""
+    with SessionLocal() as db:
+        if db.scalar(select(models.Food.id).limit(1)) is None:
+            import_foods(db)
 
 
 @asynccontextmanager
@@ -36,10 +31,11 @@ async def lifespan(app: FastAPI):
     # Creates tables if missing. (Later we'll switch to Alembic migrations.)
     Base.metadata.create_all(bind=engine)
     seed_exercises()
+    seed_foods()
     yield
 
 
-app = FastAPI(title="IronCoach API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="IronCoach API", version="0.3.0", lifespan=lifespan)
 
 # Open CORS for development so the Flutter web/emulator can call the API.
 # Tighten this before any real deployment.
@@ -49,6 +45,9 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(workouts.router)
+app.include_router(foods.router)
+app.include_router(meals.router)
+app.include_router(stats.router)
 app.include_router(advice.router)
 
 

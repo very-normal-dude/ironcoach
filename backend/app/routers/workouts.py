@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app import models, schemas
@@ -14,8 +14,66 @@ router = APIRouter(tags=["workouts"])
 
 
 @router.get("/exercises", response_model=list[schemas.ExerciseOut])
-def list_exercises(db: Session = Depends(get_db)):
-    return db.scalars(select(models.Exercise).order_by(models.Exercise.name)).all()
+def list_exercises(
+    q: str | None = Query(default=None, max_length=100, description="search in the name"),
+    muscle: str | None = Query(default=None, description="exact muscle_group, e.g. chest"),
+    equipment: str | None = Query(default=None, description="exact equipment, e.g. barbell"),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+):
+    stmt = select(models.Exercise)
+    if q:
+        stmt = stmt.where(models.Exercise.name.ilike(f"%{q}%"))
+    if muscle:
+        stmt = stmt.where(models.Exercise.muscle_group == muscle.lower())
+    if equipment:
+        stmt = stmt.where(models.Exercise.equipment == equipment.lower())
+    stmt = stmt.order_by(models.Exercise.name).limit(limit).offset(offset)
+    return db.scalars(stmt).all()
+
+
+@router.get("/exercises/{exercise_id}", response_model=schemas.ExerciseDetail)
+def get_exercise(exercise_id: int, db: Session = Depends(get_db)):
+    exercise = db.get(models.Exercise, exercise_id)
+    if exercise is None:
+        raise HTTPException(status_code=404, detail="Exercise not found")
+    return exercise
+
+
+@router.get("/exercises/{exercise_id}/last-session", response_model=schemas.LastSessionOut)
+def last_session(
+    exercise_id: int,
+    user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Your sets from the most recent workout that included this exercise.
+    The app uses this to pre-fill weights and reps."""
+    if db.get(models.Exercise, exercise_id) is None:
+        raise HTTPException(status_code=404, detail="Exercise not found")
+
+    row = db.execute(
+        select(models.WorkoutSession.id, models.WorkoutSession.date)
+        .join(models.WorkoutSet, models.WorkoutSet.session_id == models.WorkoutSession.id)
+        .where(
+            models.WorkoutSession.user_id == user.id,
+            models.WorkoutSet.exercise_id == exercise_id,
+        )
+        .order_by(models.WorkoutSession.date.desc(), models.WorkoutSession.id.desc())
+        .limit(1)
+    ).first()
+    if row is None:
+        return schemas.LastSessionOut(date=None, sets=[])
+
+    sets = db.scalars(
+        select(models.WorkoutSet)
+        .where(
+            models.WorkoutSet.session_id == row.id,
+            models.WorkoutSet.exercise_id == exercise_id,
+        )
+        .order_by(models.WorkoutSet.id)
+    ).all()
+    return schemas.LastSessionOut(date=row.date, sets=sets)
 
 
 @router.get("/tools/1rm", response_model=schemas.OneRMResult)
@@ -45,18 +103,36 @@ def create_workout(
     if missing:
         raise HTTPException(status_code=404, detail=f"Unknown exercise id(s): {sorted(missing)}")
 
+    # Best estimated 1RM per exercise from the user's saved history. A set is a PR only if it
+    # beats a previous best. The very first time you do an exercise is NOT flagged as a PR.
+    best = dict(
+        db.execute(
+            select(models.WorkoutSet.exercise_id, func.max(models.WorkoutSet.estimated_1rm_kg))
+            .join(models.WorkoutSession, models.WorkoutSession.id == models.WorkoutSet.session_id)
+            .where(
+                models.WorkoutSession.user_id == user.id,
+                models.WorkoutSet.exercise_id.in_(exercise_ids),
+            )
+            .group_by(models.WorkoutSet.exercise_id)
+        ).all()
+    )
+
     session = models.WorkoutSession(
         user_id=user.id, date=data.date or date.today(), notes=data.notes
     )
     for s in data.sets:
+        estimate = estimate_1rm(s.weight_kg, s.reps)
+        previous = best.get(s.exercise_id)
         session.sets.append(
             models.WorkoutSet(
                 exercise_id=s.exercise_id,
                 weight_kg=s.weight_kg,
                 reps=s.reps,
-                estimated_1rm_kg=estimate_1rm(s.weight_kg, s.reps),
+                estimated_1rm_kg=estimate,
+                is_pr=previous is not None and estimate > previous,
             )
         )
+        best[s.exercise_id] = max(previous or 0, estimate)
     db.add(session)
     db.commit()
     db.refresh(session)

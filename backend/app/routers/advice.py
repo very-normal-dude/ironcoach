@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, selectinload
 from app import models
 from app.database import get_db
 from app.deps import get_current_user
+from app.services.nutrition import daily_nutrition
 
 router = APIRouter(prefix="/advice", tags=["advice"])
 
@@ -22,12 +23,21 @@ def build_user_summary(user: models.User, db: Session, days: int = 14) -> dict:
     ).all()
 
     best_by_exercise: dict[str, float] = {}
+    sets_per_muscle_group: dict[str, int] = {}
     total_sets = 0
     for session in sessions:
         for s in session.sets:
             total_sets += 1
             name = s.exercise.name
             best_by_exercise[name] = max(best_by_exercise.get(name, 0), s.estimated_1rm_kg)
+            group = s.exercise.muscle_group
+            sets_per_muscle_group[group] = sets_per_muscle_group.get(group, 0) + 1
+
+    eaten = daily_nutrition(db, user.id, since)
+    nutrition = {"days_with_meals_logged": len(eaten)}
+    if eaten:
+        nutrition["avg_daily_calories"] = round(sum(d["calories"] for d in eaten.values()) / len(eaten), 1)
+        nutrition["avg_daily_protein_g"] = round(sum(d["protein_g"] for d in eaten.values()) / len(eaten), 1)
 
     return {
         "goal": user.goal,
@@ -37,6 +47,8 @@ def build_user_summary(user: models.User, db: Session, days: int = 14) -> dict:
         "workouts_completed": len(sessions),
         "total_sets": total_sets,
         "best_estimated_1rm_kg": best_by_exercise,
+        "sets_per_muscle_group": sets_per_muscle_group,
+        "nutrition": nutrition,
     }
 
 

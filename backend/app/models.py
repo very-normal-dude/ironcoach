@@ -1,6 +1,6 @@
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -26,11 +26,21 @@ class User(Base):
 
 
 class Exercise(Base):
+    """Imported from free-exercise-db (public domain). See app/services/exercise_import.py."""
+
     __tablename__ = "exercises"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(100), unique=True)
-    muscle_group: Mapped[str] = mapped_column(String(50))
+    source_id: Mapped[str | None] = mapped_column(String(150), unique=True, index=True, nullable=True)
+    name: Mapped[str] = mapped_column(String(150), index=True)
+    muscle_group: Mapped[str] = mapped_column(String(50), index=True)  # = first primary muscle
+    equipment: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    level: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    category: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    primary_muscles: Mapped[list] = mapped_column(JSON, default=list)
+    secondary_muscles: Mapped[list] = mapped_column(JSON, default=list)
+    instructions: Mapped[list] = mapped_column(JSON, default=list)
+    images: Mapped[list] = mapped_column(JSON, default=list)  # relative paths
 
 
 class WorkoutSession(Base):
@@ -56,18 +66,27 @@ class WorkoutSet(Base):
     weight_kg: Mapped[float] = mapped_column(Float)
     reps: Mapped[int] = mapped_column(Integer)
     estimated_1rm_kg: Mapped[float] = mapped_column(Float)
+    is_pr: Mapped[bool] = mapped_column(Boolean, default=False)
 
     session: Mapped[WorkoutSession] = relationship(back_populates="sets")
     exercise: Mapped[Exercise] = relationship()
 
 
 class Food(Base):
-    """Nutrition values per 100 g."""
+    """Nutrition values per 100 g.
+
+    source: usda_foundation | usda_sr_legacy | custom (team-written seed) | user (created in the app)
+    owner_user_id is set only for foods a user created; those are visible only to that user.
+    """
 
     __tablename__ = "foods"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(150), index=True)
+    source: Mapped[str] = mapped_column(String(30), default="custom")
+    source_id: Mapped[str | None] = mapped_column(String(100), unique=True, index=True, nullable=True)
+    owner_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True, nullable=True)
+    name: Mapped[str] = mapped_column(String(250), index=True)
+    name_ar: Mapped[str | None] = mapped_column(String(250), nullable=True)
     calories: Mapped[float] = mapped_column(Float)
     protein_g: Mapped[float] = mapped_column(Float)
     carbs_g: Mapped[float] = mapped_column(Float)
@@ -82,5 +101,6 @@ class MealLog(Base):
     food_id: Mapped[int] = mapped_column(ForeignKey("foods.id"))
     quantity_g: Mapped[float] = mapped_column(Float)
     date: Mapped[date] = mapped_column(Date, default=date.today)
+    meal_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
 
     food: Mapped[Food] = relationship()

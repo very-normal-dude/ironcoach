@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     secret_key: str = "dev-only-change-me-use-a-long-random-string-in-env"
     access_token_expire_minutes: int = 60 * 24  # 1 day
     llm_api_key: str = ""
+    # Exercise images are hosted publicly by the free-exercise-db project (public domain).
+    exercise_image_base_url: str = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

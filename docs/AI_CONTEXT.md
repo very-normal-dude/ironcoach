@@ -6,20 +6,17 @@
 > memory of the project. Both AIs read the same file, so they stay in sync.
 
 ## 1. The project
-
 IronCoach is a mobile app (Flutter) that lets users log strength workouts and meals.
 A Python/FastAPI backend stores the data, calculates 1RM (one-rep max), and (later) sends a
 compact summary of the user's data to an LLM to produce personalised training and nutrition
 advice and a chat assistant. Future idea: rep counting with the camera.
 
 ## 2. Team split
-
-- Backend (Python, FastAPI, SQLAlchemy): [MADEAN]
-- Mobile app (Flutter, Dart): [NOUR]
-- Supervisor: [RYAD]
+- Backend (Python, FastAPI, SQLAlchemy): [NAME]
+- Mobile app (Flutter, Dart): [NAME]
+- Supervisor: [NAME]
 
 ## 3. Hard rules (AIs: follow these)
-
 1. Budget is $0. Suggest only free tools, free tiers, and free/open datasets. Never suggest paid plans.
 2. Never commit secrets (.env, API keys). Real keys live only in each developer's local `.env`.
 3. The API contract is the source of truth: `docs/openapi.json` (generated from the backend code)
@@ -28,66 +25,99 @@ advice and a chat assistant. Future idea: rep counting with the camera.
    who coordinates with the other developer. Then update this file and regenerate openapi.json.
 5. Mobile and backend developers work in separate folders (`mobile/`, `backend/`) to avoid merge conflicts.
 6. Before writing code that touches data, check Section 5 (Glossary) and use those exact names.
+7. Adding a new field to a response is safe. Renaming or removing one breaks the other developer.
 
 ## 4. Naming conventions
-
-| Thing                      | Convention                                      | Example                                             |
-| -------------------------- | ----------------------------------------------- | --------------------------------------------------- |
-| JSON fields and DB columns | snake_case                                      | `muscle_group`, `weight_kg`                         |
-| Units                      | always in the field name                        | `weight_kg`, `height_cm`, `quantity_g`, `protein_g` |
-| IDs                        | integers                                        | `"exercise_id": 4`                                  |
-| Dates                      | ISO string `YYYY-MM-DD`                         | `"2026-10-26"`                                      |
-| Date-times                 | ISO 8601, UTC                                   | `"2026-10-26T14:30:00Z"`                            |
-| Endpoint paths             | plural nouns, lowercase                         | `/workouts`, `/exercises`                           |
-| Errors                     | JSON `{"detail": "message"}`                    | 401, 404, 409, 422                                  |
-| Dart classes               | PascalCase, same noun as backend                | `Workout`, `WorkoutSet`, `Exercise`                 |
-| Dart fields                | camelCase, mapped from snake_case in `fromJson` | `estimated1rmKg` <- `estimated_1rm_kg`              |
+| Thing | Convention | Example |
+|---|---|---|
+| JSON fields and DB columns | snake_case | `muscle_group`, `weight_kg` |
+| Units | always in the field name | `weight_kg`, `height_cm`, `quantity_g`, `protein_g`, `volume_kg` |
+| IDs | integers | `"exercise_id": 4` |
+| Dates | ISO string `YYYY-MM-DD` | `"2026-10-26"` |
+| Date-times | ISO 8601, UTC | `"2026-10-26T14:30:00Z"` |
+| Endpoint paths | plural nouns, lowercase | `/workouts`, `/exercises` |
+| Errors | JSON `{"detail": "message"}` | 401, 404, 409, 422 |
+| Dart classes | PascalCase, same noun as backend | `Workout`, `WorkoutSet`, `Exercise` |
+| Dart fields | camelCase, mapped from snake_case in `fromJson` | `estimated1rmKg` <- `estimated_1rm_kg` |
 
 ## 5. Glossary: one name per concept
+| Concept | DB table | API name / field | Dart class |
+|---|---|---|---|
+| User | users | `/auth/me`, `user` | `User` |
+| Exercise (876 in library) | exercises | `/exercises`, `exercise_id`, `muscle_group`, `equipment`, `level`, `category` | `Exercise` (list) / `ExerciseDetail` |
+| Exercise detail extras | exercises | `primary_muscles`, `secondary_muscles`, `instructions`, `image_urls`, `thumbnail_url` | `ExerciseDetail` |
+| Workout (one gym session) | workout_sessions | `/workouts`, `workout` | `Workout` |
+| Set (one set inside a workout) | workout_sets | `sets[]`, `weight_kg`, `reps` | `WorkoutSet` |
+| Estimated one-rep max | column on workout_sets | `estimated_1rm_kg` | `estimated1rmKg` |
+| Personal record flag | column on workout_sets | `is_pr` | `isPr` |
+| Last session (pre-fill) | computed | `/exercises/{id}/last-session` -> `{date, sets[]}` | `LastSession` |
+| Activity day (heatmap) | computed | `/stats/activity` -> `{date, workouts, sets, volume_kg}` | `ActivityDay` |
+| Muscle volume | computed | `/stats/muscle-volume` -> `{muscle_group, sets, volume_kg}` | `MuscleVolume` |
+| Food (values per 100 g) | foods | `name`, `name_ar`, `calories`, `protein_g`, `carbs_g`, `fat_g`, `source` | `Food` |
+| Meal log entry | meal_logs | `/meals`, `food_id`, `quantity_g`, `meal_type`, `nutrition` (for the amount eaten) | `MealLog` |
+| Meal type | meal_logs.meal_type | `breakfast`, `lunch`, `dinner`, `snack` (or null) | `MealType` |
+| Day of meals | computed | `/meals?date=` -> `{date, totals, entries[]}` | `DayMeals` |
+| Nutrition per day | computed | `/stats/nutrition` -> `{date, calories, protein_g, carbs_g, fat_g, meals}` | `NutritionDay` |
+| User goal | users.goal | `goal` (e.g. `build_muscle`) | `goal` |
 
-| Concept                        | DB table               | API name / field                            | Dart class       |
-| ------------------------------ | ---------------------- | ------------------------------------------- | ---------------- |
-| User                           | users                  | `/auth/me`, `user`                          | `User`           |
-| Exercise                       | exercises              | `/exercises`, `exercise_id`, `muscle_group` | `Exercise`       |
-| Workout (one gym session)      | workout_sessions       | `/workouts`, `workout`                      | `Workout`        |
-| Set (one set inside a workout) | workout_sets           | `sets[]`, `weight_kg`, `reps`               | `WorkoutSet`     |
-| Estimated one-rep max          | column on workout_sets | `estimated_1rm_kg`                          | `estimated1rmKg` |
-| Food (values per 100 g)        | foods                  | `calories`, `protein_g`, `carbs_g`, `fat_g` | `Food`           |
-| Meal log entry                 | meal_logs              | `food_id`, `quantity_g`                     | `MealLog`        |
-| User goal                      | users.goal             | `goal` (e.g. `build_muscle`)                | `goal`           |
+Muscle names are lowercase strings from the library, e.g. `chest`, `quadriceps`, `lats`, `middle back`.
+`muscle_group` = the exercise's first primary muscle.
 
 ## 6. Auth
-
-- `POST /auth/register`: JSON `{email, password}`
+- `POST /auth/register`: JSON `{email, password}` (password 8 to 64 characters)
 - `POST /auth/login`: **form-encoded** (not JSON): `username` (the email) and `password`. Returns `{access_token, token_type}`
 - All protected routes need header: `Authorization: Bearer <access_token>`
 - Android emulator reaches the backend at `http://10.0.2.2:8000` (not localhost).
 
-## 7. Endpoints (v0.1). Full details in docs/openapi.json
+## 7. Endpoints (v0.3). Full details in docs/openapi.json
+| Method | Path | Auth |
+|---|---|---|
+| POST | /auth/register | no |
+| POST | /auth/login | no |
+| GET / PATCH | /auth/me | yes |
+| GET | /exercises?q=&muscle=&equipment=&limit=&offset= (default limit 50, max 200) | no |
+| GET | /exercises/{id} | no |
+| GET | /exercises/{id}/last-session | yes |
+| GET | /exercises/{id}/progress | yes |
+| GET | /tools/1rm?weight_kg=&reps=&formula= | no |
+| POST / GET | /workouts | yes |
+| DELETE | /workouts/{id} | yes |
+| GET | /stats/activity?days=365 | yes |
+| GET | /stats/muscle-volume?days=7 | yes |
+| GET | /foods?q=&mine=&limit=&offset= (default limit 30, max 100) | yes |
+| GET | /foods/{id} | yes |
+| POST | /foods | yes |
+| POST | /meals | yes |
+| GET | /meals?date=YYYY-MM-DD | yes |
+| DELETE | /meals/{id} | yes |
+| GET | /stats/nutrition?days=7 | yes |
+| POST | /advice (MOCK for now) | yes |
 
-| Method      | Path                                 | Auth |
-| ----------- | ------------------------------------ | ---- |
-| POST        | /auth/register                       | no   |
-| POST        | /auth/login                          | no   |
-| GET / PATCH | /auth/me                             | yes  |
-| GET         | /exercises                           | no   |
-| GET         | /tools/1rm?weight_kg=&reps=&formula= | no   |
-| POST / GET  | /workouts                            | yes  |
-| DELETE      | /workouts/{id}                       | yes  |
-| GET         | /exercises/{id}/progress             | yes  |
-| POST        | /advice (MOCK for now)               | yes  |
+Rules the app can rely on:
+- **PR rule:** `is_pr` is true only when a set's `estimated_1rm_kg` beats the user's previous best for
+  that exercise (across all saved history). The first time an exercise is ever done is NOT a PR.
+- **Reps** must be 1 to 30 (1RM formulas are unreliable above that). `weight_kg` must be > 0.
+- **Activity** only returns days that had training. Missing days mean zero.
+- **Food values are per 100 g.** A meal entry's `nutrition` is already scaled to `quantity_g`; do not scale it again.
+- **Food search** matches every word in any order, in the English or Arabic name. Users can add private foods with `POST /foods`.
+- **Meals:** `quantity_g` must be > 0 and <= 5000. `date` defaults to today. Days without meals are missing from stats.
+- **Images** are hosted by the free-exercise-db project; the API returns full `https://` URLs.
+- Exercise list returns a SHORT version; call `/exercises/{id}` for instructions and all images.
 
 ## 8. Status
-
-- [x] Backend skeleton: auth, workouts, 1RM, progress, mock advice, 13 tests passing
-- [ ] Exercise library import (free-exercise-db, public domain)
-- [ ] Foods + meal logging (USDA FoodData Central, CC0)
+- [x] Backend: auth, workouts, 1RM, progress, mock advice
+- [x] Exercise library (876, free-exercise-db), search/filter, detail
+- [x] Last-session pre-fill, PR flag, activity heatmap data, muscle volume
+- [x] Foods, meal logging, nutrition stats (code + tests done)
+- [ ] Build the real USDA seed (`scripts/build_foods_seed.py`) and fill `backend/data/custom_foods.csv`
 - [ ] Real LLM call in /advice (free-tier provider)
 - [ ] Chat endpoint
 - [ ] Flutter screens: [fill in]
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
-
+- 2026-11-26: Foods and meals added. Food search matches all words in any order (English or Arabic). USDA seed is built by script from raw CSVs (raw folder git-ignored, seed file committed). Local dishes live in backend/data/custom_foods.csv.
+- 2026-10-28: Exercise library bundled as backend/data/free_exercise_db.json and loaded on first start. If model columns change in development, delete backend/ironcoach.db and restart.
+- 2026-10-28: Added is_pr, last-session, /stats/activity, /stats/muscle-volume (ideas inspired by openGym; none of its code or images used).
 - 2026-10-26: Budget is $0. SQLite for development; PostgreSQL optional later.
 - 2026-10-26: Exercise data source = free-exercise-db (Unlicense). Food data = USDA FoodData Central (CC0).
 - 2026-10-26: openGym (AGPL v3) is used for ideas only. We do not copy its code or its images.

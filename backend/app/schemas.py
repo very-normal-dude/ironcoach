@@ -1,6 +1,14 @@
 from datetime import date as date_type
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field, model_validator
+
+from app.config import settings
+
+
+def image_url(relative_path: str) -> str:
+    return f"{settings.exercise_image_base_url.rstrip('/')}/{relative_path}"
 
 
 # ---------- Auth / users ----------
@@ -34,11 +42,36 @@ class Token(BaseModel):
 
 # ---------- Exercises ----------
 class ExerciseOut(BaseModel):
+    """Short version, used in lists."""
+
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     name: str
     muscle_group: str
+    equipment: str | None = None
+    level: str | None = None
+    category: str | None = None
+    images: list[str] = Field(default_factory=list, exclude=True)  # internal; not sent
+
+    @computed_field
+    @property
+    def thumbnail_url(self) -> str | None:
+        return image_url(self.images[0]) if self.images else None
+
+
+class ExerciseDetail(ExerciseOut):
+    """Full version, used for one exercise."""
+
+    source_id: str | None = None
+    primary_muscles: list[str] = Field(default_factory=list)
+    secondary_muscles: list[str] = Field(default_factory=list)
+    instructions: list[str] = Field(default_factory=list)
+
+    @computed_field
+    @property
+    def image_urls(self) -> list[str]:
+        return [image_url(path) for path in self.images]
 
 
 # ---------- Workouts ----------
@@ -62,6 +95,7 @@ class SetOut(BaseModel):
     weight_kg: float
     reps: int
     estimated_1rm_kg: float
+    is_pr: bool = False
 
 
 class WorkoutOut(BaseModel):
@@ -83,3 +117,103 @@ class OneRMResult(BaseModel):
     reps: int
     formula: str
     estimated_1rm_kg: float
+
+
+class LastSessionSet(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    weight_kg: float
+    reps: int
+
+
+class LastSessionOut(BaseModel):
+    date: date_type | None  # null when the user has never done this exercise
+    sets: list[LastSessionSet]
+
+
+# ---------- Stats ----------
+class ActivityDay(BaseModel):
+    date: date_type
+    workouts: int
+    sets: int
+    volume_kg: float  # sum of weight_kg * reps
+
+
+class MuscleVolume(BaseModel):
+    muscle_group: str
+    sets: int
+    volume_kg: float
+
+
+# ---------- Foods and meals ----------
+MealType = Literal["breakfast", "lunch", "dinner", "snack"]
+
+
+class FoodOut(BaseModel):
+    """Nutrition values are per 100 g."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    name_ar: str | None = None
+    calories: float
+    protein_g: float
+    carbs_g: float
+    fat_g: float
+    source: str
+
+
+class FoodCreate(BaseModel):
+    """A food the user adds themselves. Values are per 100 g."""
+
+    name: str = Field(min_length=1, max_length=250)
+    name_ar: str | None = Field(default=None, max_length=250)
+    calories: float = Field(ge=0, le=900)
+    protein_g: float = Field(ge=0, le=100)
+    carbs_g: float = Field(ge=0, le=100)
+    fat_g: float = Field(ge=0, le=100)
+
+    @model_validator(mode="after")
+    def macros_fit_in_100g(self):
+        if self.protein_g + self.carbs_g + self.fat_g > 100.5:
+            raise ValueError("protein_g + carbs_g + fat_g cannot exceed 100 per 100 g")
+        return self
+
+
+class Macros(BaseModel):
+    calories: float
+    protein_g: float
+    carbs_g: float
+    fat_g: float
+
+
+class MealCreate(BaseModel):
+    food_id: int
+    quantity_g: float = Field(gt=0, le=5000)
+    date: date_type | None = None  # defaults to today
+    meal_type: MealType | None = None
+
+
+class MealLogOut(BaseModel):
+    id: int
+    date: date_type
+    meal_type: MealType | None
+    quantity_g: float
+    food: FoodOut
+    nutrition: Macros  # for the amount eaten (not per 100 g)
+
+
+class DayMealsOut(BaseModel):
+    date: date_type
+    totals: Macros
+    entries: list[MealLogOut]
+
+
+class NutritionDay(BaseModel):
+    date: date_type
+    calories: float
+    protein_g: float
+    carbs_g: float
+    fat_g: float
+    meals: int
