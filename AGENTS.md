@@ -24,10 +24,13 @@ Running from the repo root fails with `No module named 'app'`.
 - `POST /auth/login` takes FORM data (`username` = the email, `password`), not JSON.
 - Never rename or remove an API field. Adding fields is safe. Use the exact names in the glossary of
   `docs/AI_CONTEXT.md` (snake_case, units in field names such as `weight_kg`).
-- `POST /advice` returns MOCK text. The real LLM call is not implemented yet.
+- `/advice` and `/chat` call any OpenAI-compatible provider configured in `backend/.env` (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`).
+  Without them they return demo text with `is_mock: true`. The tests use a fake transport and must never call a real provider.
 
 - Food values are per 100 g. Raw USDA downloads in `backend/data/usda_raw/` are git-ignored; `backend/data/foods_seed.json` is committed.
 - Edit `backend/data/custom_foods.csv` only as UTF-8 (Arabic names); rows with empty values are skipped on import.
+
+- Tests must not depend on the developer's real data files: the test client fixture never seeds foods (each test adds its own).
 
 ## Rules
 - Budget is $0: suggest only free tools, free tiers, and open datasets.

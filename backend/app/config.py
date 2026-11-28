@@ -7,7 +7,15 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./ironcoach.db"
     secret_key: str = "dev-only-change-me-use-a-long-random-string-in-env"
     access_token_expire_minutes: int = 60 * 24  # 1 day
+    # --- AI provider (any OpenAI-compatible chat API: Gemini, Groq, OpenRouter, ...) ---
+    # The AI features need ALL of: llm_api_key, llm_model, llm_base_url. Without them /advice and /chat
+    # answer with clearly marked demo text (is_mock = true) and cost nothing.
     llm_api_key: str = ""
+    llm_model: str = ""  # copy a model name from your provider's dashboard (names change often)
+    llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    llm_timeout_seconds: float = 30
+    # Free tiers are small, so each user gets a daily allowance of AI requests (resets when the server restarts).
+    ai_requests_per_user_per_day: int = 20
     # Exercise images are hosted publicly by the free-exercise-db project (public domain).
     exercise_image_base_url: str = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises"
 

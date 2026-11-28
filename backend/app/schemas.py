@@ -1,8 +1,8 @@
 from datetime import date as date_type
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, computed_field, model_validator
 
 from app.config import settings
 
@@ -217,3 +217,28 @@ class NutritionDay(BaseModel):
     carbs_g: float
     fat_g: float
     meals: int
+
+
+# ---------- AI coach ----------
+ChatText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+
+
+class AdviceOut(BaseModel):
+    summary: dict  # the data summary the AI was given (no email or name)
+    advice: str
+    is_mock: bool  # true = demo text because no AI provider is configured
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: ChatText
+
+
+class ChatRequest(BaseModel):
+    message: ChatText
+    history: list[ChatTurn] = Field(default_factory=list, max_length=20)  # earlier turns; the last 10 are used
+
+
+class ChatOut(BaseModel):
+    reply: str
+    is_mock: bool

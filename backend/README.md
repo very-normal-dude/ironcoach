@@ -32,7 +32,7 @@ uvicorn app.main:app --reload
 python -m pytest
 ```
 
-## Endpoints (v0.3)
+## Endpoints (v0.4)
 
 | Method | Path | Auth | What it does |
 |---|---|---|---|
@@ -50,19 +50,37 @@ python -m pytest
 | DELETE | /workouts/{id} | yes | Delete one of your workouts |
 | GET | /stats/activity | yes | Training per day (for the heatmap): ?days=365 |
 | GET | /stats/muscle-volume | yes | Sets and volume per muscle group: ?days=7 |
-| GET | /foods | yes | Search foods (every word must match, English or Arabic): ?q=&mine=&limit=&offset= |
+| GET | /foods | yes | Search foods (every word must match, English or Arabic): ?q=&mine=&limit=&offset=. Your most-logged foods come first; with no `q` it is your frequent-foods list |
 | GET | /foods/{id} | yes | One food (values are per 100 g) |
 | POST | /foods | yes | Add your own food; only you can see and log it |
 | POST | /meals | yes | Log a meal: food_id, quantity_g, optional date and meal_type |
 | GET | /meals | yes | One day's meals plus totals: ?date=YYYY-MM-DD (default today) |
 | DELETE | /meals/{id} | yes | Delete one of your meal entries |
 | GET | /stats/nutrition | yes | Calories and macros per day: ?days=7 |
-| POST | /advice | yes | AI advice (MOCK for now) |
+| POST | /advice | yes | AI coaching advice from your last 14 days: ?lang=en or ar. Demo text (`is_mock: true`) until a provider is configured |
+| POST | /chat | yes | Talk to the AI coach: `{message, history[]}`, ?lang=auto, en or ar. The app keeps the history; the last 10 turns are used |
 
 Protected routes need the header: `Authorization: Bearer <token>`
 
 **PR rule:** a set gets `is_pr: true` only if its estimated 1RM beats your previous best for that
 exercise. The first time you ever do an exercise is not flagged.
+
+## Connecting a free AI provider (optional)
+
+Without this, `/advice` and `/chat` work but return clearly marked demo text (`is_mock: true`).
+
+1. Get a free API key: Google Gemini at aistudio.google.com, Groq at console.groq.com/keys, or OpenRouter at openrouter.ai/keys.
+2. Open your real `backend/.env` file (not `.env.example`) and fill in three lines (the addresses are in `.env.example`):
+   `LLM_BASE_URL`, `LLM_MODEL` (copy a model name from the provider's own list and check it is on the free tier) and `LLM_API_KEY`.
+3. Restart the server and try **POST /advice** in `/docs`. `is_mock` should now be `false`.
+
+Notes:
+- All three providers use the same OpenAI-compatible format, so switching provider only means changing those three lines.
+- Free tiers are small and their limits change. Each user gets `AI_REQUESTS_PER_USER_PER_DAY` requests a day (default 20, resets when the server restarts).
+- The key lives only in `.env`. Never commit it, paste it in a chat, or put it in a screenshot.
+- The AI only receives a summary (goal, weight, age, 1RMs, sets per muscle, average calories). No email, no name.
+- Errors the app should handle: **429** (daily allowance or provider quota used up), **502** (provider rejected the request or sent a bad answer), **504** (provider too slow).
+- The tests never call a real provider, so `python -m pytest` needs no key and never uses the one in your `.env`.
 
 ## Food data (USDA + your own local foods)
 
@@ -108,6 +126,5 @@ tests/             automated tests
 
 - [x] Exercise library import, last-session, PR flag, activity, muscle volume
 - [x] Foods, meal logging, nutrition stats (code done; waiting for the real USDA seed)
-- [ ] Real LLM call in /advice
-- [ ] Chat endpoint
+- [x] Real LLM call in /advice and /chat (code + tests done; waiting for a provider key)
 - [ ] Alembic migrations

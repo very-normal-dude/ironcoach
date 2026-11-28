@@ -52,6 +52,8 @@ advice and a chat assistant. Future idea: rep counting with the camera.
 | Personal record flag | column on workout_sets | `is_pr` | `isPr` |
 | Last session (pre-fill) | computed | `/exercises/{id}/last-session` -> `{date, sets[]}` | `LastSession` |
 | Activity day (heatmap) | computed | `/stats/activity` -> `{date, workouts, sets, volume_kg}` | `ActivityDay` |
+| AI advice | computed | `/advice` -> `{summary, advice, is_mock}` | `AdviceResult` |
+| AI chat | request/response | `/chat` -> `{reply, is_mock}`, body `{message, history[{role, content}]}` | `ChatReply`, `ChatTurn` |
 | Muscle volume | computed | `/stats/muscle-volume` -> `{muscle_group, sets, volume_kg}` | `MuscleVolume` |
 | Food (values per 100 g) | foods | `name`, `name_ar`, `calories`, `protein_g`, `carbs_g`, `fat_g`, `source` | `Food` |
 | Meal log entry | meal_logs | `/meals`, `food_id`, `quantity_g`, `meal_type`, `nutrition` (for the amount eaten) | `MealLog` |
@@ -69,7 +71,7 @@ Muscle names are lowercase strings from the library, e.g. `chest`, `quadriceps`,
 - All protected routes need header: `Authorization: Bearer <access_token>`
 - Android emulator reaches the backend at `http://10.0.2.2:8000` (not localhost).
 
-## 7. Endpoints (v0.3). Full details in docs/openapi.json
+## 7. Endpoints (v0.4). Full details in docs/openapi.json
 | Method | Path | Auth |
 |---|---|---|
 | POST | /auth/register | no |
@@ -91,7 +93,8 @@ Muscle names are lowercase strings from the library, e.g. `chest`, `quadriceps`,
 | GET | /meals?date=YYYY-MM-DD | yes |
 | DELETE | /meals/{id} | yes |
 | GET | /stats/nutrition?days=7 | yes |
-| POST | /advice (MOCK for now) | yes |
+| POST | /advice?lang=en or ar | yes |
+| POST | /chat?lang=auto, en or ar | yes |
 
 Rules the app can rely on:
 - **PR rule:** `is_pr` is true only when a set's `estimated_1rm_kg` beats the user's previous best for
@@ -100,7 +103,14 @@ Rules the app can rely on:
 - **Activity** only returns days that had training. Missing days mean zero.
 - **Food values are per 100 g.** A meal entry's `nutrition` is already scaled to `quantity_g`; do not scale it again.
 - **Food search** matches every word in any order, in the English or Arabic name. Users can add private foods with `POST /foods`.
+  Result order: (1) foods this user logs most often, (2) names that start with the first search word, (3) own/team foods, then USDA Foundation,
+  then USDA SR Legacy, (4) whole foods with raw/cooked etc. before processed items, (5) shorter names. With NO search text, `GET /foods`
+  returns the user's frequent foods first, so the app can use it as a "my foods" list.
 - **Meals:** `quantity_g` must be > 0 and <= 5000. `date` defaults to today. Days without meals are missing from stats.
+- **AI coach:** `POST /advice` returns `{summary, advice, is_mock}`; `POST /chat` takes `{message, history[]}` (roles `user` or `assistant`,
+  max 1000 characters each, at most 20 turns, the last 10 are used) and returns `{reply, is_mock}`. The server keeps no chat history: the app stores it.
+  `is_mock: true` means demo text because no AI provider is configured; the app should show it as a demo, not as advice.
+  Errors the app must handle: 429 (daily allowance or provider quota), 502 (provider problem), 504 (provider too slow). `detail` is safe to show to the user.
 - **Images** are hosted by the free-exercise-db project; the API returns full `https://` URLs.
 - Exercise list returns a SHORT version; call `/exercises/{id}` for instructions and all images.
 
@@ -110,11 +120,13 @@ Rules the app can rely on:
 - [x] Last-session pre-fill, PR flag, activity heatmap data, muscle volume
 - [x] Foods, meal logging, nutrition stats (code + tests done)
 - [ ] Build the real USDA seed (`scripts/build_foods_seed.py`) and fill `backend/data/custom_foods.csv`
-- [ ] Real LLM call in /advice (free-tier provider)
-- [ ] Chat endpoint
+- [x] Real LLM call in /advice and a /chat endpoint (provider-agnostic, code + 55 tests done)
+- [ ] Choose a free provider, get a key, put it in backend/.env, and try it for real
 - [ ] Flutter screens: [fill in]
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+- 2026-11-27: AI layer built to talk to ANY OpenAI-compatible provider (Gemini, Groq, OpenRouter) via LLM_BASE_URL, LLM_MODEL and LLM_API_KEY in .env, so the provider is not fixed yet. Without them /advice and /chat return demo text (is_mock true). Daily allowance per user (default 20). Chat history is kept by the app, not the server. The model only sees a data summary, never email or name.
+- 2026-11-27: Food search ranking changed from "shortest name first" to the order above, because plain `chicken` returned `Fat, chicken` and `Gravy, chicken, dry` first. One-word searches are still broad; two words (`chicken breast`) are precise.
 - 2026-11-26: Foods and meals added. Food search matches all words in any order (English or Arabic). USDA seed is built by script from raw CSVs (raw folder git-ignored, seed file committed). Local dishes live in backend/data/custom_foods.csv.
 - 2026-10-28: Exercise library bundled as backend/data/free_exercise_db.json and loaded on first start. If model columns change in development, delete backend/ironcoach.db and restart.
 - 2026-10-28: Added is_pr, last-session, /stats/activity, /stats/muscle-volume (ideas inspired by openGym; none of its code or images used).

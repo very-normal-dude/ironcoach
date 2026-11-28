@@ -113,3 +113,30 @@ def test_macro_sanity_check():
     assert macros_look_valid(165, 31, 0, 3.6) is None
     assert macros_look_valid(1000, 1, 1, 1) is not None
     assert macros_look_valid(100, 60, 60, 10) is not None
+
+
+def test_import_foods_with_missing_files_does_nothing(tmp_path):
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(bind=engine)
+    with sessionmaker(bind=engine)() as db:
+        report = import_foods(db, tmp_path / "no_seed.json", tmp_path / "no_custom.csv")
+    assert report == {"added": 0, "updated": 0, "skipped": []}
+
+
+def test_startup_seeding_only_runs_on_an_empty_foods_table(monkeypatch):
+    from app import main
+
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(bind=engine)
+    monkeypatch.setattr(main, "SessionLocal", sessionmaker(bind=engine))
+    calls = []
+    monkeypatch.setattr(main, "import_foods", lambda db: calls.append("import"))  # never reads the real files
+
+    main.seed_foods()
+    assert calls == ["import"]                                   # empty table: seeds
+
+    with main.SessionLocal() as db:
+        db.add(models.Food(name="Egg", calories=143, protein_g=12.6, carbs_g=0.7, fat_g=9.5, source="custom"))
+        db.commit()
+    main.seed_foods()
+    assert calls == ["import"]                                   # table has foods: left alone

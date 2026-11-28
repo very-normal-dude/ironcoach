@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from app import models
 from app.database import Base, SessionLocal, engine
-from app.routers import advice, auth, foods, meals, stats, workouts
+from app.routers import advice, auth, chat, foods, meals, stats, workouts
 from app.services.exercise_import import import_exercises
 from app.services.food_import import import_foods
 
@@ -35,7 +35,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="IronCoach API", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="IronCoach API", version="0.4.0", lifespan=lifespan)
 
 # Open CORS for development so the Flutter web/emulator can call the API.
 # Tighten this before any real deployment.
@@ -49,6 +49,7 @@ app.include_router(foods.router)
 app.include_router(meals.router)
 app.include_router(stats.router)
 app.include_router(advice.router)
+app.include_router(chat.router)
 
 
 @app.get("/health", tags=["meta"])

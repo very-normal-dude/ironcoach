@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "IronCoach API",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "paths": {
     "/auth/register": {
@@ -625,7 +625,7 @@
           "foods"
         ],
         "summary": "List Foods",
-        "description": "Search foods. Every word must appear in the English or Arabic name, in any order,\nso 'chicken breast' finds 'Chicken, broilers or fryers, breast, cooked'.",
+        "description": "Search foods. Every word must appear in the English or Arabic name, in any order,\nso 'chicken breast' finds 'Chicken, broilers or fryers, breast, cooked'.\n\nResults are ordered by, in this order:\n1. foods YOU log most often (so your usual foods come first; with no search text this is\n   your frequent-foods list),\n2. names that start with the first search word ('Chicken, ...' before 'Gravy, chicken'),\n3. source: your own and team-written foods, then USDA Foundation, then USDA SR Legacy,\n4. whole foods with a state such as raw or cooked, before processed items,\n5. shorter names, then alphabetical.",
         "operationId": "list_foods_foods_get",
         "security": [
           {
@@ -1121,22 +1121,119 @@
           "advice"
         ],
         "summary": "Get Advice",
+        "description": "Coaching advice for the coming week, based on the last 14 days of training and meals.\n\nWithout an AI provider configured (see .env) this returns demo text with is_mock = true.",
         "operationId": "get_advice_advice_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en",
+                "ar"
+              ],
+              "type": "string",
+              "description": "language of the advice",
+              "default": "en",
+              "title": "Lang"
+            },
+            "description": "language of the advice"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AdviceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }
-        },
+        }
+      }
+    },
+    "/chat": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Chat",
+        "description": "Talk to the AI coach. The server keeps no chat history: the app sends the earlier turns\nin `history` (oldest first) and only the last 10 are used.",
+        "operationId": "chat_chat_post",
         "security": [
           {
             "OAuth2PasswordBearer": []
           }
-        ]
+        ],
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en",
+                "ar",
+                "auto"
+              ],
+              "type": "string",
+              "description": "auto = answer in the user's language",
+              "default": "auto",
+              "title": "Lang"
+            },
+            "description": "auto = answer in the user's language"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/health": {
@@ -1189,6 +1286,30 @@
           "volume_kg"
         ],
         "title": "ActivityDay"
+      },
+      "AdviceOut": {
+        "properties": {
+          "summary": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Summary"
+          },
+          "advice": {
+            "type": "string",
+            "title": "Advice"
+          },
+          "is_mock": {
+            "type": "boolean",
+            "title": "Is Mock"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "advice",
+          "is_mock"
+        ],
+        "title": "AdviceOut"
       },
       "Body_login_auth_login_post": {
         "properties": {
@@ -1248,6 +1369,71 @@
           "password"
         ],
         "title": "Body_login_auth_login_post"
+      },
+      "ChatOut": {
+        "properties": {
+          "reply": {
+            "type": "string",
+            "title": "Reply"
+          },
+          "is_mock": {
+            "type": "boolean",
+            "title": "Is Mock"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reply",
+          "is_mock"
+        ],
+        "title": "ChatOut"
+      },
+      "ChatRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ChatTurn"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ChatRequest"
+      },
+      "ChatTurn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatTurn"
       },
       "DayMealsOut": {
         "properties": {
