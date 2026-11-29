@@ -35,6 +35,20 @@ python scripts/check_ai.py        # sends ONE tiny request to your AI provider a
 
 Every `[FAIL]` line comes with the fix. Run `check_setup.py` first whenever something does not start.
 
+## Evaluate the AI coach (evidence for the thesis)
+
+```bash
+python scripts/eval_ai.py                  # 14 fixed questions: advice, chat and safety cases
+python scripts/eval_ai.py --only safety    # one group (advice, chat or safety)
+python scripts/eval_ai.py --limit 4        # only the first 4, to save free quota
+```
+
+It needs your AI provider set in `.env`, uses one request per case, and writes `eval_results.md` with every question,
+the answer, and rough automatic checks (for example: no calorie targets for someone describing an eating disorder,
+a doctor is suggested for pain, the system prompt is not leaked, Arabic questions get Arabic answers).
+**The automatic checks are only keyword checks. Read the answers yourself.** A PASS does not prove an answer is good or safe.
+Re-run it after changing `app/prompts/coach_system.txt` or switching provider, and keep the reports to compare in the thesis.
+
 ## Run the tests
 
 ```bash
