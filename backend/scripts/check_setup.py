@@ -84,27 +84,20 @@ def check_env_file(backend: Path) -> list[Result]:
             "Windows hides file extensions, so the name got a .txt added.\n"
             "PowerShell, in backend:  Rename-Item .env.txt .env",
         )]
-    if not env.exists():
+    try:
+        from pydantic import ValidationError
+        from app.jwt_settings import JWTSettings
+    except ImportError:
+        return [("FAIL", "Cannot check SECRET_KEY", "Install backend/requirements.txt first.")]
+    try:
+        JWTSettings(_env_file=env)
+    except ValidationError:
         return [(
-            "WARN",
-            "No .env file yet",
-            "Optional for now. You need it for a real SECRET_KEY and for the AI key.\n"
-            "PowerShell, in backend:  copy .env.example .env",
+            "FAIL", "SECRET_KEY is missing or unsuitable",
+            "Follow the key generation instructions in backend/README.md.",
         )]
-    values = {}
-    for line in env.read_text(encoding="utf-8", errors="ignore").splitlines():
-        if "=" in line and not line.lstrip().startswith("#"):
-            key, _, value = line.partition("=")
-            values[key.strip()] = value.strip().strip('"').strip("'")
-    secret = values.get("SECRET_KEY", "")
-    if not secret or secret.startswith("change-this"):
-        return [(
-            "WARN",
-            ".env exists but SECRET_KEY is still the example value",
-            'Generate one:  python -c "import secrets; print(secrets.token_hex(32))"\n'
-            "Paste the result after SECRET_KEY= in .env",
-        )]
-    return [("OK", ".env exists and has its own SECRET_KEY", "")]
+    return [("OK", "SECRET_KEY is configured", "")]
+
 
 
 def check_data_files(backend: Path) -> list[Result]:
@@ -225,9 +218,11 @@ def check_all(backend: Path = BACKEND, repo: Path | None = None, cwd: Path | Non
     results: list[Result] = []
     results += check_location(backend, Path(cwd) if cwd else Path.cwd())
     results += check_python()
-    results += check_env_file(backend)
+    key_results = check_env_file(backend)
+    results += key_results
     results += check_data_files(backend)
-    results += check_database(backend)
+    if all(status != "FAIL" for status, _, _ in key_results):
+        results += check_database(backend)
     results += check_git(backend, repo)
     results += check_ai()
     return results

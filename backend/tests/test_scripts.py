@@ -40,15 +40,16 @@ def test_location_check(tmp_path):
     assert wrong[0] == "WARN" and "cd backend" in wrong[2]
 
 
-def test_env_file_checks(tmp_path):
+def test_env_file_checks(tmp_path, monkeypatch):
+    monkeypatch.delenv("SECRET_KEY", raising=False)
     (tmp_path / ".env.txt").write_text("SECRET_KEY=abc")
     status, title, hint = check_setup.check_env_file(tmp_path)[0]
     assert status == "FAIL" and ".env.txt" in title and "Rename-Item .env.txt .env" in hint
     (tmp_path / ".env.txt").unlink()
 
-    assert check_setup.check_env_file(tmp_path)[0][0] == "WARN"                      # no .env yet
+    assert check_setup.check_env_file(tmp_path)[0][0] == "FAIL"                      # no .env yet
     (tmp_path / ".env").write_text("SECRET_KEY=change-this-to-a-long-random-string\n")
-    assert check_setup.check_env_file(tmp_path)[0][0] == "WARN"                      # still the example value
+    assert check_setup.check_env_file(tmp_path)[0][0] == "FAIL"                      # still the example value
     (tmp_path / ".env").write_text('# comment\nSECRET_KEY="' + "a1" * 32 + '"\n')
     assert check_setup.check_env_file(tmp_path)[0][0] == "OK"
 

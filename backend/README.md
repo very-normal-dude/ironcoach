@@ -12,10 +12,25 @@ python -m venv .venv
 #   Mac / Linux:           source .venv/bin/activate
 
 pip install -r requirements.txt
-cp .env.example .env        # Windows: copy .env.example .env
 ```
 
-Open `.env` and set `SECRET_KEY` to a long random string.
+From `backend/` with the virtual environment active, run these commands in Windows PowerShell.
+The first command preserves an existing `.env`. Run the second once at setup, or when
+intentionally rotating the key. It writes 32 random bytes as 64 hex characters into
+`.env` without printing the key. It preserves your other settings.
+
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+python -c "import secrets; from dotenv import set_key; set_key('.env', 'SECRET_KEY', secrets.token_hex(32))"
+```
+
+On macOS/Linux, use `test -f .env || cp .env.example .env` followed by the same Python command.
+An environment variable named `SECRET_KEY` takes precedence over the file. The server
+refuses to start with a missing or blank key, either former IronCoach placeholder, or a
+key shorter than 32 UTF-8 bytes after removing outer whitespace for the length check.
+Keep the key private and stable across restarts and all instances of the same backend.
+Never put it in Flutter or Git. After rotation, restart every instance. Existing tokens
+then receive HTTP 401 and users must log in again. Accounts and workout data are preserved.
 
 ## Run the server
 

@@ -115,6 +115,7 @@ Rules the app can rely on:
 - Exercise list returns a SHORT version; call `/exercises/{id}` for instructions and all images.
 
 ## 8. Status
+- [x] Backend requires a private HS256 signing key at startup.
 - [x] Backend: auth, workouts, 1RM, progress, mock advice
 - [x] Exercise library (876, free-exercise-db), search/filter, detail
 - [x] Last-session pre-fill, PR flag, activity heatmap data, muscle volume
@@ -127,6 +128,7 @@ Rules the app can rely on:
 - [ ] Flutter screens: [fill in]
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+- 2026-11-29: Each backend environment supplies its own SECRET_KEY. Rotating it requires users to sign in again. The Flutter bearer-token contract stays the same.
 - 2026-11-29: Added scripts/eval_ai.py so the AI coach can be evaluated (and the safety rules in the prompt actually tested) with a real provider. Its checks are rough keyword checks; a human must read the answers.
 - 2026-11-27: Added scripts/check_setup.py and scripts/check_ai.py after repeated setup mistakes (wrong folder, venv not active, .env.txt, stale database). AI client made forgiving: a pasted /chat/completions address works, optional LLM_REASONING_EFFORT, clear error when a thinking model returns nothing.
 - 2026-11-27: AI layer built to talk to ANY OpenAI-compatible provider (Gemini, Groq, OpenRouter) via LLM_BASE_URL, LLM_MODEL and LLM_API_KEY in .env, so the provider is not fixed yet. Without them /advice and /chat return demo text (is_mock true). Daily allowance per user (default 20). Chat history is kept by the app, not the server. The model only sees a data summary, never email or name.
