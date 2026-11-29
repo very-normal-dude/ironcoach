@@ -31,14 +31,19 @@ def complete(messages: list[dict], temperature: float = 0.4, max_tokens: int = 7
     if not is_configured():
         raise LLMError("The AI provider is not configured.", 503)
 
-    url = settings.llm_base_url.rstrip("/") + "/chat/completions"
+    base = settings.llm_base_url.strip().rstrip("/")
+    if base.endswith("/chat/completions"):  # a common copy-paste mistake: the app adds this part itself
+        base = base[: -len("/chat/completions")]
+    url = base + "/chat/completions"
     payload = {
         "model": settings.llm_model,
         "messages": messages,
         "temperature": temperature,
         "max_tokens": max_tokens,
     }
-    headers = {"Authorization": f"Bearer {settings.llm_api_key}", "Content-Type": "application/json"}
+    if settings.llm_reasoning_effort:
+        payload["reasoning_effort"] = settings.llm_reasoning_effort
+    headers = {"Authorization": f"Bearer {settings.llm_api_key.strip()}", "Content-Type": "application/json"}
 
     try:
         with httpx.Client(transport=_transport, timeout=settings.llm_timeout_seconds) as client:
@@ -61,10 +66,17 @@ def complete(messages: list[dict], temperature: float = 0.4, max_tokens: int = 7
         raise LLMError(f"The AI provider returned an error (HTTP {status}).", 502)
 
     try:
-        text = response.json()["choices"][0]["message"]["content"]
-    except (ValueError, KeyError, IndexError, TypeError):
+        choice = response.json()["choices"][0]
+        text = choice["message"]["content"]
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
         raise LLMError("The AI provider sent an unexpected answer.", 502)
-    text = (text or "").strip() if isinstance(text, str) else ""
+    text = text.strip() if isinstance(text, str) else ""
     if not text:
+        if isinstance(choice, dict) and choice.get("finish_reason") == "length":
+            raise LLMError(
+                "The AI ran out of answer space before it finished thinking. "
+                "Set LLM_REASONING_EFFORT=low in .env, or choose a smaller model.",
+                502,
+            )
         raise LLMError("The AI provider sent an empty answer.", 502)
     return text

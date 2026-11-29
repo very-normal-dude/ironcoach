@@ -30,7 +30,7 @@ def get_advice(
         {"role": "user", "content": coach.ADVICE_REQUEST},
     ]
     try:
-        advice = llm.complete(messages, max_tokens=700)
+        advice = llm.complete(messages, max_tokens=900)
     except llm.LLMError as error:
         raise HTTPException(status_code=error.status_code, detail=error.message)
     return schemas.AdviceOut(summary=summary, advice=advice, is_mock=False)

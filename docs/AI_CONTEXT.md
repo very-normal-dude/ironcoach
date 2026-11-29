@@ -120,11 +120,13 @@ Rules the app can rely on:
 - [x] Last-session pre-fill, PR flag, activity heatmap data, muscle volume
 - [x] Foods, meal logging, nutrition stats (code + tests done)
 - [ ] Build the real USDA seed (`scripts/build_foods_seed.py`) and fill `backend/data/custom_foods.csv`
-- [x] Real LLM call in /advice and a /chat endpoint (provider-agnostic, code + 55 tests done)
+- [x] Real LLM call in /advice and a /chat endpoint (provider-agnostic, code + 71 tests done)
+- [x] Helper commands: `scripts/check_setup.py` (checks the whole setup) and `scripts/check_ai.py` (tests the AI key)
 - [ ] Choose a free provider, get a key, put it in backend/.env, and try it for real
 - [ ] Flutter screens: [fill in]
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+- 2026-11-27: Added scripts/check_setup.py and scripts/check_ai.py after repeated setup mistakes (wrong folder, venv not active, .env.txt, stale database). AI client made forgiving: a pasted /chat/completions address works, optional LLM_REASONING_EFFORT, clear error when a thinking model returns nothing.
 - 2026-11-27: AI layer built to talk to ANY OpenAI-compatible provider (Gemini, Groq, OpenRouter) via LLM_BASE_URL, LLM_MODEL and LLM_API_KEY in .env, so the provider is not fixed yet. Without them /advice and /chat return demo text (is_mock true). Daily allowance per user (default 20). Chat history is kept by the app, not the server. The model only sees a data summary, never email or name.
 - 2026-11-27: Food search ranking changed from "shortest name first" to the order above, because plain `chicken` returned `Fat, chicken` and `Gravy, chicken, dry` first. One-word searches are still broad; two words (`chicken breast`) are precise.
 - 2026-11-26: Foods and meals added. Food search matches all words in any order (English or Arabic). USDA seed is built by script from raw CSVs (raw folder git-ignored, seed file committed). Local dishes live in backend/data/custom_foods.csv.

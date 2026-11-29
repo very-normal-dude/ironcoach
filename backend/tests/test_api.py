@@ -563,3 +563,29 @@ def test_chat_rejects_bad_input(client):
         {"message": "hi", "history": [{"role": "user", "content": "a"}] * 21},
     ):
         assert client.post("/chat", headers=headers, json=body).status_code == 422, body
+
+
+def test_provider_options_and_base_url_forgiveness(client, monkeypatch):
+    headers = register_and_login(client)
+    seen = []
+    enable_fake_ai(monkeypatch, lambda request: (seen.append((str(request.url), json.loads(request.content))), ai_ok("ok"))[1])
+
+    client.post("/advice", headers=headers)
+    assert "reasoning_effort" not in seen[0][1]                             # nothing extra unless asked for
+
+    monkeypatch.setattr(settings, "llm_reasoning_effort", "low")
+    monkeypatch.setattr(settings, "llm_base_url", " https://ai.example.test/v1/chat/completions/ ")
+    client.post("/advice", headers=headers)
+    url, payload = seen[1]
+    assert payload["reasoning_effort"] == "low"
+    assert url == "https://ai.example.test/v1/chat/completions"              # pasted full address still works
+
+
+def test_thinking_model_that_runs_out_of_space_gets_a_helpful_error(client, monkeypatch):
+    headers = register_and_login(client)
+    enable_fake_ai(
+        monkeypatch,
+        lambda request: httpx.Response(200, json={"choices": [{"finish_reason": "length", "message": {"content": ""}}]}),
+    )
+    r = client.post("/advice", headers=headers)
+    assert r.status_code == 502 and "LLM_REASONING_EFFORT" in r.json()["detail"]

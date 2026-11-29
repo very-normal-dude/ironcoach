@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     llm_model: str = ""  # copy a model name from your provider's dashboard (names change often)
     llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
     llm_timeout_seconds: float = 30
+    # Optional. Some "thinking" models spend their answer space on thinking and return nothing.
+    # Set to low (supported by Gemini) to prevent that. Leave empty to send nothing extra.
+    llm_reasoning_effort: str = ""
     # Free tiers are small, so each user gets a daily allowance of AI requests (resets when the server restarts).
     ai_requests_per_user_per_day: int = 20
     # Exercise images are hosted publicly by the free-exercise-db project (public domain).

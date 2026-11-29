@@ -26,6 +26,15 @@ uvicorn app.main:app --reload
 - API docs (try every endpoint in the browser): http://127.0.0.1:8000/docs
 - Health check: http://127.0.0.1:8000/health
 
+## Check your setup (one command)
+
+```bash
+python scripts/check_setup.py     # checks folder, virtual environment, packages, .env, data, database and Git
+python scripts/check_ai.py        # sends ONE tiny request to your AI provider and says if the key works
+```
+
+Every `[FAIL]` line comes with the fix. Run `check_setup.py` first whenever something does not start.
+
 ## Run the tests
 
 ```bash
@@ -80,6 +89,8 @@ Notes:
 - The key lives only in `.env`. Never commit it, paste it in a chat, or put it in a screenshot.
 - The AI only receives a summary (goal, weight, age, 1RMs, sets per muscle, average calories). No email, no name.
 - Errors the app should handle: **429** (daily allowance or provider quota used up), **502** (provider rejected the request or sent a bad answer), **504** (provider too slow).
+- If answers come back empty with a Gemini "thinking" model, set `LLM_REASONING_EFFORT=low` in `.env`.
+- Test your settings any time with `python scripts/check_ai.py`.
 - The tests never call a real provider, so `python -m pytest` needs no key and never uses the one in your `.env`.
 
 ## Food data (USDA + your own local foods)

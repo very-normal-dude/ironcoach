@@ -14,6 +14,7 @@ Running from the repo root fails with `No module named 'app'`.
 - Run all tests: `python -m pytest` (they use an in-memory database, never the real one)
 - Run one test: `python -m pytest tests/test_api.py -k test_pr_flag`
 - Rebuild foods from USDA CSVs: `python scripts/build_foods_seed.py`; load them: `python scripts/import_foods.py`
+- Diagnose a broken setup: `python scripts/check_setup.py`. Test the AI provider settings: `python scripts/check_ai.py` (uses one real request)
 - After ANY endpoint or schema change: `python scripts/export_openapi.py`, then commit `docs/openapi.json`
 
 ## Gotchas

@@ -31,7 +31,7 @@ def chat(
     messages += [turn.model_dump() for turn in data.history[-MAX_HISTORY_TURNS:]]
     messages.append({"role": "user", "content": data.message})
     try:
-        reply = llm.complete(messages, max_tokens=500)
+        reply = llm.complete(messages, max_tokens=700)
     except llm.LLMError as error:
         raise HTTPException(status_code=error.status_code, detail=error.message)
     return schemas.ChatOut(reply=reply, is_mock=False)
