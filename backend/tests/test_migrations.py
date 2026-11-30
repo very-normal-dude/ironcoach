@@ -1,0 +1,163 @@
+import sqlite3
+import subprocess
+import sys
+from contextlib import closing
+from pathlib import Path
+
+import pytest
+from sqlalchemy import create_engine
+
+from app import models
+from app.migrations import catalog, database_state, initialize_database, reference_schema
+from app.sqlite_backup import copy_database
+
+BACKEND = Path(__file__).resolve().parents[1]
+
+
+def legacy_database(path):
+    with closing(sqlite3.connect(path)) as db:
+        db.executescript((BACKEND / "app/migrations/legacy.sql").read_text())
+        db.executescript("""
+            INSERT INTO users (id,email,password_hash,created_at) VALUES (8,'test@example.org','hash','2025-09-01');
+            INSERT INTO exercises VALUES (12,'Bench press','chest');
+            INSERT INTO workout_sessions VALUES (15,8,'2025-09-01','first workout');
+            INSERT INTO workout_sets VALUES (19,15,12,62.5,5,73);
+            INSERT INTO foods VALUES (22,'Rice',130,2.7,28,0.3);
+            INSERT INTO meal_logs VALUES (29,8,22,175,'2025-09-01');
+        """)
+
+
+def records(db):
+    return list(db.iterdump())
+
+
+def test_upgrade_retains_records_and_relationships(tmp_path):
+    path = tmp_path / "training.db"
+    legacy_database(path)
+    engine = create_engine(f"sqlite:///{path}")
+    with closing(sqlite3.connect(path)) as db:
+        before = records(db)
+    initialize_database(engine)
+    initialize_database(engine)
+    snapshot, = tmp_path.glob("*.pre-v1-*.db")
+    with closing(sqlite3.connect(snapshot)) as db:
+        assert records(db) == before
+        assert database_state(db) == "legacy"
+    with closing(sqlite3.connect(path)) as db:
+        assert database_state(db) == "current"
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert db.execute("""
+            SELECT u.id,u.email,u.password_hash,w.id,w.notes,s.id,s.weight_kg,s.reps,
+                   s.estimated_1rm_kg,s.is_pr,e.id,e.name,e.instructions
+            FROM workout_sets s JOIN workout_sessions w ON w.id=s.session_id
+            JOIN users u ON u.id=w.user_id JOIN exercises e ON e.id=s.exercise_id
+        """).fetchall() == [(8, "test@example.org", "hash", 15, "first workout",
+                             19, 62.5, 5, 73, 0, 12, "Bench press", "[]")]
+        assert db.execute("""
+            SELECT m.id,m.user_id,m.date,m.quantity_g,f.id,f.name,f.source,f.calories
+            FROM meal_logs m JOIN foods f ON f.id=m.food_id
+        """).fetchall() == [(29, 8, "2025-09-01", 175, 22, "Rice", "custom", 130)]
+
+
+def test_unversioned_current_schema_is_adopted(tmp_path):
+    path = tmp_path / "recent.db"
+    engine = create_engine(f"sqlite:///{path}")
+    models.Base.metadata.create_all(engine)
+    with closing(sqlite3.connect(path)) as db:
+        assert catalog(db) == reference_schema("v1")
+        db.execute("INSERT INTO users(id,email,password_hash,created_at) VALUES (7,'x','hash','2025-01-01')")
+        db.commit()
+        before = records(db)
+    initialize_database(engine)
+    with closing(sqlite3.connect(path)) as db:
+        assert records(db) == before
+        assert database_state(db) == "current"
+
+
+def test_fresh_database(tmp_path):
+    path = tmp_path / "new.db"
+    initialize_database(create_engine(f"sqlite:///{path}"))
+    with closing(sqlite3.connect(path)) as db:
+        assert database_state(db) == "current"
+    assert not list(tmp_path.glob("*.pre-v1-*.db"))
+
+
+@pytest.mark.parametrize("change", [
+    "ALTER TABLE foods ADD COLUMN private_note TEXT",
+    "PRAGMA user_version=20",
+    "UPDATE meal_logs SET food_id=999",
+], ids=["unknown-layout", "newer-version", "rollback-after-broken-reference"])
+def test_failed_upgrade_keeps_original(tmp_path, change):
+    path = tmp_path / "original.db"
+    legacy_database(path)
+    with closing(sqlite3.connect(path)) as db:
+        db.execute(change)
+        db.commit()
+        before = records(db)
+        version = db.execute("PRAGMA user_version").fetchone()
+    with pytest.raises(ValueError):
+        initialize_database(create_engine(f"sqlite:///{path}"))
+    with closing(sqlite3.connect(path)) as db:
+        assert records(db) == before
+        assert db.execute("PRAGMA user_version").fetchone() == version
+
+
+def test_backup_restore_round_trip_includes_wal(tmp_path):
+    source, backup, restored = (tmp_path / name for name in ("source.db", "backup.db", "restored.db"))
+    legacy_database(source)
+    cli = [sys.executable, str(BACKEND / "scripts/db_maintenance.py")]
+    with closing(sqlite3.connect(source)) as db:
+        db.execute("PRAGMA journal_mode=WAL")
+        db.execute("UPDATE meal_logs SET quantity_g=201")
+        db.commit()
+        subprocess.run([*cli, "backup", source, backup], check=True)
+        db.execute("UPDATE meal_logs SET quantity_g=100")
+        db.commit()
+        subprocess.run([*cli, "restore", backup, restored], check=True)
+        assert db.execute("SELECT quantity_g FROM meal_logs").fetchone() == (100,)
+    with closing(sqlite3.connect(restored)) as db:
+        assert db.execute("SELECT quantity_g FROM meal_logs").fetchone() == (201,)
+        assert database_state(db) == "legacy"
+    with pytest.raises(FileExistsError):
+        copy_database(backup, source)
+
+
+def test_bad_backup_does_not_publish_destination(tmp_path):
+    damaged = tmp_path / "damaged.db"
+    damaged.write_bytes(b"not sqlite")
+    with pytest.raises(sqlite3.DatabaseError):
+        copy_database(damaged, tmp_path / "new.db")
+    assert not (tmp_path / "new.db").exists()
+
+
+def test_backup_failure_prevents_upgrade(tmp_path, monkeypatch):
+    path = tmp_path / "legacy.db"
+    legacy_database(path)
+
+    def fail_snapshot(*args):
+        raise OSError("Snapshot unavailable")
+
+    monkeypatch.setattr("app.migrations.copy_database", fail_snapshot)
+    with pytest.raises(OSError, match="Snapshot unavailable"):
+        initialize_database(create_engine(f"sqlite:///{path}"))
+    with closing(sqlite3.connect(path)) as db:
+        assert database_state(db) == "legacy"
+        assert db.execute("SELECT quantity_g FROM meal_logs").fetchone() == (175,)
+
+
+def test_startup_preserves_existing_workout_and_meal(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from sqlalchemy.orm import sessionmaker
+    from app import main
+
+    path = tmp_path / "startup.db"
+    legacy_database(path)
+    engine = create_engine(f"sqlite:///{path}")
+    monkeypatch.setattr(main, "engine", engine)
+    monkeypatch.setattr(main, "SessionLocal", sessionmaker(engine))
+    with TestClient(main.app) as client:
+        assert client.get("/health").status_code == 200
+    with closing(sqlite3.connect(path)) as db:
+        assert database_state(db) == "current"
+        assert db.execute("SELECT exercise_id FROM workout_sets WHERE id=19").fetchone() == (12,)
+        assert db.execute("SELECT food_id FROM meal_logs WHERE id=29").fetchone() == (22,)

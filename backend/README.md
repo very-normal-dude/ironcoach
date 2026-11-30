@@ -134,8 +134,37 @@ Notes:
 
 Credit: food data from USDA FoodData Central (public domain, CC0).
 
-**If the database structure changes** (new columns), delete `ironcoach.db` and restart the server.
-That is fine during development because it only holds test data. We will add proper migrations later.
+## SQLite upgrades and recovery
+
+Run these commands from `backend/`. The examples use the default `ironcoach.db`.
+If you set `DATABASE_URL`, use the actual SQLite file path in both commands.
+
+```powershell
+python scripts/db_maintenance.py backup ironcoach.db before-upgrade.db
+python scripts/db_maintenance.py restore before-upgrade.db recovered.db
+```
+
+Backup takes a consistent snapshot including committed changes in SQLite's write-ahead log.
+Restore creates a separate, integrity-checked file. Both commands require a new destination
+on a filesystem supporting hard links (such as NTFS). Store a separate private copy of
+important backups, which contain account hashes and personal records.
+
+To use a restored file, stop the API and import scripts, set
+`DATABASE_URL=sqlite:///./recovered.db` in the effective environment or `backend/.env`,
+then restart. Check a known workout or meal. Keep the original file until you verify
+recovery. A backup restores data as of the snapshot time.
+
+On startup and food import, an empty SQLite database starts at version 1. Existing
+files matching either released layout get a sibling snapshot named
+`<database-name>.pre-v1-<UTC timestamp>.db` before any schema write. The oldest
+layout gains the current fields while preserving IDs and relationships. Historical
+PR flags default to false, exercise metadata lists start empty, and existing shared
+foods have source `custom`. Unknown layouts and newer versions stop initialization.
+
+SQLite tracks the revision in `PRAGMA user_version`. Changes to a database schema need
+a new numbered migration, a frozen schema definition and a populated upgrade test.
+Keep earlier revisions intact. Migration and version recording commit together.
+Migration requires space for the snapshot and temporary table copies.
 
 ## Notes for the Flutter developer
 
@@ -167,4 +196,4 @@ tests/             automated tests
 - [x] Exercise library import, last-session, PR flag, activity, muscle volume
 - [x] Foods, meal logging, nutrition stats (code done; waiting for the real USDA seed)
 - [x] Real LLM call in /advice and /chat (code + tests done; waiting for a provider key)
-- [ ] Alembic migrations
+- [x] SQLite version 1 migration and backup/restore

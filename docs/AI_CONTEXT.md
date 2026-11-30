@@ -115,6 +115,7 @@ Rules the app can rely on:
 - Exercise list returns a SHORT version; call `/exercises/{id}` for instructions and all images.
 
 ## 8. Status
+- [x] Versioned SQLite upgrades and backup/restore commands.
 - [x] Backend requires a private HS256 signing key at startup.
 - [x] Backend: auth, workouts, 1RM, progress, mock advice
 - [x] Exercise library (876, free-exercise-db), search/filter, detail
@@ -128,13 +129,14 @@ Rules the app can rely on:
 - [ ] Flutter screens: [fill in]
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+- 2026-11-29: SQLite initialization recognizes both released layouts, snapshots existing files before versioning and preserves IDs. See backend/README.md for recovery.
 - 2026-11-29: Each backend environment supplies its own SECRET_KEY. Rotating it requires users to sign in again. The Flutter bearer-token contract stays the same.
 - 2026-11-29: Added scripts/eval_ai.py so the AI coach can be evaluated (and the safety rules in the prompt actually tested) with a real provider. Its checks are rough keyword checks; a human must read the answers.
 - 2026-11-27: Added scripts/check_setup.py and scripts/check_ai.py after repeated setup mistakes (wrong folder, venv not active, .env.txt, stale database). AI client made forgiving: a pasted /chat/completions address works, optional LLM_REASONING_EFFORT, clear error when a thinking model returns nothing.
 - 2026-11-27: AI layer built to talk to ANY OpenAI-compatible provider (Gemini, Groq, OpenRouter) via LLM_BASE_URL, LLM_MODEL and LLM_API_KEY in .env, so the provider is not fixed yet. Without them /advice and /chat return demo text (is_mock true). Daily allowance per user (default 20). Chat history is kept by the app, not the server. The model only sees a data summary, never email or name.
 - 2026-11-27: Food search ranking changed from "shortest name first" to the order above, because plain `chicken` returned `Fat, chicken` and `Gravy, chicken, dry` first. One-word searches are still broad; two words (`chicken breast`) are precise.
 - 2026-11-26: Foods and meals added. Food search matches all words in any order (English or Arabic). USDA seed is built by script from raw CSVs (raw folder git-ignored, seed file committed). Local dishes live in backend/data/custom_foods.csv.
-- 2026-10-28: Exercise library bundled as backend/data/free_exercise_db.json and loaded on first start. If model columns change in development, delete backend/ironcoach.db and restart.
+- 2026-10-28: Exercise library bundled as backend/data/free_exercise_db.json and loaded on first start.
 - 2026-10-28: Added is_pr, last-session, /stats/activity, /stats/muscle-volume (ideas inspired by openGym; none of its code or images used).
 - 2026-10-26: Budget is $0. SQLite for development; PostgreSQL optional later.
 - 2026-10-26: Exercise data source = free-exercise-db (Unlicense). Food data = USDA FoodData Central (CC0).

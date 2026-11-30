@@ -83,14 +83,14 @@ def test_database_checks(tmp_path):
     old.commit()
     old.close()
     status, title, hint = check_setup.check_database(tmp_path)[0]
-    assert status == "FAIL" and "older than the code" in title and "delete backend/ironcoach.db" in hint
+    assert status == "FAIL" and "Unrecognized" in title and "Keep the original" in hint
 
     (tmp_path / "ironcoach.db").unlink()
     from app import models  # noqa: F401
     from app.database import Base
 
     Base.metadata.create_all(bind=create_engine(f"sqlite:///{tmp_path / 'ironcoach.db'}"))
-    assert check_setup.check_database(tmp_path)[0][0] == "OK"
+    assert check_setup.check_database(tmp_path)[0][0] == "INFO"  # recognized, unversioned
 
 
 @pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
@@ -164,3 +164,12 @@ def test_check_ai_warns_about_quotes_around_the_key(monkeypatch):
     configure(monkeypatch, lambda r: httpx.Response(200, json={"choices": [{"message": {"content": "hi"}}]}), key='"secret-key-123"')
     ok, lines = check_ai.diagnose()
     assert "quote marks" in "\n".join(lines)
+
+
+def test_database_check_uses_configured_restore_path(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///./recovered.db")
+    from app.migrations import initialize_database
+
+    initialize_database(create_engine(f"sqlite:///{tmp_path / 'recovered.db'}"))
+    assert check_setup.check_database(tmp_path)[0][0] == "OK"
+    assert not (tmp_path / "ironcoach.db").exists()

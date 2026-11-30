@@ -19,8 +19,7 @@ Running from the repo root fails with `No module named 'app'`.
 - After ANY endpoint or schema change: `python scripts/export_openapi.py`, then commit `docs/openapi.json`
 
 ## Gotchas
-- Tables are created by `create_all` at startup. There are no migrations yet. After changing a model's columns,
-  delete `backend/ironcoach.db` and restart (it only holds development data).
+- SQLite startup and the food importer use `backend/app/migrations/`. For schema changes, add a numbered upgrade and test it against populated databases. See the backend README for backup and recovery.
 - The exercise library (876 rows) loads automatically from `backend/data/free_exercise_db.json` when the
   exercises table is empty.
 - `POST /auth/login` takes FORM data (`username` = the email, `password`), not JSON.

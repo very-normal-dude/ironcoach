@@ -8,10 +8,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.database import Base, SessionLocal, engine  # noqa: E402
+from app.database import SessionLocal, engine  # noqa: E402
+from app.migrations import initialize_database
 from app.services.food_import import import_foods  # noqa: E402
 
-Base.metadata.create_all(bind=engine)
+initialize_database(engine)
 with SessionLocal() as db:
     report = import_foods(db)
 

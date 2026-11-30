@@ -5,9 +5,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 
 from app import models
-from app.database import Base, SessionLocal, engine
+from app.database import SessionLocal, engine
 from app.routers import advice, auth, chat, foods, meals, stats, workouts
 from app.services.exercise_import import import_exercises
+from app.migrations import initialize_database
 from app.services.food_import import import_foods
 
 
@@ -28,8 +29,7 @@ def seed_foods() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Creates tables if missing. (Later we'll switch to Alembic migrations.)
-    Base.metadata.create_all(bind=engine)
+    initialize_database(engine)
     seed_exercises()
     seed_foods()
     yield

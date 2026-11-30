@@ -137,35 +137,40 @@ def check_data_files(backend: Path) -> list[Result]:
 
 
 def check_database(backend: Path) -> list[Result]:
-    db_path = backend / "ironcoach.db"
+    try:
+        from sqlalchemy.engine import make_url
+        from sqlalchemy.exc import ArgumentError
+        from pydantic_settings import BaseSettings
+    except ImportError:
+        return [("FAIL", "Cannot inspect database configuration", "Install backend/requirements.txt first.")]
+
+    class DatabaseLocation(BaseSettings):
+        database_url: str = "sqlite:///./ironcoach.db"
+        model_config = {"extra": "ignore", "hide_input_in_errors": True}
+
+    try:
+        url = make_url(DatabaseLocation(_env_file=backend / ".env").database_url)
+    except (ValueError, ArgumentError):
+        return [("FAIL", "Invalid backend configuration", "Check DATABASE_URL.")]
+    if url.get_backend_name() != "sqlite" or url.query.get("uri") == "true":
+        return [("INFO", "SQLite file check skipped for this database URL", "")]
+    if not url.database or url.database == ":memory:":
+        return [("INFO", "Using an in-memory SQLite database", "")]
+    db_path = backend / url.database
     if not db_path.exists():
         return [("INFO", "No database file yet", "It is created (and filled with exercises and foods) the first time the server starts.")]
     try:
-        from app import models  # noqa: F401  (registers the tables)
-        from app.database import Base
+        from contextlib import closing
+        from app.migrations import database_state
 
-        expected = {t.name: {c.name for c in t.columns} for t in Base.metadata.tables.values()}
-        con = sqlite3.connect(db_path)
-        problems, counts = [], {}
-        for table, columns in expected.items():
-            have = {row[1] for row in con.execute(f"PRAGMA table_info({table})")}
-            if not have:
-                problems.append(f"table {table} is missing")
-            elif columns - have:
-                problems.append(f"table {table} lacks {sorted(columns - have)}")
-        for table in ("exercises", "foods"):
-            if table in expected and not problems:
-                counts[table] = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-        con.close()
-    except Exception as error:  # a damaged file or a missing package: say so plainly
-        return [("FAIL", f"Could not read ironcoach.db ({type(error).__name__})", "Delete backend/ironcoach.db and start the server again (it only holds test data).")]
-    if problems:
-        return [(
-            "FAIL",
-            "The database file is older than the code: " + "; ".join(problems),
-            "Stop the server, delete backend/ironcoach.db, and start it again.\nIt only holds test data. Exercises and foods are re-imported automatically.",
-        )]
-    return [("OK", f"Database is up to date ({counts.get('exercises', 0)} exercises, {counts.get('foods', 0)} foods)", "")]
+        with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            state = database_state(db)
+            if state == "current":
+                return [("OK", "Database schema is up to date", "")]
+            return [("INFO", f"Database state: {state}", "Start the backend to initialize or upgrade it.")]
+    except (sqlite3.Error, ValueError) as error:
+        return [("FAIL", f"Database check failed: {error}", "Keep the original. See README.md, SQLite upgrades and recovery.")]
+
 
 
 def check_git(backend: Path, repo: Path) -> list[Result]:
