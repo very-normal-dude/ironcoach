@@ -79,6 +79,10 @@ class SetCreate(BaseModel):
     exercise_id: int
     weight_kg: float = Field(gt=0, le=1000)
     reps: int = Field(ge=1, le=30)
+    rir: int | None = Field(default=None, ge=0, le=10)
+    set_type: Literal["working", "warmup"] | None = None
+    technique_ok: bool | None = None
+    pain_reported: bool | None = None
 
 
 class WorkoutCreate(BaseModel):
@@ -96,6 +100,10 @@ class SetOut(BaseModel):
     reps: int
     estimated_1rm_kg: float
     is_pr: bool = False
+    rir: int | None = Field(default=None, ge=0, le=10)
+    set_type: Literal["working", "warmup"] | None = None
+    technique_ok: bool | None = None
+    pain_reported: bool | None = None
 
 
 class WorkoutOut(BaseModel):

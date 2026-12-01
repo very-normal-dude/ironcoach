@@ -152,3 +152,7 @@ POST /intelligence/training/{exercise_id} requires a bearer token. Read-only rec
 ```
 
 Response fields: decision (review, insufficient_data, maintain, increase_weight), triggered_rules, reason, current_weight_kg, recommended_weight_kg (nullable), requires_user_approval, source, rule_version. No automatic application. Rules are provisional and require expert validation. Flutter must explicitly collect confirmations rather than default them to true. HTTP 401 for unauthenticated, 404 for unknown exercise, 422 for invalid input or unsupported exercise.
+
+
+## ATES v1.1 stage 1 (pending verification)
+Workout sets accept and return optional `rir` (0–10), `set_type` (`working` or `warmup`), `technique_ok`, and `pain_reported`. Omitted values remain null, including historical records. SQLite schema v2 adds nullable columns and snapshots existing v1 files before upgrade. Existing v1.0 recommendation behavior is unchanged. Flutter should send explicit user observations only, never assume missing feedback. Trend analysis and recommendation storage are later stages.

@@ -619,3 +619,17 @@ def test_training_api(client):
     assert client.post(url, headers=headers, json={**data, 'target_min': 12}).status_code == 422
     assert client.post('/intelligence/training/999999', headers=headers, json=data).status_code == 404
     assert len(client.get('/workouts', headers=headers).json()) == 2
+
+
+def test_training_metadata_schema():
+    from app.schemas import SetCreate
+    from pydantic import ValidationError
+    import pytest
+    old = SetCreate(exercise_id=1, weight_kg=60, reps=8)
+    assert old.rir is None and old.set_type is None and old.pain_reported is None
+    new = SetCreate(exercise_id=1, weight_kg=60, reps=8, rir=2, set_type="working", technique_ok=True, pain_reported=False)
+    assert new.rir == 2 and new.set_type == "working" and new.pain_reported is False
+    with pytest.raises(ValidationError):
+        SetCreate(exercise_id=1, weight_kg=60, reps=8, rir=11)
+    with pytest.raises(ValidationError):
+        SetCreate(exercise_id=1, weight_kg=60, reps=8, set_type="unknown")

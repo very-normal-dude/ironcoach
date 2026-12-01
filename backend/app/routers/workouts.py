@@ -128,6 +128,10 @@ def create_workout(
                 exercise_id=s.exercise_id,
                 weight_kg=s.weight_kg,
                 reps=s.reps,
+                rir=s.rir,
+                set_type=s.set_type,
+                technique_ok=s.technique_ok,
+                pain_reported=s.pain_reported,
                 estimated_1rm_kg=estimate,
                 is_pr=previous is not None and estimate > previous,
             )

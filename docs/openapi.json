@@ -2250,6 +2250,56 @@
             "maximum": 30.0,
             "minimum": 1.0,
             "title": "Reps"
+          },
+          "rir": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rir"
+          },
+          "set_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "working",
+                  "warmup"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Type"
+          },
+          "technique_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Technique Ok"
+          },
+          "pain_reported": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain Reported"
           }
         },
         "type": "object",
@@ -2286,6 +2336,56 @@
             "type": "boolean",
             "title": "Is Pr",
             "default": false
+          },
+          "rir": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rir"
+          },
+          "set_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "working",
+                  "warmup"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Type"
+          },
+          "technique_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Technique Ok"
+          },
+          "pain_reported": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain Reported"
           }
         },
         "type": "object",

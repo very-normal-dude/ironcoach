@@ -67,6 +67,10 @@ class WorkoutSet(Base):
     reps: Mapped[int] = mapped_column(Integer)
     estimated_1rm_kg: Mapped[float] = mapped_column(Float)
     is_pr: Mapped[bool] = mapped_column(Boolean, default=False)
+    rir: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    set_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    technique_ok: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    pain_reported: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
 
     session: Mapped[WorkoutSession] = relationship(back_populates="sets")
     exercise: Mapped[Exercise] = relationship()
