@@ -141,3 +141,14 @@ Rules the app can rely on:
 - 2026-10-26: Budget is $0. SQLite for development; PostgreSQL optional later.
 - 2026-10-26: Exercise data source = free-exercise-db (Unlicense). Food data = USDA FoodData Central (CC0).
 - 2026-10-26: openGym (AGPL v3) is used for ideas only. We do not copy its code or its images.
+
+
+## ATES v1.0 (training expert system)
+
+POST /intelligence/training/{exercise_id} requires a bearer token. Read-only recommendation; no external AI calls or database changes. Only supported externally loaded strength exercises. Two latest sessions on different dates must have matching load and working-set count. User confirms technique, effort reserve and working-set classification for both sessions. Example JSON request:
+
+```json
+{"weight_kg":60,"increment_kg":2.5,"target_min":6,"target_max":10,"working_sets":3,"all_logged_sets_are_working_sets":true,"technique_ok_in_both_sessions":true,"rir_at_least_two_in_both_sessions":true,"pain":false}
+```
+
+Response fields: decision (review, insufficient_data, maintain, increase_weight), triggered_rules, reason, current_weight_kg, recommended_weight_kg (nullable), requires_user_approval, source, rule_version. No automatic application. Rules are provisional and require expert validation. Flutter must explicitly collect confirmations rather than default them to true. HTTP 401 for unauthenticated, 404 for unknown exercise, 422 for invalid input or unsupported exercise.

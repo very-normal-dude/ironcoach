@@ -1236,6 +1236,63 @@
         }
       }
     },
+    "/intelligence/training/{exercise_id}": {
+      "post": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Training Progression",
+        "operationId": "training_progression_intelligence_training__exercise_id__post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Exercise Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgressionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -2048,6 +2105,133 @@
           "estimated_1rm_kg"
         ],
         "title": "OneRMResult"
+      },
+      "ProgressionRequest": {
+        "properties": {
+          "weight_kg": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Weight Kg"
+          },
+          "increment_kg": {
+            "type": "number",
+            "maximum": 50.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Increment Kg"
+          },
+          "target_min": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Target Min"
+          },
+          "target_max": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Target Max"
+          },
+          "working_sets": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Working Sets"
+          },
+          "all_logged_sets_are_working_sets": {
+            "type": "boolean",
+            "title": "All Logged Sets Are Working Sets",
+            "default": false
+          },
+          "technique_ok_in_both_sessions": {
+            "type": "boolean",
+            "title": "Technique Ok In Both Sessions",
+            "default": false
+          },
+          "rir_at_least_two_in_both_sessions": {
+            "type": "boolean",
+            "title": "Rir At Least Two In Both Sessions",
+            "default": false
+          },
+          "pain": {
+            "type": "boolean",
+            "title": "Pain",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "weight_kg",
+          "increment_kg",
+          "target_min",
+          "target_max",
+          "working_sets"
+        ],
+        "title": "ProgressionRequest"
+      },
+      "ProgressionResponse": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "review",
+              "insufficient_data",
+              "maintain",
+              "increase_weight"
+            ],
+            "title": "Decision"
+          },
+          "triggered_rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Triggered Rules"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "current_weight_kg": {
+            "type": "number",
+            "title": "Current Weight Kg"
+          },
+          "recommended_weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Weight Kg"
+          },
+          "requires_user_approval": {
+            "type": "boolean",
+            "title": "Requires User Approval"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision",
+          "triggered_rules",
+          "reason",
+          "current_weight_kg",
+          "recommended_weight_kg",
+          "requires_user_approval",
+          "source",
+          "rule_version"
+        ],
+        "title": "ProgressionResponse"
       },
       "SetCreate": {
         "properties": {

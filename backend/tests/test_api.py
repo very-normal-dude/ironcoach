@@ -589,3 +589,33 @@ def test_thinking_model_that_runs_out_of_space_gets_a_helpful_error(client, monk
     )
     r = client.post("/advice", headers=headers)
     assert r.status_code == 502 and "LLM_REASONING_EFFORT" in r.json()["detail"]
+
+
+from datetime import date, timedelta
+
+
+
+def test_training_api(client):
+    headers = register_and_login(client)
+    other = register_and_login(client, email='other@test.com')
+    exercise = client.get('/exercises', params={'q': 'Barbell Bench Press'}).json()[0]
+    eid = exercise['id']
+    url = f'/intelligence/training/{eid}'
+    data = dict(weight_kg=60, increment_kg=2.5, target_min=6, target_max=10,
+                working_sets=3, all_logged_sets_are_working_sets=True,
+                technique_ok_in_both_sessions=True, rir_at_least_two_in_both_sessions=True)
+    assert client.post(url, json=data).status_code == 401
+    assert client.post(url, headers=headers, json=data).json()['decision'] == 'insufficient_data'
+    for days in (7, 3):
+        response = client.post('/workouts', headers=headers, json={
+            'date': (date.today()-timedelta(days=days)).isoformat(),
+            'sets': [dict(exercise_id=eid, weight_kg=60, reps=10)]*3})
+        assert response.status_code == 201, response.text
+    response = client.post(url, headers=headers, json=data)
+    assert response.status_code == 200, response.text
+    assert response.json()['recommended_weight_kg'] == 62.5
+    assert client.post(url, headers=other, json=data).json()['decision'] == 'insufficient_data'
+    assert client.post(url, headers=headers, json={**data, 'pain': True}).json()['decision'] == 'review'
+    assert client.post(url, headers=headers, json={**data, 'target_min': 12}).status_code == 422
+    assert client.post('/intelligence/training/999999', headers=headers, json=data).status_code == 404
+    assert len(client.get('/workouts', headers=headers).json()) == 2
