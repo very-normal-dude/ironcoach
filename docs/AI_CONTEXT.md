@@ -156,3 +156,7 @@ Response fields: decision (review, insufficient_data, maintain, increase_weight)
 
 ## ATES v1.1 stage 1 (pending verification)
 Workout sets accept and return optional `rir` (0–10), `set_type` (`working` or `warmup`), `technique_ok`, and `pain_reported`. Omitted values remain null, including historical records. SQLite schema v2 adds nullable columns and snapshots existing v1 files before upgrade. Existing v1.0 recommendation behavior is unchanged. Flutter should send explicit user observations only, never assume missing feedback. Trend analysis and recommendation storage are later stages.
+
+
+## ATES v1.1 Stage 2
+POST /intelligence/training/{exercise_id}/recorded uses saved metadata, up to six sessions in 42 days, and the same response contract as v1.0. Request: weight_kg, increment_kg, target_min, target_max, working_sets. No manual confirmations. Unknown metadata blocks progression. Trend thresholds are provisional. No automatic changes.

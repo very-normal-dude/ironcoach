@@ -1293,6 +1293,63 @@
         }
       }
     },
+    "/intelligence/training/{exercise_id}/recorded": {
+      "post": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Recorded Progression",
+        "operationId": "recorded_progression_intelligence_training__exercise_id__recorded_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Exercise Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordedProgressionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -2232,6 +2289,49 @@
           "rule_version"
         ],
         "title": "ProgressionResponse"
+      },
+      "RecordedProgressionRequest": {
+        "properties": {
+          "weight_kg": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Weight Kg"
+          },
+          "increment_kg": {
+            "type": "number",
+            "maximum": 50.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Increment Kg"
+          },
+          "target_min": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Target Min"
+          },
+          "target_max": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Target Max"
+          },
+          "working_sets": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Working Sets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weight_kg",
+          "increment_kg",
+          "target_min",
+          "target_max",
+          "working_sets"
+        ],
+        "title": "RecordedProgressionRequest"
       },
       "SetCreate": {
         "properties": {
