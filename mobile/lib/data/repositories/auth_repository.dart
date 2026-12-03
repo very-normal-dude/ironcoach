@@ -1,0 +1,99 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/network/api_client.dart';
+import '../../core/network/token_storage.dart';
+import '../models/user.dart';
+
+/// Repository for `/auth/*` endpoints.
+class AuthRepository {
+  /// Verified OpenAPI (`docs/openapi.json`) capability flags.
+  static const bool supportsPasswordReset = false;
+  static const bool supportsRemoteAccountDeletion = false;
+
+  AuthRepository({
+    required ApiClient client,
+    required TokenStorage tokenStorage,
+  }) : _client = client,
+       _tokenStorage = tokenStorage;
+
+  final ApiClient _client;
+  final TokenStorage _tokenStorage;
+
+  /// Registers a new account (`POST /auth/register`).
+  Future<User> register({
+    required String email,
+    required String password,
+  }) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      '/auth/register',
+      data: <String, dynamic>{'email': email.trim(), 'password': password},
+    );
+    final data = response.data;
+    if (data == null) {
+      throw const ApiException(message: 'Empty server response');
+    }
+    return User.fromJson(data);
+  }
+
+  /// Signs in with OAuth2 password form-encoded body (`POST /auth/login`).
+  ///
+  /// CRITICAL: Backend expects `application/x-www-form-urlencoded` with
+  /// `username` (the email) and `password`, NOT JSON.
+  Future<AuthToken> login({
+    required String email,
+    required String password,
+  }) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      '/auth/login',
+      data: <String, dynamic>{'username': email.trim(), 'password': password},
+      options: Options(contentType: Headers.formUrlEncodedContentType),
+    );
+    final data = response.data;
+    if (data == null) {
+      throw const ApiException(message: 'Empty server response');
+    }
+    final token = AuthToken.fromJson(data);
+    await _tokenStorage.writeToken(token.accessToken);
+    return token;
+  }
+
+  /// Fetches the currently authenticated user's profile (`GET /auth/me`).
+  Future<User> getMe() async {
+    final response = await _client.get<Map<String, dynamic>>('/auth/me');
+    final data = response.data;
+    if (data == null) {
+      throw const ApiException(message: 'Empty server response');
+    }
+    return User.fromJson(data);
+  }
+
+  /// Updates the current user's profile (`PATCH /auth/me`).
+  Future<User> updateMe(UserProfileUpdate update) async {
+    final response = await _client.patch<Map<String, dynamic>>(
+      '/auth/me',
+      data: update.toJson(),
+    );
+    final data = response.data;
+    if (data == null) {
+      throw const ApiException(message: 'Empty server response');
+    }
+    return User.fromJson(data);
+  }
+
+  /// Clears the locally stored access token.
+  Future<void> logout() => _tokenStorage.deleteToken();
+
+  /// Checks whether an access token is currently persisted.
+  Future<bool> hasToken() async {
+    final token = await _tokenStorage.readToken();
+    return token != null && token.isNotEmpty;
+  }
+}
+
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  return AuthRepository(
+    client: ref.watch(apiClientProvider),
+    tokenStorage: ref.watch(tokenStorageProvider),
+  );
+});

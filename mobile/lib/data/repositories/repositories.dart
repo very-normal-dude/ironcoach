@@ -1,0 +1,15 @@
+export 'ai_coach_repository.dart';
+export 'auth_repository.dart';
+export 'exercise_repository.dart';
+export 'food_repository.dart';
+export 'intelligence_repository.dart';
+export 'local_active_workout_repository.dart';
+export 'local_body_weight_repository.dart';
+export 'local_chat_history_repository.dart';
+export 'local_custom_meal_repository.dart';
+export 'local_exercise_favorites_repository.dart';
+export 'local_plan_repository.dart';
+export 'local_settings_repository.dart';
+export 'meal_repository.dart';
+export 'stats_repository.dart';
+export 'workout_repository.dart';
