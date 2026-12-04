@@ -45,16 +45,37 @@ class AiCoachRepository {
     return result;
   }
 
+  /// Requests rules-based daily home recommendation (`GET /advice/daily?lang=ar|en`).
+  Future<DailyRecommendation> getDailyAdvice({String lang = 'en'}) async {
+    final normalizedLang = lang == 'ar' ? 'ar' : 'en';
+    final response = await _client.get<Map<String, dynamic>>(
+      '/advice/daily',
+      queryParameters: <String, dynamic>{'lang': normalizedLang},
+    );
+    final data = response.data;
+    if (data == null) {
+      throw const ApiException(
+        message: 'Empty AI response',
+        isEmptyResponse: true,
+      );
+    }
+    return DailyRecommendation.fromJson(data);
+  }
+
   /// Sends a chat turn to the AI coach (`POST /chat?lang=ar|en|auto`).
   ///
-  /// Enforces `docs/openapi.json` limits:
-  /// - [message] clamped to 1000 characters.
-  /// - [history] capped at the latest 20 turns, each clamped to 1000 chars.
+  /// - When [conversationId] is provided, continues that server conversation
+  ///   (the server uses its stored history and bound `recommendation_id`).
+  /// - When [save] is `true` and [conversationId] is null, starts a new
+  ///   server-saved conversation (optionally linked to [recommendationId]).
+  /// - Otherwise uses legacy stateless mode with [history] (capped at 20 turns).
   Future<ChatReply> sendChat({
     required String message,
     List<ChatTurn> history = const <ChatTurn>[],
     String lang = 'auto',
     int? recommendationId,
+    bool save = false,
+    int? conversationId,
   }) async {
     final normalizedLang = switch (lang) {
       'ar' || 'en' || 'auto' => lang,
@@ -68,18 +89,34 @@ class AiCoachRepository {
         statusCode: 422,
       );
     }
-    final boundedHistory = _sanitizeTurns(history);
 
-    final response = await _client.post<Map<String, dynamic>>(
-      '/chat',
-      queryParameters: <String, dynamic>{'lang': normalizedLang},
-      data: <String, dynamic>{
+    final Map<String, dynamic> payload;
+    if (conversationId != null) {
+      payload = <String, dynamic>{
+        'message': boundedMessage,
+        'conversation_id': conversationId,
+      };
+    } else if (save) {
+      payload = <String, dynamic>{
+        'message': boundedMessage,
+        'save': true,
+        'recommendation_id': ?recommendationId,
+      };
+    } else {
+      final boundedHistory = _sanitizeTurns(history);
+      payload = <String, dynamic>{
         'message': boundedMessage,
         'recommendation_id': ?recommendationId,
         'history': boundedHistory
             .map((turn) => turn.toJson())
             .toList(growable: false),
-      },
+      };
+    }
+
+    final response = await _client.post<Map<String, dynamic>>(
+      '/chat',
+      queryParameters: <String, dynamic>{'lang': normalizedLang},
+      data: payload,
     );
     final data = response.data;
     if (data == null) {
@@ -96,6 +133,97 @@ class AiCoachRepository {
       );
     }
     return reply;
+  }
+
+  /// Lists server-saved coach conversations (`GET /chat/conversations`).
+  Future<ChatConversationPage> listConversations({
+    int limit = 20,
+    int offset = 0,
+  }) async {
+    final boundedLimit = limit.clamp(1, 100);
+    final boundedOffset = offset < 0 ? 0 : offset;
+    final response = await _client.get<Map<String, dynamic>>(
+      '/chat/conversations',
+      queryParameters: <String, dynamic>{
+        'limit': boundedLimit,
+        'offset': boundedOffset,
+      },
+    );
+    final data = response.data;
+    if (data == null) {
+      return const ChatConversationPage(items: <ChatConversationSummary>[]);
+    }
+    return ChatConversationPage.fromJson(data);
+  }
+
+  /// Loads a saved conversation and a page of chronological messages
+  /// (`GET /chat/conversations/{id}`).
+  Future<ChatConversationDetail> getConversationDetail(
+    int conversationId, {
+    int limit = 20,
+    int? beforeId,
+  }) async {
+    final boundedLimit = limit.clamp(1, 100);
+    final response = await _client.get<Map<String, dynamic>>(
+      '/chat/conversations/$conversationId',
+      queryParameters: <String, dynamic>{
+        'limit': boundedLimit,
+        if (beforeId != null && beforeId > 0) 'before_id': beforeId,
+      },
+    );
+    final data = response.data;
+    if (data == null) {
+      throw const ApiException(
+        message: 'Empty server response',
+        isEmptyResponse: true,
+      );
+    }
+    return ChatConversationDetail.fromJson(data);
+  }
+
+  /// Renames a saved conversation (`PATCH /chat/conversations/{id}`).
+  ///
+  /// Normalizes whitespace to a single line and caps at 100 chars.
+  Future<ChatConversationSummary> renameConversation(
+    int conversationId,
+    String title,
+  ) async {
+    final sanitized = sanitizeConversationTitle(title);
+    if (sanitized.isEmpty) {
+      throw const ApiException(
+        message: 'Title cannot be empty',
+        statusCode: 422,
+      );
+    }
+    final response = await _client.patch<Map<String, dynamic>>(
+      '/chat/conversations/$conversationId',
+      data: <String, dynamic>{'title': sanitized},
+    );
+    final data = response.data;
+    if (data == null) {
+      throw const ApiException(
+        message: 'Empty server response',
+        isEmptyResponse: true,
+      );
+    }
+    return ChatConversationSummary.fromJson(data);
+  }
+
+  /// Deletes a saved conversation (`DELETE /chat/conversations/{id}`, 204 No Content).
+  Future<void> deleteConversation(int conversationId) async {
+    await _client.delete<void>('/chat/conversations/$conversationId');
+  }
+
+  /// Sanitizes a conversation title to match backend single-line 1..100 char rules.
+  static String sanitizeConversationTitle(String rawTitle) {
+    final stripped = rawTitle
+        .replaceAll(RegExp(r'[\u0000-\u001F\u007F\u2028\u2029]+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (stripped.length <= 100) {
+      return stripped;
+    }
+    return stripped.substring(0, 100).trimRight();
   }
 
   /// Loads locally stored chat history (oldest first).

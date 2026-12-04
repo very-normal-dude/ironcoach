@@ -17,6 +17,7 @@ import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_loader.dart';
 import '../../../core/widgets/iron_profile_avatar.dart';
 import '../../../core/widgets/iron_tactile.dart';
+import '../../../data/models/ai_coach.dart';
 import '../../../data/models/training_plan.dart';
 import '../../../data/models/workout.dart';
 import '../../auth/application/auth_provider.dart';
@@ -48,6 +49,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _refresh() async {
     ref.invalidate(homeDashboardProvider);
     ref.invalidate(yearlyActivityProvider);
+    ref.invalidate(dailyAdviceProvider);
     try {
       await ref.read(homeDashboardProvider.future);
     } catch (_) {
@@ -118,6 +120,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final settings = ref.watch(settingsProvider);
     final dashboardAsync = ref.watch(homeDashboardSummaryProvider);
     final adviceState = ref.watch(coachAdviceProvider);
+    final dailyAdvice = ref.watch(dailyAdviceProvider).valueOrNull;
     final summary = dashboardAsync.valueOrNull;
     final todayTemplate =
         summary?.todayTemplate ??
@@ -157,7 +160,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       summary: summary,
                       todayTemplate: todayTemplate,
                       adviceState: adviceState,
+                      dailyRecommendation: dailyAdvice,
                       onOpenCoach: () => context.go(AppRoutes.coach),
+                      onDailyRecommendationAction: (rec) {
+                        if (authState.isGuest) {
+                          showGuestAuthGateModal(context, ref);
+                          return;
+                        }
+                        switch (rec.kind) {
+                          case DailyRecommendationKind.getStarted:
+                          case DailyRecommendationKind.logWorkout:
+                            if (todayTemplate != null &&
+                                !(summary?.completedToday ?? false)) {
+                              _launchTemplate(todayTemplate);
+                            } else {
+                              context.push(AppRoutes.logWorkout);
+                            }
+                          case DailyRecommendationKind.logMeal:
+                            context.push(AppRoutes.logMeal);
+                          case DailyRecommendationKind.reviewDay:
+                            context.go(AppRoutes.progress);
+                        }
+                      },
                       onTrainingAction: () {
                         if (authState.isGuest) {
                           context.go(AppRoutes.workouts);

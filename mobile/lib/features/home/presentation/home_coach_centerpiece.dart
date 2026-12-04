@@ -12,6 +12,7 @@ import '../../../core/widgets/iron_button.dart';
 import '../../../core/widgets/iron_card.dart';
 import '../../../core/widgets/iron_coach_robot_icon.dart';
 import '../../../core/widgets/iron_tactile.dart';
+import '../../../data/models/ai_coach.dart';
 import '../../../data/models/training_plan.dart';
 import '../../coach/application/coach_providers.dart';
 import '../application/home_dashboard_provider.dart';
@@ -27,9 +28,11 @@ class HomeCoachCenterpieceCard extends StatefulWidget {
     required this.summary,
     required this.todayTemplate,
     required this.adviceState,
+    this.dailyRecommendation,
     required this.onOpenCoach,
     required this.onTrainingAction,
     required this.onNutritionAction,
+    this.onDailyRecommendationAction,
   });
 
   final AppStrings strings;
@@ -37,9 +40,11 @@ class HomeCoachCenterpieceCard extends StatefulWidget {
   final HomeDashboardSummary? summary;
   final WorkoutTemplate? todayTemplate;
   final CoachAdviceState adviceState;
+  final DailyRecommendation? dailyRecommendation;
   final VoidCallback onOpenCoach;
   final VoidCallback onTrainingAction;
   final VoidCallback onNutritionAction;
+  final ValueChanged<DailyRecommendation>? onDailyRecommendationAction;
 
   @override
   State<HomeCoachCenterpieceCard> createState() =>
@@ -154,6 +159,8 @@ class _HomeCoachCenterpieceCardState extends State<HomeCoachCenterpieceCard>
     final textTheme = Theme.of(context).textTheme;
     final trainingRec = _trainingRecommendationText(strings);
     final secondaryRec = _secondaryRecommendation(strings);
+
+    final dailyRec = widget.dailyRecommendation;
 
     return RepaintBoundary(
       child: AnimatedBuilder(
@@ -386,6 +393,39 @@ class _HomeCoachCenterpieceCardState extends State<HomeCoachCenterpieceCard>
                               ],
                             ),
                             const SizedBox(height: 10),
+                            if (!widget.isGuest && dailyRec != null) ...[
+                              _RecommendationHighlightTile(
+                                key: const ValueKey<String>(
+                                  'home_daily_recommendation_tile',
+                                ),
+                                icon: switch (dailyRec.kind) {
+                                  DailyRecommendationKind.getStarted =>
+                                    Icons.rocket_launch_rounded,
+                                  DailyRecommendationKind.logWorkout =>
+                                    Icons.fitness_center_rounded,
+                                  DailyRecommendationKind.logMeal =>
+                                    Icons.restaurant_rounded,
+                                  DailyRecommendationKind.reviewDay =>
+                                    Icons.fact_check_rounded,
+                                },
+                                badge:
+                                    '${strings.dailyCoachBadgeLabel} · ${dailyRec.title}',
+                                text: dailyRec.recommendation,
+                                actionLabel: switch (dailyRec.kind) {
+                                  DailyRecommendationKind.getStarted =>
+                                    strings.dailyRecActionGetStarted,
+                                  DailyRecommendationKind.logWorkout =>
+                                    strings.dailyRecActionLogWorkout,
+                                  DailyRecommendationKind.logMeal =>
+                                    strings.dailyRecActionLogMeal,
+                                  DailyRecommendationKind.reviewDay =>
+                                    strings.dailyRecActionReviewDay,
+                                },
+                                onTap: () => widget.onDailyRecommendationAction
+                                    ?.call(dailyRec),
+                              ),
+                              const SizedBox(height: 8),
+                            ],
                             _RecommendationHighlightTile(
                               icon: Icons.fitness_center_rounded,
                               badge: strings.homeRecTrainingLabel,
@@ -462,15 +502,18 @@ class _AnimatedGlowBorderPainter extends CustomPainter {
 
 class _RecommendationHighlightTile extends StatelessWidget {
   const _RecommendationHighlightTile({
+    super.key,
     required this.icon,
     required this.badge,
     required this.text,
+    this.actionLabel,
     required this.onTap,
   });
 
   final IconData icon;
   final String badge;
   final String text;
+  final String? actionLabel;
   final VoidCallback onTap;
 
   @override
@@ -530,6 +573,17 @@ class _RecommendationHighlightTile extends StatelessWidget {
                           height: 1.38,
                         ),
                       ),
+                      if (actionLabel != null && actionLabel!.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          actionLabel!,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: AppColors.kiwiLime,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

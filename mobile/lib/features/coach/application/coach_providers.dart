@@ -1,10 +1,36 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../data/models/ai_coach.dart';
 import '../../../data/repositories/ai_coach_repository.dart';
 import '../../../data/repositories/local_chat_history_repository.dart';
 import '../../auth/application/auth_provider.dart';
+
+/// Rules-based daily home recommendation (`GET /advice/daily?lang=ar|en`).
+///
+/// Only fetched for authenticated users (never guests) and localized whenever
+/// the app locale changes. Gracefully returns `null` if unavailable (e.g. 404
+/// on an older backend).
+final dailyAdviceProvider = FutureProvider<DailyRecommendation?>((ref) async {
+  final isGuest = ref.watch(authProvider.select((s) => s.isGuest));
+  final userId = ref.watch(authProvider.select((s) => s.user?.id));
+  final lang = ref.watch(localeProvider.select((l) => l.languageCode));
+  if (isGuest || userId == null) {
+    return null;
+  }
+
+  try {
+    return await ref
+        .read(aiCoachRepositoryProvider)
+        .getDailyAdvice(lang: lang);
+  } on ApiException catch (e) {
+    if (e.isNotFound) {
+      return null;
+    }
+    rethrow;
+  }
+});
 
 /// State for the Personal Advice section (`POST /advice`).
 class CoachAdviceState {
@@ -61,10 +87,15 @@ final coachAdviceProvider =
 /// UI representation of a chat message preserving whether an assistant reply
 /// was marked `is_mock: true`.
 class CoachChatMessageItem {
-  const CoachChatMessageItem({required this.turn, this.isMock = false});
+  const CoachChatMessageItem({
+    required this.turn,
+    this.isMock = false,
+    this.messageId,
+  });
 
   final ChatTurn turn;
   final bool isMock;
+  final int? messageId;
 
   bool get isUser => turn.role == 'user';
   bool get isAssistant => turn.role == 'assistant';
@@ -76,28 +107,91 @@ class CoachChatMessageItem {
   );
 }
 
-/// State for the Conversational Coach Chat section (`POST /chat`) with
-/// multi-session local persistence.
+/// Unified list item representing either a server-saved coach conversation or a
+/// legacy local conversation stored in `SharedPreferences`.
+class CoachConversationItem {
+  const CoachConversationItem({
+    required this.id,
+    required this.title,
+    required this.updatedAt,
+    this.serverId,
+    this.recommendationId,
+    this.localTurnCount,
+  });
+
+  final String id;
+  final String title;
+  final DateTime updatedAt;
+  final int? serverId;
+  final int? recommendationId;
+  final int? localTurnCount;
+
+  bool get isServer => serverId != null;
+}
+
+/// State for the Conversational Coach Chat section (`POST /chat` +
+/// `/chat/conversations/*`) with server persistence and legacy local fallback.
 class CoachChatState {
   const CoachChatState({
     this.activeSessionId,
-    this.sessions = const <ChatSession>[],
+    this.serverConversations = const <ChatConversationSummary>[],
+    this.localSessions = const <ChatSession>[],
     this.messages = const <CoachChatMessageItem>[],
+    this.nextOffset,
+    this.nextBeforeId,
     this.isSending = false,
     this.isHistoryLoaded = false,
+    this.isLoadingConversation = false,
+    this.isLoadingMoreConversations = false,
+    this.isLoadingOlderMessages = false,
     this.error,
+    this.historyError,
   });
 
   final String? activeSessionId;
-  final List<ChatSession> sessions;
+  final List<ChatConversationSummary> serverConversations;
+  final List<ChatSession> localSessions;
   final List<CoachChatMessageItem> messages;
+  final int? nextOffset;
+  final int? nextBeforeId;
   final bool isSending;
   final bool isHistoryLoaded;
+  final bool isLoadingConversation;
+  final bool isLoadingMoreConversations;
+  final bool isLoadingOlderMessages;
   final Object? error;
+  final Object? historyError;
+
+  static String serverKey(int id) => 'server_$id';
+
+  static int? parseServerId(String? sessionId) {
+    if (sessionId == null || !sessionId.startsWith('server_')) return null;
+    return int.tryParse(sessionId.substring('server_'.length));
+  }
+
+  int? get activeServerConversationId => parseServerId(activeSessionId);
 
   bool get hasAnyMockReply => messages.any((m) => m.isAssistant && m.isMock);
 
-  ChatSession? get activeSession {
+  List<CoachConversationItem> get sessions => <CoachConversationItem>[
+    for (final s in serverConversations)
+      CoachConversationItem(
+        id: serverKey(s.id),
+        serverId: s.id,
+        title: s.title,
+        updatedAt: s.updatedAt,
+        recommendationId: s.recommendationId,
+      ),
+    for (final s in localSessions)
+      CoachConversationItem(
+        id: s.id,
+        title: s.title,
+        updatedAt: s.updatedAt,
+        localTurnCount: s.turns.length,
+      ),
+  ];
+
+  CoachConversationItem? get activeSession {
     final id = activeSessionId;
     if (id == null) return null;
     for (final session in sessions) {
@@ -109,27 +203,52 @@ class CoachChatState {
   CoachChatState copyWith({
     String? activeSessionId,
     bool clearActiveSessionId = false,
-    List<ChatSession>? sessions,
+    List<ChatConversationSummary>? serverConversations,
+    List<ChatSession>? localSessions,
     List<CoachChatMessageItem>? messages,
+    int? nextOffset,
+    bool clearNextOffset = false,
+    int? nextBeforeId,
+    bool clearNextBeforeId = false,
     bool? isSending,
     bool? isHistoryLoaded,
+    bool? isLoadingConversation,
+    bool? isLoadingMoreConversations,
+    bool? isLoadingOlderMessages,
     Object? error,
     bool clearError = false,
+    Object? historyError,
+    bool clearHistoryError = false,
   }) {
     return CoachChatState(
       activeSessionId: clearActiveSessionId
           ? null
           : (activeSessionId ?? this.activeSessionId),
-      sessions: sessions ?? this.sessions,
+      serverConversations: serverConversations ?? this.serverConversations,
+      localSessions: localSessions ?? this.localSessions,
       messages: messages ?? this.messages,
+      nextOffset: clearNextOffset ? null : (nextOffset ?? this.nextOffset),
+      nextBeforeId: clearNextBeforeId
+          ? null
+          : (nextBeforeId ?? this.nextBeforeId),
       isSending: isSending ?? this.isSending,
       isHistoryLoaded: isHistoryLoaded ?? this.isHistoryLoaded,
+      isLoadingConversation:
+          isLoadingConversation ?? this.isLoadingConversation,
+      isLoadingMoreConversations:
+          isLoadingMoreConversations ?? this.isLoadingMoreConversations,
+      isLoadingOlderMessages:
+          isLoadingOlderMessages ?? this.isLoadingOlderMessages,
       error: clearError ? null : (error ?? this.error),
+      historyError: clearHistoryError
+          ? null
+          : (historyError ?? this.historyError),
     );
   }
 }
 
 class CoachChatNotifier extends Notifier<CoachChatState> {
+  static const int _pageSize = 20;
   String? _activeScope;
 
   @override
@@ -147,96 +266,363 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
   ChatHistoryStore get _historyStore =>
       ref.read(localChatHistoryRepositoryProvider);
 
+  AiCoachRepository get _coachRepo => ref.read(aiCoachRepositoryProvider);
+
   Future<void> _restoreHistory(String? scope) async {
+    List<ChatSession> localSessions = const <ChatSession>[];
+    String? savedActiveId;
     try {
-      final sessions = await _historyStore.listSessions(userScope: scope);
-      final savedActiveId = await _historyStore.getActiveSessionId(
-        userScope: scope,
+      localSessions = await _historyStore.listSessions(userScope: scope);
+      savedActiveId = await _historyStore.getActiveSessionId(userScope: scope);
+    } catch (_) {
+      localSessions = const <ChatSession>[];
+    }
+    if (_activeScope != scope) return;
+
+    List<ChatConversationSummary> serverConversations =
+        const <ChatConversationSummary>[];
+    int? nextOffset;
+    Object? historyError;
+
+    try {
+      final page = await _coachRepo.listConversations(
+        limit: _pageSize,
+        offset: 0,
+      );
+      serverConversations = page.items;
+      nextOffset = page.nextOffset;
+    } on ApiException catch (e) {
+      // Older backends/mock adapters without `/chat/conversations` return 404.
+      if (!e.isNotFound) {
+        historyError = e;
+      }
+    } catch (e) {
+      historyError = e;
+    }
+    if (_activeScope != scope) return;
+
+    // Avoid overwriting if user already sent messages before restore finished.
+    if (state.messages.isNotEmpty) {
+      state = state.copyWith(
+        serverConversations: serverConversations,
+        localSessions: localSessions,
+        nextOffset: nextOffset,
+        clearNextOffset: nextOffset == null,
+        isHistoryLoaded: true,
+        historyError: historyError,
+        clearHistoryError: historyError == null,
+      );
+      return;
+    }
+
+    final savedServerId = CoachChatState.parseServerId(savedActiveId);
+    if (savedServerId != null) {
+      final restored = await _loadServerConversationDetail(
+        savedServerId,
+        scope: scope,
       );
       if (_activeScope != scope) return;
-
-      // Avoid overwriting if user already sent messages before restore finished.
-      if (state.messages.isNotEmpty) {
-        state = state.copyWith(sessions: sessions, isHistoryLoaded: true);
+      if (restored != null) {
+        state = CoachChatState(
+          activeSessionId: CoachChatState.serverKey(savedServerId),
+          serverConversations: serverConversations,
+          localSessions: localSessions,
+          messages: restored.messages,
+          nextOffset: nextOffset,
+          nextBeforeId: restored.nextBeforeId,
+          isHistoryLoaded: true,
+          historyError: historyError,
+        );
         return;
       }
+      await _historyStore.setActiveSessionId('', userScope: scope);
+      if (_activeScope != scope) return;
+    }
 
-      ChatSession? selected;
-      if (savedActiveId != null && savedActiveId.isNotEmpty) {
-        for (final s in sessions) {
-          if (s.id == savedActiveId) {
-            selected = s;
-            break;
-          }
-        }
-      } else if (savedActiveId == null && sessions.isNotEmpty) {
-        // Never explicitly set to '' (e.g. fresh launch or legacy migration).
-        selected = sessions.first;
-      }
-
-      if (selected != null) {
+    if (savedActiveId != null && savedActiveId.isNotEmpty) {
+      final localMatch = _findLocalSession(localSessions, savedActiveId);
+      if (localMatch != null) {
         state = CoachChatState(
-          activeSessionId: selected.id,
-          sessions: sessions,
-          messages: _messagesFromSession(selected),
+          activeSessionId: localMatch.id,
+          serverConversations: serverConversations,
+          localSessions: localSessions,
+          messages: _messagesFromSession(localMatch),
+          nextOffset: nextOffset,
           isHistoryLoaded: true,
+          historyError: historyError,
         );
-      } else {
-        state = CoachChatState(sessions: sessions, isHistoryLoaded: true);
+        return;
       }
+    }
+
+    if (savedActiveId == null) {
+      if (serverConversations.isNotEmpty) {
+        final first = serverConversations.first;
+        final detail = await _loadServerConversationDetail(
+          first.id,
+          scope: scope,
+        );
+        if (_activeScope != scope) return;
+        if (detail != null) {
+          state = CoachChatState(
+            activeSessionId: CoachChatState.serverKey(first.id),
+            serverConversations: serverConversations,
+            localSessions: localSessions,
+            messages: detail.messages,
+            nextOffset: nextOffset,
+            nextBeforeId: detail.nextBeforeId,
+            isHistoryLoaded: true,
+            historyError: historyError,
+          );
+          return;
+        }
+      } else if (localSessions.isNotEmpty) {
+        final firstLocal = localSessions.first;
+        state = CoachChatState(
+          activeSessionId: firstLocal.id,
+          serverConversations: serverConversations,
+          localSessions: localSessions,
+          messages: _messagesFromSession(firstLocal),
+          nextOffset: nextOffset,
+          isHistoryLoaded: true,
+          historyError: historyError,
+        );
+        return;
+      }
+    }
+
+    state = CoachChatState(
+      serverConversations: serverConversations,
+      localSessions: localSessions,
+      nextOffset: nextOffset,
+      isHistoryLoaded: true,
+      historyError: historyError,
+    );
+  }
+
+  Future<({List<CoachChatMessageItem> messages, int? nextBeforeId})?>
+  _loadServerConversationDetail(int serverId, {required String? scope}) async {
+    try {
+      final detail = await _coachRepo.getConversationDetail(
+        serverId,
+        limit: _pageSize,
+      );
+      if (_activeScope != scope) return null;
+      return (
+        messages: detail.messages
+            .map(_messageFromServer)
+            .toList(growable: false),
+        nextBeforeId: detail.nextBeforeId,
+      );
+    } on ApiException catch (e) {
+      if (e.isNotFound) return null;
+      rethrow;
     } catch (_) {
+      return null;
+    }
+  }
+
+  /// Refreshes the first page of server-saved conversations (`GET /chat/conversations`).
+  Future<void> refreshConversations() async {
+    if (ref.read(authProvider).isGuest) return;
+    final scope = _activeScope;
+    if (scope == null) return;
+    try {
+      final page = await _coachRepo.listConversations(
+        limit: _pageSize,
+        offset: 0,
+      );
+      if (_activeScope != scope) return;
+      state = state.copyWith(
+        serverConversations: page.items,
+        nextOffset: page.nextOffset,
+        clearNextOffset: page.nextOffset == null,
+        clearHistoryError: true,
+      );
+    } catch (e) {
       if (_activeScope == scope) {
-        state = state.copyWith(isHistoryLoaded: true);
+        state = state.copyWith(historyError: e);
       }
     }
   }
 
-  /// Sends a chat turn (`POST /chat?lang=...`), capping message to 1000 chars
-  /// and history to the latest 20 turns via [AiCoachRepository].
+  /// Loads the next page of server-saved conversations using `next_offset`.
+  Future<void> loadMoreConversations() async {
+    final offset = state.nextOffset;
+    if (offset == null || state.isLoadingMoreConversations) return;
+    final scope = _activeScope;
+    state = state.copyWith(
+      isLoadingMoreConversations: true,
+      clearHistoryError: true,
+    );
+    try {
+      final page = await _coachRepo.listConversations(
+        limit: _pageSize,
+        offset: offset,
+      );
+      if (_activeScope != scope) return;
+      final existingIds = state.serverConversations.map((c) => c.id).toSet();
+      final merged = <ChatConversationSummary>[
+        ...state.serverConversations,
+        for (final item in page.items)
+          if (!existingIds.contains(item.id)) item,
+      ];
+      state = state.copyWith(
+        serverConversations: merged,
+        nextOffset: page.nextOffset,
+        clearNextOffset: page.nextOffset == null,
+        isLoadingMoreConversations: false,
+      );
+    } catch (e) {
+      if (_activeScope == scope) {
+        state = state.copyWith(
+          isLoadingMoreConversations: false,
+          historyError: e,
+        );
+      }
+    }
+  }
+
+  /// Loads older messages in the active server conversation via `before_id`
+  /// and prepends them to the start of the message list.
+  Future<void> loadOlderMessages() async {
+    final serverId = state.activeServerConversationId;
+    final beforeId = state.nextBeforeId;
+    if (serverId == null ||
+        beforeId == null ||
+        state.isLoadingOlderMessages ||
+        state.isLoadingConversation) {
+      return;
+    }
+
+    final scope = _activeScope;
+    state = state.copyWith(isLoadingOlderMessages: true, clearError: true);
+    try {
+      final detail = await _coachRepo.getConversationDetail(
+        serverId,
+        limit: _pageSize,
+        beforeId: beforeId,
+      );
+      if (_activeScope != scope ||
+          state.activeServerConversationId != serverId) {
+        return;
+      }
+
+      final existingMsgIds = state.messages
+          .map((m) => m.messageId)
+          .whereType<int>()
+          .toSet();
+      final older = <CoachChatMessageItem>[
+        for (final m in detail.messages)
+          if (!existingMsgIds.contains(m.id)) _messageFromServer(m),
+      ];
+      state = state.copyWith(
+        messages: <CoachChatMessageItem>[...older, ...state.messages],
+        nextBeforeId: detail.nextBeforeId,
+        clearNextBeforeId: detail.nextBeforeId == null,
+        isLoadingOlderMessages: false,
+      );
+    } catch (e) {
+      if (_activeScope == scope) {
+        state = state.copyWith(isLoadingOlderMessages: false, error: e);
+      }
+    }
+  }
+
+  /// Sends a chat turn (`POST /chat?lang=...`).
   ///
-  /// Returns `true` when the message succeeded (so the caller can clear input),
-  /// or `false` on error / empty input.
-  Future<bool> sendMessage(String rawText, {required String lang}) async {
+  /// - Legacy local sessions keep using stateless `history` locally.
+  /// - New chats send `save: true` and store the returned `conversation_id`.
+  /// - Active server conversations send `conversation_id` (server manages history).
+  Future<bool> sendMessage(
+    String rawText, {
+    required String lang,
+    int? recommendationId,
+  }) async {
     if (ref.read(authProvider).isGuest) return false;
     final trimmed = rawText.trim();
-    if (trimmed.isEmpty || state.isSending) return false;
+    if (trimmed.isEmpty || state.isSending || state.isLoadingConversation) {
+      return false;
+    }
 
     final clampedMessage = trimmed.length <= AiCoachRepository.maxMessageChars
         ? trimmed
         : trimmed.substring(0, AiCoachRepository.maxMessageChars);
 
-    final priorTurns = state.messages
-        .map((m) => m.turn)
-        .toList(growable: false);
-    final boundedHistory =
-        priorTurns.length <= AiCoachRepository.maxHistoryTurns
-        ? priorTurns
-        : priorTurns.sublist(
-            priorTurns.length - AiCoachRepository.maxHistoryTurns,
-          );
-
     final scope = _activeScope;
     final baselineMessages = List<CoachChatMessageItem>.from(state.messages);
-    final existingSession = state.activeSession;
+    final activeServerId = state.activeServerConversationId;
+    final activeLocal = _findLocalSession(
+      state.localSessions,
+      state.activeSessionId,
+    );
+    final isLegacyLocal = activeServerId == null && activeLocal != null;
 
     state = state.copyWith(isSending: true, clearError: true);
 
     try {
-      final repo = ref.read(aiCoachRepositoryProvider);
-      final reply = await repo.sendChat(
-        message: clampedMessage,
-        history: boundedHistory,
-        lang: lang,
-      );
-      if (_activeScope != scope) return false;
-      if (reply.reply.trim().isEmpty) {
-        throw const ApiException(
-          message: 'Empty AI response',
-          isEmptyResponse: true,
+      if (isLegacyLocal) {
+        return await _sendLegacyLocalTurn(
+          clampedMessage: clampedMessage,
+          lang: lang,
+          recommendationId: recommendationId,
+          scope: scope,
+          baselineMessages: baselineMessages,
+          existingSession: activeLocal,
         );
       }
 
-      final updated = <CoachChatMessageItem>[
+      if (activeServerId != null) {
+        final reply = await _coachRepo.sendChat(
+          message: clampedMessage,
+          conversationId: activeServerId,
+          lang: lang,
+        );
+        if (_activeScope != scope) return false;
+
+        final updatedMessages = <CoachChatMessageItem>[
+          ...baselineMessages,
+          CoachChatMessageItem(
+            turn: ChatTurn(role: 'user', content: clampedMessage),
+          ),
+          CoachChatMessageItem(
+            turn: ChatTurn(role: 'assistant', content: reply.reply.trim()),
+            isMock: reply.isMock,
+          ),
+        ];
+
+        state = state.copyWith(
+          messages: updatedMessages,
+          isSending: false,
+          clearError: true,
+        );
+        // Refresh page 0 so conversation ordering stays synced with updated_at.
+        await refreshConversations();
+        return true;
+      }
+
+      // Starting a brand-new server-saved conversation (`save: true`).
+      final reply = await _coachRepo.sendChat(
+        message: clampedMessage,
+        save: true,
+        recommendationId: recommendationId,
+        lang: lang,
+      );
+      if (_activeScope != scope) return false;
+
+      final returnedServerId = reply.conversationId;
+      if (returnedServerId == null) {
+        // Fallback when talking to an older backend/mock without conversation_id.
+        return await _persistNewLocalSession(
+          clampedMessage: clampedMessage,
+          reply: reply,
+          scope: scope,
+          baselineMessages: baselineMessages,
+        );
+      }
+
+      final newSessionKey = CoachChatState.serverKey(returnedServerId);
+      final updatedMessages = <CoachChatMessageItem>[
         ...baselineMessages,
         CoachChatMessageItem(
           turn: ChatTurn(role: 'user', content: clampedMessage),
@@ -247,37 +633,41 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
         ),
       ];
 
-      final sessionId =
-          existingSession?.id ??
-          'chat_${DateTime.now().microsecondsSinceEpoch}';
-      final sessionTitle =
-          existingSession != null && existingSession.title.trim().isNotEmpty
-          ? existingSession.title
-          : ChatSession.titleFromFirstMessage(clampedMessage);
-
-      final updatedSession = ChatSession(
-        id: sessionId,
-        title: sessionTitle,
-        updatedAt: DateTime.now().toUtc(),
-        turns: updated.map((m) => m.toSessionMessage()).toList(growable: false),
+      final now = DateTime.now().toUtc();
+      final optimisticSummary = ChatConversationSummary(
+        id: returnedServerId,
+        title: ChatSession.titleFromFirstMessage(clampedMessage),
+        recommendationId: recommendationId,
+        createdAt: now,
+        updatedAt: now,
       );
 
-      await _historyStore.saveSession(updatedSession, userScope: scope);
-      await _historyStore.setActiveSessionId(sessionId, userScope: scope);
-      final refreshedSessions = await _historyStore.listSessions(
-        userScope: scope,
-      );
+      await _historyStore.setActiveSessionId(newSessionKey, userScope: scope);
       if (_activeScope != scope) return false;
 
       state = state.copyWith(
-        activeSessionId: sessionId,
-        sessions: refreshedSessions,
-        messages: updated,
+        activeSessionId: newSessionKey,
+        serverConversations: <ChatConversationSummary>[
+          optimisticSummary,
+          ...state.serverConversations.where((c) => c.id != returnedServerId),
+        ],
+        messages: updatedMessages,
+        clearNextBeforeId: true,
         isSending: false,
         isHistoryLoaded: true,
         clearError: true,
       );
+
+      await refreshConversations();
       return true;
+    } on ApiException catch (e) {
+      if (_activeScope == scope) {
+        if (activeServerId != null && e.isNotFound) {
+          await _handleMissingServerConversation(activeServerId, scope: scope);
+        }
+        state = state.copyWith(isSending: false, error: e);
+      }
+      return false;
     } catch (e) {
       if (_activeScope == scope) {
         state = state.copyWith(isSending: false, error: e);
@@ -286,90 +676,353 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
     }
   }
 
+  Future<bool> _sendLegacyLocalTurn({
+    required String clampedMessage,
+    required String lang,
+    required int? recommendationId,
+    required String? scope,
+    required List<CoachChatMessageItem> baselineMessages,
+    required ChatSession existingSession,
+  }) async {
+    final priorTurns = baselineMessages
+        .map((m) => m.turn)
+        .toList(growable: false);
+    final boundedHistory =
+        priorTurns.length <= AiCoachRepository.maxHistoryTurns
+        ? priorTurns
+        : priorTurns.sublist(
+            priorTurns.length - AiCoachRepository.maxHistoryTurns,
+          );
+
+    final reply = await _coachRepo.sendChat(
+      message: clampedMessage,
+      history: boundedHistory,
+      lang: lang,
+      recommendationId: recommendationId,
+    );
+    if (_activeScope != scope) return false;
+
+    final updated = <CoachChatMessageItem>[
+      ...baselineMessages,
+      CoachChatMessageItem(
+        turn: ChatTurn(role: 'user', content: clampedMessage),
+      ),
+      CoachChatMessageItem(
+        turn: ChatTurn(role: 'assistant', content: reply.reply.trim()),
+        isMock: reply.isMock,
+      ),
+    ];
+
+    final sessionTitle = existingSession.title.trim().isNotEmpty
+        ? existingSession.title
+        : ChatSession.titleFromFirstMessage(clampedMessage);
+
+    final updatedSession = ChatSession(
+      id: existingSession.id,
+      title: sessionTitle,
+      updatedAt: DateTime.now().toUtc(),
+      turns: updated.map((m) => m.toSessionMessage()).toList(growable: false),
+    );
+
+    await _historyStore.saveSession(updatedSession, userScope: scope);
+    await _historyStore.setActiveSessionId(
+      existingSession.id,
+      userScope: scope,
+    );
+    final refreshedLocal = await _historyStore.listSessions(userScope: scope);
+    if (_activeScope != scope) return false;
+
+    state = state.copyWith(
+      activeSessionId: existingSession.id,
+      localSessions: refreshedLocal,
+      messages: updated,
+      clearNextBeforeId: true,
+      isSending: false,
+      isHistoryLoaded: true,
+      clearError: true,
+    );
+    return true;
+  }
+
+  Future<bool> _persistNewLocalSession({
+    required String clampedMessage,
+    required ChatReply reply,
+    required String? scope,
+    required List<CoachChatMessageItem> baselineMessages,
+  }) async {
+    final updated = <CoachChatMessageItem>[
+      ...baselineMessages,
+      CoachChatMessageItem(
+        turn: ChatTurn(role: 'user', content: clampedMessage),
+      ),
+      CoachChatMessageItem(
+        turn: ChatTurn(role: 'assistant', content: reply.reply.trim()),
+        isMock: reply.isMock,
+      ),
+    ];
+    final sessionId = 'chat_${DateTime.now().microsecondsSinceEpoch}';
+    final updatedSession = ChatSession(
+      id: sessionId,
+      title: ChatSession.titleFromFirstMessage(clampedMessage),
+      updatedAt: DateTime.now().toUtc(),
+      turns: updated.map((m) => m.toSessionMessage()).toList(growable: false),
+    );
+    await _historyStore.saveSession(updatedSession, userScope: scope);
+    await _historyStore.setActiveSessionId(sessionId, userScope: scope);
+    final refreshedLocal = await _historyStore.listSessions(userScope: scope);
+    if (_activeScope != scope) return false;
+
+    state = state.copyWith(
+      activeSessionId: sessionId,
+      localSessions: refreshedLocal,
+      messages: updated,
+      clearNextBeforeId: true,
+      isSending: false,
+      isHistoryLoaded: true,
+      clearError: true,
+    );
+    return true;
+  }
+
   /// Starts a fresh empty conversation while keeping past sessions saved.
   Future<void> startNewChat() async {
-    if (state.isSending) return;
+    if (state.isSending || state.isLoadingConversation) return;
     final scope = _activeScope;
     await _historyStore.setActiveSessionId('', userScope: scope);
     state = state.copyWith(
       clearActiveSessionId: true,
       messages: const <CoachChatMessageItem>[],
+      clearNextBeforeId: true,
       clearError: true,
     );
   }
 
-  /// Switches to an existing saved conversation session.
-  Future<void> selectSession(String sessionId) async {
-    if (state.isSending) return;
-    ChatSession? target;
-    for (final session in state.sessions) {
-      if (session.id == sessionId) {
-        target = session;
-        break;
+  /// Switches to an existing saved conversation (server or legacy local).
+  Future<bool> selectSession(String sessionId) async {
+    if (state.isSending || state.isLoadingConversation) return false;
+    final scope = _activeScope;
+    final serverId = CoachChatState.parseServerId(sessionId);
+    if (serverId != null) {
+      state = state.copyWith(isLoadingConversation: true, clearError: true);
+      try {
+        final detail = await _coachRepo.getConversationDetail(
+          serverId,
+          limit: _pageSize,
+        );
+        if (_activeScope != scope) return false;
+        await _historyStore.setActiveSessionId(sessionId, userScope: scope);
+        if (_activeScope != scope) return false;
+        state = state.copyWith(
+          activeSessionId: sessionId,
+          messages: detail.messages
+              .map(_messageFromServer)
+              .toList(growable: false),
+          nextBeforeId: detail.nextBeforeId,
+          clearNextBeforeId: detail.nextBeforeId == null,
+          isLoadingConversation: false,
+          clearError: true,
+        );
+        return true;
+      } on ApiException catch (e) {
+        if (_activeScope != scope) return false;
+        if (e.isNotFound) {
+          await _handleMissingServerConversation(serverId, scope: scope);
+        }
+        state = state.copyWith(isLoadingConversation: false, error: e);
+        return false;
+      } catch (e) {
+        if (_activeScope == scope) {
+          state = state.copyWith(isLoadingConversation: false, error: e);
+        }
+        return false;
       }
     }
-    if (target == null) return;
 
-    final scope = _activeScope;
+    final target = _findLocalSession(state.localSessions, sessionId);
+    if (target == null) return false;
     await _historyStore.setActiveSessionId(target.id, userScope: scope);
     state = state.copyWith(
       activeSessionId: target.id,
       messages: _messagesFromSession(target),
+      clearNextBeforeId: true,
       clearError: true,
+    );
+    return true;
+  }
+
+  /// Renames a saved conversation without changing list order.
+  Future<bool> renameSession(String sessionId, String newTitle) async {
+    if (state.isSending) return false;
+    final sanitized = AiCoachRepository.sanitizeConversationTitle(newTitle);
+    if (sanitized.isEmpty) return false;
+    final scope = _activeScope;
+    final serverId = CoachChatState.parseServerId(sessionId);
+
+    if (serverId != null) {
+      try {
+        final updated = await _coachRepo.renameConversation(
+          serverId,
+          sanitized,
+        );
+        if (_activeScope != scope) return false;
+        state = state.copyWith(
+          serverConversations: state.serverConversations
+              .map((c) => c.id == serverId ? updated : c)
+              .toList(growable: false),
+          clearHistoryError: true,
+        );
+        return true;
+      } on ApiException catch (e) {
+        if (_activeScope != scope) return false;
+        if (e.isNotFound) {
+          await _handleMissingServerConversation(serverId, scope: scope);
+        }
+        state = state.copyWith(historyError: e);
+        return false;
+      } catch (e) {
+        if (_activeScope == scope) {
+          state = state.copyWith(historyError: e);
+        }
+        return false;
+      }
+    }
+
+    await _historyStore.renameSession(sessionId, sanitized, userScope: scope);
+    final refreshed = await _historyStore.listSessions(userScope: scope);
+    if (_activeScope != scope) return false;
+    state = state.copyWith(localSessions: refreshed);
+    return true;
+  }
+
+  /// Deletes a saved conversation by ID (`DELETE /chat/conversations/{id}` or local).
+  ///
+  /// Returns `true` when deleted cleanly, or `false` if already unavailable (404)
+  /// or an error occurred.
+  Future<bool> deleteSession(String sessionId) async {
+    if (state.isSending) return false;
+    final scope = _activeScope;
+    final serverId = CoachChatState.parseServerId(sessionId);
+    final deletedActive = state.activeSessionId == sessionId;
+
+    if (serverId != null) {
+      try {
+        await _coachRepo.deleteConversation(serverId);
+        if (_activeScope != scope) return false;
+        await _removeServerConversationLocally(
+          serverId,
+          deletedActive: deletedActive,
+          scope: scope,
+        );
+        await refreshConversations();
+        return true;
+      } on ApiException catch (e) {
+        if (_activeScope != scope) return false;
+        if (e.isNotFound) {
+          await _removeServerConversationLocally(
+            serverId,
+            deletedActive: deletedActive,
+            scope: scope,
+          );
+          await refreshConversations();
+          state = state.copyWith(historyError: e);
+          return false;
+        }
+        state = state.copyWith(historyError: e);
+        return false;
+      } catch (e) {
+        if (_activeScope == scope) {
+          state = state.copyWith(historyError: e);
+        }
+        return false;
+      }
+    }
+
+    await _historyStore.deleteSession(sessionId, userScope: scope);
+    final refreshed = await _historyStore.listSessions(userScope: scope);
+    if (_activeScope != scope) return false;
+    if (deletedActive) {
+      await _historyStore.setActiveSessionId('', userScope: scope);
+      if (_activeScope != scope) return false;
+    }
+
+    state = state.copyWith(
+      localSessions: refreshed,
+      clearActiveSessionId: deletedActive,
+      messages: deletedActive ? const <CoachChatMessageItem>[] : state.messages,
+      clearNextBeforeId: deletedActive,
+      clearError: true,
+    );
+    return true;
+  }
+
+  /// Deletes the currently active conversation (leaving other saved sessions).
+  Future<bool> clearChat() async {
+    if (state.isSending) return false;
+    final activeId = state.activeSessionId;
+    if (activeId != null) {
+      return deleteSession(activeId);
+    }
+    final scope = _activeScope;
+    await _coachRepo.clearLocalHistory();
+    await _historyStore.setActiveSessionId('', userScope: scope);
+    if (_activeScope != scope) return false;
+    state = state.copyWith(
+      clearActiveSessionId: true,
+      messages: const <CoachChatMessageItem>[],
+      clearNextBeforeId: true,
+      clearError: true,
+    );
+    return true;
+  }
+
+  Future<void> _handleMissingServerConversation(
+    int serverId, {
+    required String? scope,
+  }) async {
+    final wasActive = state.activeServerConversationId == serverId;
+    await _removeServerConversationLocally(
+      serverId,
+      deletedActive: wasActive,
+      scope: scope,
     );
   }
 
-  /// Renames a saved conversation session locally without changing message order.
-  Future<void> renameSession(String sessionId, String newTitle) async {
-    if (state.isSending) return;
-    final trimmed = newTitle.trim();
-    if (trimmed.isEmpty) return;
-    final scope = _activeScope;
-    await _historyStore.renameSession(sessionId, trimmed, userScope: scope);
-    final refreshed = await _historyStore.listSessions(userScope: scope);
-    if (_activeScope != scope) return;
-    state = state.copyWith(sessions: refreshed);
-  }
-
-  /// Deletes a saved conversation session by ID.
-  Future<void> deleteSession(String sessionId) async {
-    if (state.isSending) return;
-    final scope = _activeScope;
-    await _historyStore.deleteSession(sessionId, userScope: scope);
-    final refreshed = await _historyStore.listSessions(userScope: scope);
-    if (_activeScope != scope) return;
-    final deletedActive = state.activeSessionId == sessionId;
+  Future<void> _removeServerConversationLocally(
+    int serverId, {
+    required bool deletedActive,
+    required String? scope,
+  }) async {
     if (deletedActive) {
       await _historyStore.setActiveSessionId('', userScope: scope);
       if (_activeScope != scope) return;
     }
-
     state = state.copyWith(
-      sessions: refreshed,
+      serverConversations: state.serverConversations
+          .where((c) => c.id != serverId)
+          .toList(growable: false),
       clearActiveSessionId: deletedActive,
       messages: deletedActive ? const <CoachChatMessageItem>[] : state.messages,
+      clearNextBeforeId: deletedActive,
       clearError: true,
     );
   }
 
-  /// Deletes the currently active conversation (leaving other saved sessions).
-  Future<void> clearChat() async {
-    if (state.isSending) return;
-    final scope = _activeScope;
-    final activeId = state.activeSessionId;
-    if (activeId != null) {
-      await _historyStore.deleteSession(activeId, userScope: scope);
-    } else {
-      await ref.read(aiCoachRepositoryProvider).clearLocalHistory();
+  static ChatSession? _findLocalSession(
+    List<ChatSession> sessions,
+    String? sessionId,
+  ) {
+    if (sessionId == null) return null;
+    for (final session in sessions) {
+      if (session.id == sessionId) return session;
     }
-    final refreshed = await _historyStore.listSessions(userScope: scope);
-    await _historyStore.setActiveSessionId('', userScope: scope);
-    if (_activeScope != scope) return;
-    state = state.copyWith(
-      clearActiveSessionId: true,
-      sessions: refreshed,
-      messages: const <CoachChatMessageItem>[],
-      clearError: true,
+    return null;
+  }
+
+  static CoachChatMessageItem _messageFromServer(ChatMessageOut msg) {
+    return CoachChatMessageItem(
+      turn: msg.toChatTurn(),
+      isMock: msg.isMock ?? false,
+      messageId: msg.id,
     );
   }
 

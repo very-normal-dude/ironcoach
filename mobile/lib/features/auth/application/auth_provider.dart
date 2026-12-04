@@ -131,7 +131,7 @@ class AuthNotifier extends Notifier<AuthState> {
 
       final user = await _authRepo.getMe();
       await _setGuestFlag(false);
-      final displayName = await _readDisplayName(user.email, userId: user.id);
+      final displayName = await _resolveDisplayName(user);
       state = AuthState(
         status: needsOnboardingFor(user)
             ? AuthStatus.needsOnboarding
@@ -175,7 +175,7 @@ class AuthNotifier extends Notifier<AuthState> {
     await _authRepo.login(email: email, password: password);
     final user = await _authRepo.getMe();
     await _setGuestFlag(false);
-    final displayName = await _readDisplayName(user.email, userId: user.id);
+    final displayName = await _resolveDisplayName(user);
     if (!needsOnboardingFor(user)) {
       await ref
           .read(homeTourProvider.notifier)
@@ -194,22 +194,32 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> register({
     required String email,
     required String password,
+    String? displayName,
   }) async {
-    await _authRepo.register(email: email, password: password);
+    await _authRepo.register(
+      email: email,
+      password: password,
+      displayName: displayName,
+    );
     await _authRepo.login(email: email, password: password);
     final user = await _authRepo.getMe();
     await _setGuestFlag(false);
-    await _clearActiveDisplayName();
+    final resolvedName = user.displayName;
+    if (resolvedName != null && resolvedName.isNotEmpty) {
+      await _saveDisplayName(resolvedName, email: user.email, userId: user.id);
+    } else {
+      await _clearActiveDisplayName();
+    }
     state = AuthState(
       status: needsOnboardingFor(user)
           ? AuthStatus.needsOnboarding
           : AuthStatus.authenticated,
       user: user,
-      displayName: null,
+      displayName: resolvedName,
     );
   }
 
-  /// Saves display name locally and submits `PATCH /auth/me` to complete onboarding.
+  /// Saves display name on backend & locally and submits `PATCH /auth/me` to complete onboarding.
   Future<void> completeOnboarding({
     required String displayName,
     required String goal,
@@ -220,14 +230,18 @@ class AuthNotifier extends Notifier<AuthState> {
     final trimmedName = displayName.trim();
     final updatedUser = await _authRepo.updateMe(
       UserProfileUpdate(
+        displayName: trimmedName.isEmpty ? null : trimmedName,
+        includeDisplayName: true,
         weightKg: weightKg,
         heightCm: heightCm,
         age: age,
         goal: goal,
       ),
     );
+    final resolvedName =
+        updatedUser.displayName ?? (trimmedName.isEmpty ? null : trimmedName);
     await _saveDisplayName(
-      trimmedName,
+      resolvedName ?? '',
       email: updatedUser.email,
       userId: updatedUser.id,
     );
@@ -241,11 +255,11 @@ class AuthNotifier extends Notifier<AuthState> {
           ? AuthStatus.needsOnboarding
           : AuthStatus.authenticated,
       user: updatedUser,
-      displayName: trimmedName,
+      displayName: resolvedName,
     );
   }
 
-  /// Updates the local display name and backend body profile via `PATCH /auth/me`.
+  /// Updates the display name and body profile via `PATCH /auth/me` and local cache.
   Future<void> updateProfile({
     required String displayName,
     required String goal,
@@ -256,14 +270,18 @@ class AuthNotifier extends Notifier<AuthState> {
     final trimmedName = displayName.trim();
     final updatedUser = await _authRepo.updateMe(
       UserProfileUpdate(
+        displayName: trimmedName.isEmpty ? null : trimmedName,
+        includeDisplayName: true,
         weightKg: weightKg,
         heightCm: heightCm,
         age: age,
         goal: goal,
       ),
     );
+    final resolvedName =
+        updatedUser.displayName ?? (trimmedName.isEmpty ? null : trimmedName);
     await _saveDisplayName(
-      trimmedName,
+      resolvedName ?? '',
       email: updatedUser.email,
       userId: updatedUser.id,
     );
@@ -272,7 +290,7 @@ class AuthNotifier extends Notifier<AuthState> {
           ? AuthStatus.needsOnboarding
           : AuthStatus.authenticated,
       user: updatedUser,
-      displayName: trimmedName,
+      displayName: resolvedName,
     );
   }
 
@@ -367,6 +385,15 @@ class AuthNotifier extends Notifier<AuthState> {
     } else {
       await prefs.remove(isGuestPrefsKey);
     }
+  }
+
+  Future<String?> _resolveDisplayName(User user) async {
+    final serverName = user.displayName?.trim();
+    if (serverName != null && serverName.isNotEmpty) {
+      await _saveDisplayName(serverName, email: user.email, userId: user.id);
+      return serverName;
+    }
+    return _readDisplayName(user.email, userId: user.id);
   }
 
   Future<String?> _readDisplayName(String email, {int? userId}) async {

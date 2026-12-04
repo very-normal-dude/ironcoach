@@ -212,11 +212,19 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
     );
 
     if (confirmed == true && mounted) {
-      await ref.read(coachChatProvider.notifier).clearChat();
+      final cleared = await ref.read(coachChatProvider.notifier).clearChat();
       if (context.mounted) {
+        final historyError = ref.read(coachChatProvider).historyError;
+        final msg = cleared
+            ? strings.chatClearedMessage
+            : (historyError is ApiException
+                  ? (historyError.isNotFound
+                        ? strings.conversationUnavailableError
+                        : historyError.localizedMessage(strings))
+                  : strings.conversationUnavailableError);
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(strings.chatClearedMessage)));
+          ..showSnackBar(SnackBar(content: Text(msg)));
       }
     }
   }
@@ -636,7 +644,15 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
     final chatState = ref.watch(coachChatProvider);
     final charCount = _messageController.text.length;
     final canSend =
-        _messageController.text.trim().isNotEmpty && !chatState.isSending;
+        _messageController.text.trim().isNotEmpty &&
+        !chatState.isSending &&
+        !chatState.isLoadingConversation;
+
+    final hasOlderToggle = chatState.nextBeforeId != null;
+    final listItemCount =
+        chatState.messages.length +
+        (chatState.isSending ? 1 : 0) +
+        (hasOlderToggle ? 1 : 0);
 
     return Column(
       children: [
@@ -659,7 +675,7 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
                 highlight: chatState.activeSessionId != null,
                 onTap: isGuest
                     ? () => showGuestAuthGateModal(context, ref)
-                    : (chatState.isSending
+                    : ((chatState.isSending || chatState.isLoadingConversation)
                           ? null
                           : () => ref
                                 .read(coachChatProvider.notifier)
@@ -684,7 +700,9 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
           ),
         ),
         Expanded(
-          child: chatState.messages.isEmpty && !chatState.isSending
+          child: chatState.isLoadingConversation && chatState.messages.isEmpty
+              ? Center(child: IronLoader(message: strings.loadingConversationLabel))
+              : chatState.messages.isEmpty && !chatState.isSending
               ? ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                   children: [
@@ -744,8 +762,7 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
                   controller: _scrollController,
                   reverse: true,
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                  itemCount:
-                      chatState.messages.length + (chatState.isSending ? 1 : 0),
+                  itemCount: listItemCount,
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     if (chatState.isSending && index == 0) {
@@ -782,6 +799,39 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
                                 ),
                               ),
                             ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    if (hasOlderToggle && index == listItemCount - 1) {
+                      return Center(
+                        child: TextButton.icon(
+                          onPressed: chatState.isLoadingOlderMessages
+                              ? null
+                              : () => ref
+                                    .read(coachChatProvider.notifier)
+                                    .loadOlderMessages(),
+                          icon: chatState.isLoadingOlderMessages
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.kiwiLime,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.history_rounded,
+                                  size: 16,
+                                  color: AppColors.kiwiLime,
+                                ),
+                          label: Text(
+                            strings.loadOlderMessagesLabel,
+                            style: textTheme.labelMedium?.copyWith(
+                              color: AppColors.kiwiLime,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       );
@@ -1008,7 +1058,7 @@ class _ChatHistoryBottomSheet extends ConsumerWidget {
   Future<void> _showRenameDialog(
     BuildContext context,
     WidgetRef ref,
-    ChatSession session,
+    CoachConversationItem session,
   ) async {
     final saved = await showDialog<String>(
       context: context,
@@ -1019,13 +1069,21 @@ class _ChatHistoryBottomSheet extends ConsumerWidget {
     );
 
     if (saved != null && saved.trim().isNotEmpty && context.mounted) {
-      await ref
+      final ok = await ref
           .read(coachChatProvider.notifier)
           .renameSession(session.id, saved);
       if (context.mounted) {
+        final historyError = ref.read(coachChatProvider).historyError;
+        final msg = ok
+            ? strings.chatRenamedMessage
+            : (historyError is ApiException
+                  ? (historyError.isNotFound
+                        ? strings.conversationUnavailableError
+                        : historyError.localizedMessage(strings))
+                  : strings.conversationUnavailableError);
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(strings.chatRenamedMessage)));
+          ..showSnackBar(SnackBar(content: Text(msg)));
       }
     }
   }
@@ -1033,7 +1091,7 @@ class _ChatHistoryBottomSheet extends ConsumerWidget {
   Future<void> _confirmDeleteSession(
     BuildContext context,
     WidgetRef ref,
-    ChatSession session,
+    CoachConversationItem session,
   ) async {
     final title = session.title.isNotEmpty
         ? session.title
@@ -1081,13 +1139,21 @@ class _ChatHistoryBottomSheet extends ConsumerWidget {
     );
 
     if (confirmed != true || !context.mounted) return;
-    await ref.read(coachChatProvider.notifier).deleteSession(session.id);
+    final ok = await ref
+        .read(coachChatProvider.notifier)
+        .deleteSession(session.id);
     if (context.mounted) {
+      final historyError = ref.read(coachChatProvider).historyError;
+      final msg = ok
+          ? strings.chatSessionDeletedMessage
+          : (historyError is ApiException
+                ? (historyError.isNotFound
+                      ? strings.conversationUnavailableError
+                      : historyError.localizedMessage(strings))
+                : strings.conversationUnavailableError);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(strings.chatSessionDeletedMessage)),
-        );
+        ..showSnackBar(SnackBar(content: Text(msg)));
     }
   }
 
@@ -1096,6 +1162,8 @@ class _ChatHistoryBottomSheet extends ConsumerWidget {
     final chatState = ref.watch(coachChatProvider);
     final sessions = chatState.sessions;
     final textTheme = Theme.of(context).textTheme;
+    final hasLoadMore = chatState.nextOffset != null;
+    final listCount = sessions.length + (hasLoadMore ? 1 : 0);
 
     return DraggableScrollableSheet(
       initialChildSize: 0.68,
@@ -1126,6 +1194,17 @@ class _ChatHistoryBottomSheet extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  IconButton(
+                    tooltip: strings.refreshChatHistoryTooltip,
+                    onPressed: chatState.isSending
+                        ? null
+                        : () => ref
+                              .read(coachChatProvider.notifier)
+                              .refreshConversations(),
+                    icon: const Icon(Icons.refresh_rounded, size: 20),
+                    color: AppColors.secondaryGray,
+                  ),
+                  const SizedBox(width: 4),
                   IronButton(
                     label: strings.newChatLabel,
                     icon: Icons.add_rounded,
@@ -1142,6 +1221,22 @@ class _ChatHistoryBottomSheet extends ConsumerWidget {
                 ],
               ),
             ),
+            if (chatState.historyError != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: IronErrorBanner(
+                  message: chatState.historyError is ApiException
+                      ? ((chatState.historyError as ApiException).isNotFound
+                            ? strings.conversationUnavailableError
+                            : (chatState.historyError as ApiException)
+                                  .localizedMessage(strings))
+                      : strings.errorForStatus(null),
+                  onRetry: () => ref
+                      .read(coachChatProvider.notifier)
+                      .refreshConversations(),
+                  retryLabel: strings.retry,
+                ),
+              ),
             const Divider(),
             Expanded(
               child: sessions.isEmpty
@@ -1179,21 +1274,50 @@ class _ChatHistoryBottomSheet extends ConsumerWidget {
                   : ListView.separated(
                       controller: scrollController,
                       padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-                      itemCount: sessions.length,
+                      itemCount: listCount,
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
+                        if (hasLoadMore && index == listCount - 1) {
+                          return Center(
+                            child: OutlinedButton.icon(
+                              onPressed: chatState.isLoadingMoreConversations
+                                  ? null
+                                  : () => ref
+                                        .read(coachChatProvider.notifier)
+                                        .loadMoreConversations(),
+                              icon: chatState.isLoadingMoreConversations
+                                  ? const SizedBox(
+                                      width: 14,
+                                      height: 14,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.kiwiLime,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.expand_more_rounded,
+                                      size: 18,
+                                      color: AppColors.kiwiLime,
+                                    ),
+                              label: Text(strings.loadMoreLabel),
+                            ),
+                          );
+                        }
+
                         final session = sessions[index];
                         final isActive =
                             session.id == chatState.activeSessionId;
 
                         return IronCard(
-                          onTap: chatState.isSending
+                          onTap:
+                              (chatState.isSending ||
+                                  chatState.isLoadingConversation)
                               ? null
                               : () async {
-                                  await ref
+                                  final selected = await ref
                                       .read(coachChatProvider.notifier)
                                       .selectSession(session.id);
-                                  if (context.mounted) {
+                                  if (selected && context.mounted) {
                                     Navigator.of(context).pop();
                                   }
                                 },
@@ -1253,23 +1377,48 @@ class _ChatHistoryBottomSheet extends ConsumerWidget {
                                       ],
                                     ),
                                     const SizedBox(height: 5),
-                                    Row(
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 4,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
                                       children: [
-                                        Flexible(
-                                          child: Text(
-                                            strings.messagesCountLabel(
-                                              session.turns.length,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: textTheme.labelSmall
-                                                ?.copyWith(
-                                                  color:
-                                                      AppColors.secondaryGray,
-                                                ),
+                                        Text(
+                                          session.isServer
+                                              ? strings.savedOnServerBadgeLabel
+                                              : '${strings.localChatBadgeLabel} · ${strings.messagesCountLabel(session.localTurnCount ?? 0)}',
+                                          style: textTheme.labelSmall?.copyWith(
+                                            color: session.isServer
+                                                ? AppColors.kiwiLime
+                                                : AppColors.secondaryGray,
+                                            fontWeight: session.isServer
+                                                ? FontWeight.w600
+                                                : FontWeight.w400,
                                           ),
                                         ),
-                                        const SizedBox(width: 10),
+                                        if (session.recommendationId != null)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 1,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.electricBlue
+                                                  .withValues(alpha: 0.14),
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
+                                            ),
+                                            child: Text(
+                                              strings.atesLinkedChatBadge,
+                                              style: textTheme.labelSmall
+                                                  ?.copyWith(
+                                                    color:
+                                                        AppColors.electricBlue,
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                            ),
+                                          ),
                                         Directionality(
                                           textDirection: TextDirection.ltr,
                                           child: Text(
@@ -1356,7 +1505,7 @@ class _RenameSessionDialogState extends State<_RenameSessionDialog> {
   }
 
   void _submit() {
-    final next = _controller.text.trim();
+    final next = AiCoachRepository.sanitizeConversationTitle(_controller.text);
     if (next.isNotEmpty) {
       Navigator.of(context).pop(next);
     }
@@ -1380,7 +1529,7 @@ class _RenameSessionDialogState extends State<_RenameSessionDialog> {
       content: TextField(
         controller: _controller,
         autofocus: true,
-        maxLength: 60,
+        maxLength: 100,
         cursorColor: AppColors.kiwiLime,
         textInputAction: TextInputAction.done,
         onSubmitted: (_) => _submit(),

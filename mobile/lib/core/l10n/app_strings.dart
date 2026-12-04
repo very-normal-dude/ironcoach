@@ -2202,6 +2202,32 @@ class AppStrings {
   String get deleteCustomRoutineTooltip =>
       _pick(ar: 'حذف الروتين المخصص', en: 'Delete custom routine');
 
+  // Coach Server History & Daily Rules Recommendation
+  String get loadOlderMessagesLabel =>
+      _pick(ar: 'تحميل الرسائل الأقدم', en: 'Load older messages');
+  String get localChatBadgeLabel => _pick(ar: 'محلي', en: 'Local');
+  String get savedOnServerBadgeLabel => _pick(ar: 'محفوظ', en: 'Synced');
+  String get refreshChatHistoryTooltip =>
+      _pick(ar: 'تحديث المحادثات', en: 'Refresh conversations');
+  String get loadingConversationLabel =>
+      _pick(ar: 'جاري تحميل المحادثة...', en: 'Loading conversation...');
+  String get conversationUnavailableError => _pick(
+    ar: 'لم تعد هذه المحادثة متاحة على الخادم.',
+    en: 'This conversation is no longer available.',
+  );
+  String get atesLinkedChatBadge =>
+      _pick(ar: 'مرتبط بقرار ATES', en: 'ATES Decision');
+  String get dailyCoachBadgeLabel =>
+      _pick(ar: 'توصية اليوم', en: 'Daily Coach');
+  String get dailyRecActionGetStarted =>
+      _pick(ar: 'ابدأ التسجيل', en: 'Start Logging');
+  String get dailyRecActionLogWorkout =>
+      _pick(ar: 'سجّل تمرينك', en: 'Log Workout');
+  String get dailyRecActionLogMeal =>
+      _pick(ar: 'سجّل وجبتك', en: 'Log Meal');
+  String get dailyRecActionReviewDay =>
+      _pick(ar: 'راجع اليوم', en: 'Review Today');
+
   static String _titleCase(String value) {
     return value
         .split(' ')

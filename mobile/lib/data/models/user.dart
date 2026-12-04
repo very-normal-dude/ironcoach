@@ -3,6 +3,7 @@ class User {
   const User({
     required this.id,
     required this.email,
+    this.displayName,
     this.weightKg,
     this.heightCm,
     this.age,
@@ -11,15 +12,21 @@ class User {
 
   final int id;
   final String email;
+  final String? displayName;
   final double? weightKg;
   final double? heightCm;
   final int? age;
   final String? goal;
 
   factory User.fromJson(Map<String, dynamic> json) {
+    final rawName = json['display_name'] as String?;
+    final trimmedName = rawName?.trim();
     return User(
       id: (json['id'] as num).toInt(),
       email: json['email'] as String,
+      displayName: (trimmedName != null && trimmedName.isNotEmpty)
+          ? trimmedName
+          : null,
       weightKg: (json['weight_kg'] as num?)?.toDouble(),
       heightCm: (json['height_cm'] as num?)?.toDouble(),
       age: (json['age'] as num?)?.toInt(),
@@ -31,6 +38,7 @@ class User {
     return <String, dynamic>{
       'id': id,
       'email': email,
+      'display_name': displayName,
       'weight_kg': weightKg,
       'height_cm': heightCm,
       'age': age,
@@ -41,6 +49,8 @@ class User {
   User copyWith({
     int? id,
     String? email,
+    String? displayName,
+    bool clearDisplayName = false,
     double? weightKg,
     double? heightCm,
     int? age,
@@ -49,6 +59,7 @@ class User {
     return User(
       id: id ?? this.id,
       email: email ?? this.email,
+      displayName: clearDisplayName ? null : (displayName ?? this.displayName),
       weightKg: weightKg ?? this.weightKg,
       heightCm: heightCm ?? this.heightCm,
       age: age ?? this.age,
@@ -59,15 +70,29 @@ class User {
 
 /// Request payload for `PATCH /auth/me`.
 class UserProfileUpdate {
-  const UserProfileUpdate({this.weightKg, this.heightCm, this.age, this.goal});
+  const UserProfileUpdate({
+    this.displayName,
+    this.includeDisplayName = false,
+    this.weightKg,
+    this.heightCm,
+    this.age,
+    this.goal,
+  });
 
+  final String? displayName;
+  final bool includeDisplayName;
   final double? weightKg;
   final double? heightCm;
   final int? age;
   final String? goal;
 
   Map<String, dynamic> toJson() {
+    final trimmedName = displayName?.trim();
     return <String, dynamic>{
+      if (includeDisplayName || displayName != null)
+        'display_name': (trimmedName != null && trimmedName.isNotEmpty)
+            ? trimmedName
+            : null,
       if (weightKg != null) 'weight_kg': weightKg,
       if (heightCm != null) 'height_cm': heightCm,
       if (age != null) 'age': age,

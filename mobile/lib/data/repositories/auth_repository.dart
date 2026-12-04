@@ -23,10 +23,17 @@ class AuthRepository {
   Future<User> register({
     required String email,
     required String password,
+    String? displayName,
   }) async {
+    final trimmedName = displayName?.trim();
     final response = await _client.post<Map<String, dynamic>>(
       '/auth/register',
-      data: <String, dynamic>{'email': email.trim(), 'password': password},
+      data: <String, dynamic>{
+        'email': email.trim(),
+        'password': password,
+        if (trimmedName != null && trimmedName.isNotEmpty)
+          'display_name': trimmedName,
+      },
     );
     final data = response.data;
     if (data == null) {
