@@ -1,3 +1,4 @@
+import re
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -43,7 +44,9 @@ def chat(
         }
 
     if not llm.is_configured():
-        return schemas.ChatOut(reply=coach.MOCK_CHAT_REPLY, is_mock=True)
+        arabic = lang == "ar" or (lang == "auto" and re.search(r"[\u0621-\u064A]", data.message))
+        reply = coach.MOCK_CHAT_REPLY_AR if arabic else coach.MOCK_CHAT_REPLY
+        return schemas.ChatOut(reply=reply, is_mock=True)
 
     ai_limits.count_request(user.id)
     if summary is None:

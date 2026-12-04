@@ -524,9 +524,11 @@ class _ExerciseListCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Directionality(
-                  textDirection: TextDirection.ltr,
+                  textDirection: strings.isArabic && exercise.nameAr != null
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
                   child: Text(
-                    exercise.name,
+                    exercise.localizedName(strings.isArabic),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.titleSmall?.copyWith(

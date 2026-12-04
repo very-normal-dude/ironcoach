@@ -22,7 +22,7 @@ def get_advice(
     Without an AI provider configured (see .env) this returns demo text with is_mock = true."""
     summary = coach.build_user_summary(user, db)
     if not llm.is_configured():
-        return schemas.AdviceOut(summary=summary, advice=coach.mock_advice(summary), is_mock=True)
+        return schemas.AdviceOut(summary=summary, advice=coach.mock_advice(summary, lang), is_mock=True)
 
     ai_limits.count_request(user.id)
     messages = [

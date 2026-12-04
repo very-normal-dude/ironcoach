@@ -3,6 +3,7 @@ class Exercise {
   const Exercise({
     required this.id,
     required this.name,
+    this.nameAr,
     required this.muscleGroup,
     this.equipment,
     this.level,
@@ -12,6 +13,9 @@ class Exercise {
 
   final int id;
   final String name;
+  final String? nameAr;
+
+  String localizedName(bool arabic) => arabic ? nameAr ?? name : name;
   final String muscleGroup;
   final String? equipment;
   final String? level;
@@ -22,6 +26,7 @@ class Exercise {
     return Exercise(
       id: (json['id'] as num).toInt(),
       name: json['name'] as String,
+      nameAr: json['name_ar'] as String?,
       muscleGroup: json['muscle_group'] as String,
       equipment: json['equipment'] as String?,
       level: json['level'] as String?,
@@ -34,6 +39,7 @@ class Exercise {
     return <String, dynamic>{
       'id': id,
       'name': name,
+      'name_ar': nameAr,
       'muscle_group': muscleGroup,
       'equipment': equipment,
       'level': level,
@@ -48,6 +54,7 @@ class ExerciseDetail {
   const ExerciseDetail({
     required this.id,
     required this.name,
+    this.nameAr,
     required this.muscleGroup,
     this.equipment,
     this.level,
@@ -56,12 +63,16 @@ class ExerciseDetail {
     this.primaryMuscles = const <String>[],
     this.secondaryMuscles = const <String>[],
     this.instructions = const <String>[],
+    this.instructionsAr = const <String>[],
     this.thumbnailUrl,
     this.imageUrls = const <String>[],
   });
 
   final int id;
   final String name;
+  final String? nameAr;
+
+  String localizedName(bool arabic) => arabic ? nameAr ?? name : name;
   final String muscleGroup;
   final String? equipment;
   final String? level;
@@ -70,6 +81,12 @@ class ExerciseDetail {
   final List<String> primaryMuscles;
   final List<String> secondaryMuscles;
   final List<String> instructions;
+  final List<String> instructionsAr;
+
+  bool hasLocalizedInstructions(bool arabic) =>
+      arabic &&
+      instructionsAr.isNotEmpty &&
+      instructionsAr.length == instructions.length;
   final String? thumbnailUrl;
   final List<String> imageUrls;
 
@@ -77,6 +94,7 @@ class ExerciseDetail {
     return ExerciseDetail(
       id: (json['id'] as num).toInt(),
       name: json['name'] as String,
+      nameAr: json['name_ar'] as String?,
       muscleGroup: json['muscle_group'] as String,
       equipment: json['equipment'] as String?,
       level: json['level'] as String?,
@@ -85,6 +103,7 @@ class ExerciseDetail {
       primaryMuscles: _stringList(json['primary_muscles']),
       secondaryMuscles: _stringList(json['secondary_muscles']),
       instructions: _stringList(json['instructions']),
+      instructionsAr: _stringList(json['instructions_ar']),
       thumbnailUrl: json['thumbnail_url'] as String?,
       imageUrls: _stringList(json['image_urls']),
     );
@@ -94,6 +113,7 @@ class ExerciseDetail {
     return <String, dynamic>{
       'id': id,
       'name': name,
+      'name_ar': nameAr,
       'muscle_group': muscleGroup,
       'equipment': equipment,
       'level': level,
@@ -102,6 +122,7 @@ class ExerciseDetail {
       'primary_muscles': primaryMuscles,
       'secondary_muscles': secondaryMuscles,
       'instructions': instructions,
+      'instructions_ar': instructionsAr,
       'thumbnail_url': thumbnailUrl,
       'image_urls': imageUrls,
     };

@@ -140,3 +140,33 @@ def test_startup_seeding_only_runs_on_an_empty_foods_table(monkeypatch):
         db.commit()
     main.seed_foods()
     assert calls == ["import"]                                   # table has foods: left alone
+
+def test_arabic_food_reimport_preserves_food_and_user_records(tmp_path, monkeypatch):
+    from app.services import food_import
+
+    seed = tmp_path / "seed.json"
+    seed.write_text(json.dumps([{"source_id": "usda:example", "source": "usda_foundation",
+                                 "name": "Egg, raw", "calories": 143, "protein_g": 12.6,
+                                 "carbs_g": 0.7, "fat_g": 9.5}]), encoding="utf-8")
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(bind=engine)
+    with sessionmaker(bind=engine)() as db:
+        import_foods(db, seed, tmp_path / "missing.csv")
+        food = db.scalar(select(models.Food))
+        user = models.User(email="example@example.test", password_hash="test")
+        db.add(user)
+        db.flush()
+        private = models.Food(name="My breakfast", source="user", owner_user_id=user.id,
+                              calories=200, protein_g=10, carbs_g=22, fat_g=8)
+        db.add_all([private, models.MealLog(user_id=user.id, food_id=food.id, quantity_g=150)])
+        db.commit()
+        food_id = food.id
+
+        monkeypatch.setattr(food_import, "FOODS_AR", {"usda:example": "بيض نيئ"})
+        assert import_foods(db, seed, tmp_path / "missing.csv")["updated"] == 1
+        assert (food.id, food.name, food.calories, food.protein_g, food.carbs_g, food.fat_g) == (
+            food_id, "Egg, raw", 143, 12.6, 0.7, 9.5)
+        assert food.name_ar == "بيض نيئ"
+        meal = db.scalar(select(models.MealLog))
+        assert (meal.food_id, meal.quantity_g) == (food_id, 150)
+        assert private.name == "My breakfast" and private.name_ar is None

@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Food
+from app.services.catalog_ar import FOODS_AR
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 SEED_FILE = DATA_DIR / "foods_seed.json"
@@ -56,13 +57,15 @@ def import_foods(db: Session, seed_path: Path = SEED_FILE, custom_path: Path = C
             existing[source_id] = row
             report["added"] += 1
         else:
+            if source.startswith("usda_") and name_ar is None:
+                values.pop("name_ar")
             for key, value in values.items():
                 setattr(row, key, value)
             report["updated"] += 1
 
     if seed_path.exists():
         for rec in json.loads(seed_path.read_text(encoding="utf-8")):
-            upsert(rec["source_id"], rec["source"], rec["name"], None,
+            upsert(rec["source_id"], rec["source"], rec["name"], FOODS_AR.get(rec["source_id"]),
                    rec["calories"], rec["protein_g"], rec["carbs_g"], rec["fat_g"])
 
     if custom_path.exists():

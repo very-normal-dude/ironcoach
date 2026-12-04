@@ -48,6 +48,7 @@ class ExerciseOut(BaseModel):
 
     id: int
     name: str
+    name_ar: str | None = None
     muscle_group: str
     equipment: str | None = None
     level: str | None = None
@@ -67,6 +68,7 @@ class ExerciseDetail(ExerciseOut):
     primary_muscles: list[str] = Field(default_factory=list)
     secondary_muscles: list[str] = Field(default_factory=list)
     instructions: list[str] = Field(default_factory=list)
+    instructions_ar: list[str] | None = None
 
     @computed_field
     @property

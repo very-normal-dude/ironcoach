@@ -511,6 +511,7 @@ abstract final class StarterWorkoutTemplates {
           defaultSets: 5,
           defaultReps: 5,
           fallbackName: 'Barbell Squat',
+          fallbackNameAr: 'سكوات بالبار',
         ),
         TemplateExerciseSpec(
           searchQuery: 'Bench Press',
@@ -519,6 +520,7 @@ abstract final class StarterWorkoutTemplates {
           defaultSets: 5,
           defaultReps: 5,
           fallbackName: 'Barbell Bench Press - Medium Grip',
+          fallbackNameAr: 'ضغط صدر بالبار بقبضة متوسطة',
         ),
         TemplateExerciseSpec(
           searchQuery: 'Barbell Row',
@@ -527,6 +529,7 @@ abstract final class StarterWorkoutTemplates {
           defaultSets: 5,
           defaultReps: 5,
           fallbackName: 'Bent Over Barbell Row',
+          fallbackNameAr: 'تجديف بالبار مع انحناء الجذع',
         ),
       ],
     ),
@@ -544,6 +547,7 @@ abstract final class StarterWorkoutTemplates {
           defaultSets: 3,
           defaultReps: 15,
           fallbackName: 'Pushups',
+          fallbackNameAr: 'تمرين الضغط',
         ),
         TemplateExerciseSpec(
           searchQuery: 'Squat',
@@ -552,6 +556,7 @@ abstract final class StarterWorkoutTemplates {
           defaultSets: 3,
           defaultReps: 15,
           fallbackName: 'Bodyweight Squat',
+          fallbackNameAr: 'سكوات بوزن الجسم',
         ),
         TemplateExerciseSpec(
           searchQuery: 'Lunge',
@@ -560,6 +565,7 @@ abstract final class StarterWorkoutTemplates {
           defaultSets: 3,
           defaultReps: 12,
           fallbackName: 'Bodyweight Lunges',
+          fallbackNameAr: 'اندفاع بوزن الجسم',
         ),
         TemplateExerciseSpec(
           searchQuery: 'Plank',
@@ -568,6 +574,7 @@ abstract final class StarterWorkoutTemplates {
           defaultSets: 3,
           defaultReps: 1,
           fallbackName: 'Plank',
+          fallbackNameAr: 'بلانك على الساعدين',
         ),
       ],
     ),

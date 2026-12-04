@@ -72,7 +72,13 @@ def system_prompt(lang: Literal["en", "ar", "auto"], summary: dict) -> str:
     return f"{rules}\nUser data summary (JSON):\n{json.dumps(summary, ensure_ascii=False)}"
 
 
-def mock_advice(summary: dict) -> str:
+def mock_advice(summary: dict, lang: str = "en") -> str:
+    if lang == "ar":
+        return (
+            f"نصيحة تجريبية: عدد حصصك التدريبية خلال آخر {summary['period_days']} يومًا "
+            f"هو {summary['workouts_completed']}. راعِ مبدأ التدرّج في الحمل: زد الوزن قليلًا "
+            "أو أضف تكرارًا عندما تصبح المجموعات سهلة. (مزود الذكاء الاصطناعي غير متصل.)"
+        )
     return (
         "MOCK ADVICE: You trained "
         f"{summary['workouts_completed']} time(s) in the last {summary['period_days']} days. "
@@ -82,3 +88,4 @@ def mock_advice(summary: dict) -> str:
 
 
 MOCK_CHAT_REPLY = "MOCK REPLY: The AI chat is not connected yet. This is demo text, not real advice."
+MOCK_CHAT_REPLY_AR = "رد تجريبي: المحادثة مع المدرب الذكي غير متصلة حاليًا. هذا النص للعرض فقط."

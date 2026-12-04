@@ -214,6 +214,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
       return Exercise(
         id: d.id,
         name: d.name,
+        nameAr: d.nameAr,
         muscleGroup: d.muscleGroup,
         equipment: d.equipment,
         level: d.level,
@@ -434,6 +435,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
         Exercise(
           id: d.id,
           name: d.name,
+          nameAr: d.nameAr,
           muscleGroup: d.muscleGroup,
           equipment: d.equipment,
           level: d.level,
@@ -459,6 +461,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
           Exercise(
             id: detail.id,
             name: detail.name,
+            nameAr: detail.nameAr,
             muscleGroup: detail.muscleGroup,
             equipment: detail.equipment,
             level: detail.level,
@@ -548,6 +551,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
           return Exercise(
             id: detail.id,
             name: detail.name,
+            nameAr: detail.nameAr,
             muscleGroup: detail.muscleGroup,
             equipment: detail.equipment,
             level: detail.level,
@@ -1945,9 +1949,11 @@ class _ExerciseLogCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Directionality(
-                      textDirection: TextDirection.ltr,
+                      textDirection: strings.isArabic && block.exercise.nameAr != null
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
                       child: Text(
-                        block.exercise.name,
+                        block.exercise.localizedName(strings.isArabic),
                         textAlign: TextAlign.start,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
@@ -2628,7 +2634,9 @@ class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
     final q = _searchController.text.trim().toLowerCase();
     return favorites
         .where((e) {
-          if (q.isNotEmpty && !e.name.toLowerCase().contains(q)) {
+          if (q.isNotEmpty &&
+              !e.name.toLowerCase().contains(q) &&
+              !(e.nameAr?.contains(q) ?? false)) {
             return false;
           }
           if (_selectedMuscle != null &&
@@ -2872,9 +2880,11 @@ class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Directionality(
-                                      textDirection: TextDirection.ltr,
+                                      textDirection: strings.isArabic && exercise.nameAr != null
+                                          ? TextDirection.rtl
+                                          : TextDirection.ltr,
                                       child: Text(
-                                        exercise.name,
+                                        exercise.localizedName(strings.isArabic),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: textTheme.titleSmall?.copyWith(

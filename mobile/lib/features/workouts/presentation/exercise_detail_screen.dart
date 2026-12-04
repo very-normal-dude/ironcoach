@@ -180,6 +180,8 @@ class _ExerciseDetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final useArabicSteps = detail.hasLocalizedInstructions(metaStrings.isArabic);
+    final instructions = useArabicSteps ? detail.instructionsAr : detail.instructions;
     final primaryMuscles = detail.primaryMuscles.isNotEmpty
         ? detail.primaryMuscles
         : <String>[detail.muscleGroup];
@@ -192,9 +194,11 @@ class _ExerciseDetailBody extends StatelessWidget {
           _ExerciseImageCarousel(imageUrls: detail.imageUrls),
           const SizedBox(height: 18),
           Directionality(
-            textDirection: TextDirection.ltr,
+            textDirection: metaStrings.isArabic && detail.nameAr != null
+                ? TextDirection.rtl
+                : TextDirection.ltr,
             child: Text(
-              detail.name,
+              detail.localizedName(metaStrings.isArabic),
               textAlign: TextAlign.start,
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -295,7 +299,7 @@ class _ExerciseDetailBody extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (detail.instructions.isEmpty)
+                if (instructions.isEmpty)
                   Text(
                     strings.noInstructionsAvailable,
                     style: textTheme.bodyMedium?.copyWith(
@@ -304,13 +308,13 @@ class _ExerciseDetailBody extends StatelessWidget {
                   )
                 else
                   Directionality(
-                    textDirection: TextDirection.ltr,
+                    textDirection: useArabicSteps ? TextDirection.rtl : TextDirection.ltr,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (
                           var i = 0;
-                          i < detail.instructions.length;
+                          i < instructions.length;
                           i++
                         ) ...[
                           if (i > 0) const SizedBox(height: 12),
@@ -343,7 +347,7 @@ class _ExerciseDetailBody extends StatelessWidget {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  detail.instructions[i],
+                                  instructions[i],
                                   style: textTheme.bodyMedium?.copyWith(
                                     color: AppColors.offWhite,
                                     height: 1.5,

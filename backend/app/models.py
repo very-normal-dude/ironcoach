@@ -4,6 +4,7 @@ from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+from app.services.catalog_ar import EXERCISES_AR
 
 
 def utcnow() -> datetime:
@@ -41,6 +42,15 @@ class Exercise(Base):
     secondary_muscles: Mapped[list] = mapped_column(JSON, default=list)
     instructions: Mapped[list] = mapped_column(JSON, default=list)
     images: Mapped[list] = mapped_column(JSON, default=list)  # relative paths
+
+    @property
+    def name_ar(self) -> str | None:
+        return EXERCISES_AR.get(self.source_id, {}).get("name")
+
+    @property
+    def instructions_ar(self) -> list[str] | None:
+        steps = EXERCISES_AR.get(self.source_id, {}).get("instructions")
+        return steps if steps and len(steps) == len(self.instructions) else None
 
 
 class WorkoutSession(Base):

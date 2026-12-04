@@ -69,6 +69,7 @@ class ExerciseFavoritesNotifier extends Notifier<List<Exercise>> {
       Exercise(
         id: detail.id,
         name: detail.name,
+        nameAr: detail.nameAr,
         muscleGroup: detail.muscleGroup,
         equipment: detail.equipment,
         level: detail.level,

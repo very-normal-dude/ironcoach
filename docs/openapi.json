@@ -179,10 +179,10 @@
                   "type": "null"
                 }
               ],
-              "description": "search in the name",
+              "description": "search English or Arabic names",
               "title": "Q"
             },
-            "description": "search in the name"
+            "description": "search English or Arabic names"
           },
           {
             "name": "muscle",
@@ -1795,6 +1795,17 @@
             "type": "string",
             "title": "Name"
           },
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
           "muscle_group": {
             "type": "string",
             "title": "Muscle Group"
@@ -1864,6 +1875,20 @@
             "type": "array",
             "title": "Instructions"
           },
+          "instructions_ar": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions Ar"
+          },
           "thumbnail_url": {
             "anyOf": [
               {
@@ -1905,6 +1930,17 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
           },
           "muscle_group": {
             "type": "string",

@@ -115,6 +115,7 @@ Rules the app can rely on:
 - Exercise list returns a SHORT version; call `/exercises/{id}` for instructions and all images.
 
 ## 8. Status
+- Arabic exercise catalog rollout is partial. Flutter selects optional Arabic exercise fields, and the food importer populates the existing Arabic name column.
 - [x] Versioned SQLite upgrades and backup/restore commands.
 - [x] Backend requires a private HS256 signing key at startup.
 - [x] Backend: auth, workouts, 1RM, progress, mock advice
@@ -132,6 +133,7 @@ Rules the app can rely on:
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+- Store bundled Arabic translations by upstream ID and keep English API fields and workout references stable. Coach demo responses use the requested language.
 - 2026-12-04: Recorded rules 1.1.1 return review if any set reports pain within the most recent six sessions in the 42-day lookback. Unflagged later sessions do not clear a prior flag within that window. Existing saved decisions keep their original rules and results.
 - 2026-12-04: Optional `recommendation_id` on `POST /chat` selects an owned decision. Flutter sends it only when a user opens a saved recommendation discussion and submits a question. Response schema stays the same. The selected snapshot is the provider's context and direct ATES results remain authoritative.
 - 2026-12-04: Flutter uses the existing ATES save, history and feedback endpoints from exercise detail. Set feedback stays optional and persists in active workout drafts. Only an explicit recommendation request creates history. Feedback records the user's choice without applying a load change.

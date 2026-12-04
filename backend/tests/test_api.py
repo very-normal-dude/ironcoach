@@ -708,3 +708,28 @@ def test_chat_explains_only_the_owners_saved_ates_decision(client, monkeypatch):
     assert "Do not replace, recalculate or apply" in prompt
     assert "owner-ates-chat@test.com" not in prompt
     assert client.get("/intelligence/recommendations", headers=owner).json() == [record]
+
+def test_bundled_arabic_exercise_search_and_fallback(client):
+    arabic = client.get("/exercises", params={"q": "بلانك"}).json()
+    english = client.get("/exercises", params={"q": "Plank"}).json()
+    plank = next(row for row in arabic if row["name"] == "Plank")
+    assert plank["id"] in {row["id"] for row in english}
+    assert plank["name_ar"] == "بلانك على الساعدين"
+    detail = client.get(f"/exercises/{plank['id']}").json()
+    assert len(detail["instructions_ar"]) == len(detail["instructions"]) == 2
+
+    bench = next(row for row in client.get("/exercises", params={"q": "Barbell Bench Press"}).json()
+                 if row["name_ar"] is None)
+    detail = client.get(f"/exercises/{bench['id']}").json()
+    assert detail["instructions_ar"] is None
+    assert detail["instructions"]
+
+
+def test_arabic_coach_mocks(client):
+    headers = register_and_login(client)
+    advice = client.post("/advice?lang=ar", headers=headers).json()
+    chat = client.post("/chat?lang=ar", headers=headers, json={"message": "Hello"}).json()
+    auto = client.post("/chat", headers=headers, json={"message": "مرحبًا"}).json()
+    assert advice["is_mock"] and "نصيحة تجريبية" in advice["advice"]
+    assert chat["is_mock"] and "رد تجريبي" in chat["reply"]
+    assert auto == chat

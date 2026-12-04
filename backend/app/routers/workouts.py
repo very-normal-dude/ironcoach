@@ -2,12 +2,13 @@ from collections import defaultdict
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app import models, schemas
 from app.database import get_db
 from app.deps import get_current_user
+from app.services.catalog_ar import EXERCISES_AR
 from app.services.one_rm import estimate_1rm
 
 router = APIRouter(tags=["workouts"])
@@ -15,7 +16,7 @@ router = APIRouter(tags=["workouts"])
 
 @router.get("/exercises", response_model=list[schemas.ExerciseOut])
 def list_exercises(
-    q: str | None = Query(default=None, max_length=100, description="search in the name"),
+    q: str | None = Query(default=None, max_length=100, description="search English or Arabic names"),
     muscle: str | None = Query(default=None, description="exact muscle_group, e.g. chest"),
     equipment: str | None = Query(default=None, description="exact equipment, e.g. barbell"),
     limit: int = Query(default=50, ge=1, le=200),
@@ -23,8 +24,15 @@ def list_exercises(
     db: Session = Depends(get_db),
 ):
     stmt = select(models.Exercise)
-    if q:
-        stmt = stmt.where(models.Exercise.name.ilike(f"%{q}%"))
+    if q and (query := q.strip()):
+        arabic_ids = [
+            source_id for source_id, translation in EXERCISES_AR.items()
+            if query in translation["name"]
+        ]
+        stmt = stmt.where(or_(
+            models.Exercise.name.icontains(query, autoescape=True),
+            models.Exercise.source_id.in_(arabic_ids),
+        ))
     if muscle:
         stmt = stmt.where(models.Exercise.muscle_group == muscle.lower())
     if equipment:
