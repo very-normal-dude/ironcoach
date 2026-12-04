@@ -24,6 +24,7 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     auth_version: Mapped[int] = mapped_column(server_default="0")
+    display_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
     sessions: Mapped[list["WorkoutSession"]] = relationship(back_populates="user")
 

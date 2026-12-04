@@ -60,6 +60,55 @@ def test_health(client):
     assert client.get("/health").json() == {"status": "ok"}
 
 
+@pytest.mark.parametrize(("extra", "expected"), [
+    ({}, None),
+    ({"display_name": "  Alex أحمد  "}, "Alex أحمد"),
+    ({"display_name": "  "}, None),
+])
+def test_register_and_get_display_name(client, extra, expected):
+    email, password = "profile@test.com", "password123"
+    response = client.post("/auth/register", json={"email": email, "password": password, **extra})
+    assert response.status_code == 201
+    assert response.json()["display_name"] == expected
+
+    login = client.post("/auth/login", data={"username": email, "password": password})
+    assert login.status_code == 200
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    profile = client.get("/auth/me", headers=headers)
+    assert profile.status_code == 200
+    assert profile.json()["display_name"] == expected
+
+
+@pytest.mark.parametrize("clear_value", [None, "  "])
+def test_patch_display_name(client, clear_value):
+    headers = register_and_login(client)
+    updated = client.patch("/auth/me", headers=headers, json={"display_name": "  Alex  "})
+    assert updated.status_code == 200
+    assert updated.json()["display_name"] == "Alex"
+
+    profile = client.patch("/auth/me", headers=headers, json={"age": 25})
+    assert profile.status_code == 200
+    assert profile.json()["display_name"] == "Alex"
+    assert client.get("/auth/me", headers=headers).json()["display_name"] == "Alex"
+
+    cleared = client.patch("/auth/me", headers=headers, json={"display_name": clear_value})
+    assert cleared.status_code == 200
+    assert cleared.json()["display_name"] is None
+    assert client.get("/auth/me", headers=headers).json()["display_name"] is None
+
+
+def test_rejects_display_name_over_100_characters(client):
+    name = "x" * 101
+    response = client.post("/auth/register", json={
+        "email": "profile@test.com", "password": "password123", "display_name": name,
+    })
+    assert response.status_code == 422
+    headers = register_and_login(client)
+    response = client.patch("/auth/me", headers=headers, json={"display_name": name})
+    assert response.status_code == 422
+    assert client.get("/auth/me", headers=headers).json()["display_name"] is None
+
+
 def test_duplicate_email_rejected(client):
     register_and_login(client)
     r = client.post("/auth/register", json={"email": "a@test.com", "password": "password123"})
@@ -536,6 +585,9 @@ def test_chat_needs_login_and_is_demo_without_provider(client):
 
 def test_chat_sends_system_prompt_recent_history_and_message(client, monkeypatch):
     headers = register_and_login(client)
+    profile = client.patch("/auth/me", headers=headers, json={"display_name": "Private Name"})
+    assert profile.status_code == 200
+    assert profile.json()["display_name"] == "Private Name"
     seen = []
     enable_fake_ai(monkeypatch, lambda request: (seen.append(json.loads(request.content)), ai_ok("Eat more protein."))[1])
     history = [
@@ -548,6 +600,11 @@ def test_chat_sends_system_prompt_recent_history_and_message(client, monkeypatch
     messages = seen[0]["messages"]
     assert len(messages) == 1 + 10 + 1                                      # system + last 10 turns + new message
     assert messages[0]["role"] == "system" and "same language the user writes in" in messages[0]["content"]
+    prompt = messages[0]["content"]
+    assert "a@test.com" not in prompt
+    assert "Private Name" not in prompt
+    summary = json.loads(prompt.split("User data summary (JSON):\n", 1)[1])
+    assert {"email", "display_name"}.isdisjoint(summary)
     assert messages[1]["content"] == "turn 5" and messages[10]["content"] == "turn 14"
     assert messages[-1] == {"role": "user", "content": "What should I eat?"}
 

@@ -3550,6 +3550,18 @@
             "maxLength": 64,
             "minLength": 8,
             "title": "Password"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
           }
         },
         "type": "object",
@@ -3569,6 +3581,18 @@
             "type": "string",
             "format": "email",
             "title": "Email"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
           },
           "weight_kg": {
             "anyOf": [
@@ -3624,6 +3648,18 @@
       },
       "UserProfileUpdate": {
         "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
           "weight_kg": {
             "anyOf": [
               {

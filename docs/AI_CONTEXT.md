@@ -44,6 +44,7 @@ advice and a chat assistant. Future idea: rep counting with the camera.
 | Concept | DB table | API name / field | Dart class |
 |---|---|---|---|
 | User | users | `/auth/me`, `user` | `User` |
+| Display name | users.display_name | `display_name` | `User.displayName` (`String?`) |
 | Exercise (876 in library) | exercises | `/exercises`, `exercise_id`, `muscle_group`, `equipment`, `level`, `category` | `Exercise` (list) / `ExerciseDetail` |
 | Exercise detail extras | exercises | `primary_muscles`, `secondary_muscles`, `instructions`, `image_urls`, `thumbnail_url` | `ExerciseDetail` |
 | Workout (one gym session) | workout_sessions | `/workouts`, `workout` | `Workout` |
@@ -66,7 +67,8 @@ Muscle names are lowercase strings from the library, e.g. `chest`, `quadriceps`,
 `muscle_group` = the exercise's first primary muscle.
 
 ## 6. Auth
-- `POST /auth/register`: JSON `{email, password}` (password 8 to 64 characters)
+- `POST /auth/register` accepts JSON `{email, password, display_name?}` (password 8 to 64 characters).
+- Registration and `GET /auth/me` and `PATCH /auth/me` return nullable `display_name`. Names are trimmed and limited to 100 characters. A PATCH with `null` or a blank name clears it. Omitting the field preserves the stored name.
 - `POST /auth/login`: **form-encoded** (not JSON): `username` (the email) and `password`. Returns `{access_token, token_type}`
 - All protected routes need header: `Authorization: Bearer <access_token>`
 - Android emulator reaches the backend at `http://10.0.2.2:8000` (not localhost).
@@ -119,6 +121,7 @@ Rules the app can rely on:
 - Exercise list returns a SHORT version; call `/exercises/{id}` for instructions and all images.
 
 ## 8. Status
+- [x] Backend persists optional account display names across sign-ins.
 - [x] Optional server-side coach history and a rules-based home recommendation in Arabic and English.
 - Password recovery is available in Flutter and the API. See [Password recovery API](PASSWORD_RESET_API.md) for the contract and SMTP setup.
 - Arabic exercise catalog rollout is partial. Flutter selects optional Arabic exercise fields, and the food importer populates the existing Arabic name column.
@@ -139,6 +142,7 @@ Rules the app can rely on:
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+- 2026-12-04: SQLite v6 adds nullable `users.display_name`. Dart maps JSON `display_name` to `User.displayName`. The coach excludes account email and display name from its generated context.
 - Coach chat storage is opt-in. SQLite v5 adds conversations, messages and per-user UTC-date recommendation snapshots. The daily recommendation uses local rules and never uses an AI provider.
 - 2026-12-04: Password recovery uses a six-digit email code and revokes existing account tokens on success. SQLite v4 adds the reset tables and account token version.
 - Store bundled Arabic translations by upstream ID and keep English API fields and workout references stable. Coach demo responses use the requested language.

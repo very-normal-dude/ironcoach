@@ -4,7 +4,7 @@ from unicodedata import category
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, StringConstraints, computed_field, field_validator, model_validator
+from pydantic import BeforeValidator, BaseModel, ConfigDict, EmailStr, Field, SecretStr, StringConstraints, computed_field, field_validator, model_validator
 
 from app.config import settings
 
@@ -14,9 +14,19 @@ def image_url(relative_path: str) -> str:
 
 
 # ---------- Auth / users ----------
+def normalize_display_name(value: object) -> object:
+    if isinstance(value, str):
+        return value.strip() or None
+    return value
+
+
+DisplayName = Annotated[str | None, Field(max_length=100), BeforeValidator(normalize_display_name)]
+
+
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=64)
+    display_name: DisplayName = None
 
 
 class PasswordResetRequest(BaseModel):
@@ -40,6 +50,7 @@ class UserOut(BaseModel):
 
     id: int
     email: EmailStr
+    display_name: DisplayName = None
     weight_kg: float | None = None
     height_cm: float | None = None
     age: int | None = None
@@ -47,6 +58,7 @@ class UserOut(BaseModel):
 
 
 class UserProfileUpdate(BaseModel):
+    display_name: DisplayName = None
     weight_kg: float | None = Field(default=None, gt=0, lt=500)
     height_cm: float | None = Field(default=None, gt=0, lt=300)
     age: int | None = Field(default=None, ge=10, le=100)

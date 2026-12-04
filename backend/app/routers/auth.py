@@ -44,7 +44,9 @@ def register(data: schemas.UserCreate, db: Session = Depends(get_db)):
     email = data.email.lower()
     if db.scalar(select(models.User).where(models.User.email == email)):
         raise HTTPException(status_code=409, detail="Email already registered")
-    user = models.User(email=email, password_hash=hash_password(data.password))
+    user = models.User(
+        email=email, password_hash=hash_password(data.password), display_name=data.display_name
+    )
     db.add(user)
     db.commit()
     db.refresh(user)

@@ -45,6 +45,7 @@ def test_upgrade_retains_records_and_relationships(tmp_path):
         assert database_state(db) == "legacy"
     with closing(sqlite3.connect(path)) as db:
         assert database_state(db) == "current"
+        assert db.execute("SELECT display_name FROM users WHERE id=8").fetchone() == (None,)
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
         assert db.execute("""
             SELECT u.id,u.email,u.password_hash,w.id,w.notes,s.id,s.weight_kg,s.reps,
@@ -64,7 +65,7 @@ def test_unversioned_current_schema_is_adopted(tmp_path):
     engine = create_engine(f"sqlite:///{path}")
     models.Base.metadata.create_all(engine)
     with closing(sqlite3.connect(path)) as db:
-        assert catalog(db) == reference_schema("v5")
+        assert catalog(db) == reference_schema("v6")
         db.execute("INSERT INTO users(id,email,password_hash,created_at) VALUES (7,'x','hash','2025-01-01')")
         db.commit()
         before = records(db)
@@ -179,7 +180,7 @@ def test_v1_to_v2_preserves_sets(tmp_path):
     initialize_database(engine)
     initialize_database(engine)
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (5,)
+        assert db.execute("PRAGMA user_version").fetchone() == (6,)
         assert db.execute("SELECT * FROM workout_sets").fetchone() == (4,3,2,60,8,76,0,None,None,None,None)
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
     snapshot, = tmp_path.glob("*.pre-v2-*.db")
@@ -188,31 +189,35 @@ def test_v1_to_v2_preserves_sets(tmp_path):
 
 
 
-def test_v2_to_v3_preserves_training_metadata(tmp_path):
+@pytest.mark.parametrize("version", [0, 2])
+def test_v2_upgrade_preserves_user_and_training_metadata(tmp_path, version):
     path = tmp_path / 'v2.db'
     with closing(sqlite3.connect(path)) as db:
         db.executescript((BACKEND/'app/migrations/v2.sql').read_text())
-        db.executescript("""
+        db.executescript(f"""
             INSERT INTO users(id,email,password_hash,created_at) VALUES (1,'x','hash','2025-01-01');
             INSERT INTO exercises(id,name,muscle_group,primary_muscles,secondary_muscles,instructions,images) VALUES (2,'Bench','chest','[]','[]','[]','[]');
             INSERT INTO workout_sessions(id,user_id,date) VALUES (3,1,'2025-01-01');
             INSERT INTO workout_sets VALUES (4,3,2,60,8,76,0,2,'working',1,0);
-            PRAGMA user_version=2;
+            PRAGMA user_version={version};
         """)
         before = records(db)
     engine = create_engine(f'sqlite:///{path}')
     initialize_database(engine)
     initialize_database(engine)
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute('PRAGMA user_version').fetchone() == (5,)
+        assert db.execute('PRAGMA user_version').fetchone() == (6,)
+        assert db.execute("SELECT id,email,password_hash,display_name FROM users").fetchone() == (
+            1, "x", "hash", None
+        )
         assert db.execute('SELECT * FROM workout_sets').fetchone() == (4,3,2,60,8,76,0,2,'working',1,0)
         assert db.execute('SELECT count(*) FROM training_recommendations').fetchone() == (0,)
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
-        assert catalog(db) == reference_schema('v5')
+        assert catalog(db) == reference_schema('v6')
     snapshot, = tmp_path.glob('*.pre-v3-*.db')
     with closing(sqlite3.connect(snapshot)) as db:
         assert records(db) == before
-        assert db.execute('PRAGMA user_version').fetchone() == (2,)
+        assert db.execute('PRAGMA user_version').fetchone() == (version,)
 
 
 @pytest.mark.parametrize("version", [0, 4])
@@ -267,3 +272,34 @@ def test_v3_to_v4_keeps_existing_users(tmp_path):
     snapshot, = tmp_path.glob("*.pre-v4-*.db")
     with closing(sqlite3.connect(snapshot)) as db:
         assert records(db) == before
+
+
+@pytest.mark.parametrize("version", [0, 5])
+def test_v5_upgrade_preserves_account_and_coach_history(tmp_path, version):
+    path = tmp_path / "v5.db"
+    with closing(sqlite3.connect(path)) as db:
+        db.executescript((BACKEND / "app/migrations/v5.sql").read_text())
+        db.executescript(f"""
+            INSERT INTO users (id,email,password_hash,created_at,auth_version)
+            VALUES (1,'test@example.org','existing-hash','2025-01-01',3);
+            INSERT INTO chat_conversations (id,user_id,title,created_at,updated_at)
+            VALUES (2,1,'Workout planning','2025-01-01','2025-01-01');
+            PRAGMA user_version={version};
+        """)
+        before = records(db)
+    engine = create_engine(f"sqlite:///{path}")
+    initialize_database(engine)
+    initialize_database(engine)
+    snapshot, = tmp_path.glob("*.pre-v6-*.db")
+    with closing(sqlite3.connect(snapshot)) as db:
+        assert records(db) == before
+        assert db.execute("PRAGMA user_version").fetchone() == (version,)
+    with closing(sqlite3.connect(path)) as db:
+        assert database_state(db) == "current"
+        assert db.execute("SELECT id,email,password_hash,auth_version,display_name FROM users").fetchone() == (
+            1, "test@example.org", "existing-hash", 3, None
+        )
+        assert db.execute("SELECT id,user_id,title FROM chat_conversations").fetchone() == (
+            2, 1, "Workout planning"
+        )
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
