@@ -15,6 +15,9 @@ import 'package:iron_coach/core/network/api_client.dart';
 import 'package:iron_coach/core/network/token_storage.dart';
 import 'package:iron_coach/features/nutrition/application/nutrition_providers.dart';
 import 'package:iron_coach/main.dart';
+import 'package:iron_coach/data/models/user.dart';
+import 'package:iron_coach/features/auth/application/auth_provider.dart';
+import 'package:iron_coach/features/nutrition/presentation/nutrition_screen.dart';
 
 class _CapturedCall {
   _CapturedCall({
@@ -147,6 +150,14 @@ Future<void> _pumpAuthenticatedApp(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+class _AuthenticatedNutritionUser extends AuthNotifier {
+  @override
+  AuthState build() => AuthState(
+    status: AuthStatus.authenticated,
+    user: User.fromJson(_authUserJson()),
+  );
 }
 
 void main() {
@@ -502,5 +513,104 @@ void main() {
       adapter.calls.any((c) => c.path == '/meals/42' && c.method == 'DELETE'),
       isTrue,
     );
+  });
+
+  testWidgets('Water card retries, logs, removes, edits goal and browses days', (
+    tester,
+  ) async {
+    final today = DateTime.now();
+    final todayIso = formatIsoDate(today);
+    final yesterdayIso = formatIsoDate(
+      DateTime(today.year, today.month, today.day - 1),
+    );
+    final entries = <Map<String, dynamic>>[];
+    var goal = 2000;
+    var failNextWaterRead = true;
+    final adapter = _FakeAdapter((options) async {
+      final date = options.queryParameters['date'] as String?;
+      switch ((options.method, options.path)) {
+        case ('GET', '/auth/me'):
+          return _json(_authUserJson());
+        case ('GET', '/meals'):
+          return _json(_emptyDayMealsJson(date ?? todayIso));
+        case ('GET', '/water'):
+          if (failNextWaterRead) {
+            failNextWaterRead = false;
+            return _json({'detail': 'Water unavailable'}, statusCode: 500);
+          }
+          final dayEntries = entries.where((entry) => entry['date'] == date);
+          return _json({
+            'date': date,
+            'goal_ml': goal,
+            'total_ml': dayEntries.fold<int>(
+              0, (total, entry) => total + (entry['amount_ml'] as int),
+            ),
+            'entries': dayEntries.toList(),
+          });
+        case ('POST', '/water/entries'):
+          final entry = {'id': 42, ...options.data as Map<String, dynamic>};
+          entries.add(entry);
+          return _json(entry, statusCode: 201);
+        case ('DELETE', '/water/entries/42'):
+          entries.clear();
+          return ResponseBody.fromString('', 204);
+        case ('PATCH', '/water/goal'):
+          goal = options.data['goal_ml'] as int;
+          return _json({'goal_ml': goal});
+        default:
+          return _json(<dynamic>[]);
+      }
+    });
+
+    SharedPreferences.setMockInitialValues({'iron_coach_locale': 'en'});
+    final prefs = await SharedPreferences.getInstance();
+    final dio = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000'));
+    dio.httpClientAdapter = adapter;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authProvider.overrideWith(_AuthenticatedNutritionUser.new),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          apiClientProvider.overrideWithValue(
+            ApiClient(tokenStorage: InMemoryTokenStorage('tok_water'), dio: dio),
+          ),
+        ],
+        child: const MaterialApp(home: NutritionScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Water unavailable'), findsOneWidget);
+    await tester.tap(find.text('Retry water log'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 of 2000 mL'), findsOneWidget);
+
+    await tester.tap(find.text('Add glass (250 mL)'));
+    await tester.pumpAndSettle();
+    expect(entries.single, {'id': 42, 'date': todayIso, 'amount_ml': 250});
+    expect(find.text('250 of 2000 mL'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Previous day'));
+    await tester.pumpAndSettle();
+    expect(find.text(yesterdayIso), findsOneWidget);
+    expect(find.text('0 of 2000 mL'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit water goal'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '0');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a whole number from 250 to 10000 mL.'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '2300');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 of 2300 mL'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Next day'));
+    await tester.pumpAndSettle();
+    expect(find.text('250 of 2300 mL'), findsOneWidget);
+    await tester.tap(find.text('Remove last glass'));
+    await tester.pumpAndSettle();
+    expect(entries, isEmpty);
+    expect(find.text('0 of 2300 mL'), findsOneWidget);
   });
 }

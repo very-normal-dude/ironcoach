@@ -1109,8 +1109,9 @@ Future<void> showStarterTemplateDetailSheet(
   BuildContext context, {
   required WorkoutTemplate template,
   required AppStrings strings,
-}) {
-  return showModalBottomSheet<void>(
+}) async {
+  final router = GoRouter.of(context);
+  final start = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     backgroundColor: AppColors.charcoal,
@@ -1121,6 +1122,12 @@ Future<void> showStarterTemplateDetailSheet(
     builder: (_) =>
         StarterTemplateDetailSheet(template: template, strings: strings),
   );
+  if (start != true) return;
+  if (!template.isCustom) {
+    router.push(AppRoutes.starterWorkoutPath(template.id));
+  } else {
+    router.push(AppRoutes.logWorkout, extra: template);
+  }
 }
 
 class StarterTemplateDetailSheet extends StatelessWidget {
@@ -1254,10 +1261,7 @@ class StarterTemplateDetailSheet extends StatelessWidget {
                     label: strings.startTemplateWorkoutButton,
                     icon: Icons.play_arrow_rounded,
                     expanded: true,
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      context.push(AppRoutes.logWorkout, extra: template);
-                    },
+                    onPressed: () => Navigator.of(context).pop(true),
                   ),
                 ),
               ),

@@ -43,7 +43,11 @@ class WeeklyPlanTab extends ConsumerWidget {
     }
     HapticFeedback.selectionClick();
     SoundService.instance.playTap();
-    context.push(AppRoutes.logWorkout, extra: template);
+    if (!template.isCustom) {
+      context.push(AppRoutes.starterWorkoutPath(template.id));
+    } else {
+      context.push(AppRoutes.logWorkout, extra: template);
+    }
   }
 
   Future<void> _openDaySheet(

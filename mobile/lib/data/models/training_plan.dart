@@ -564,7 +564,7 @@ abstract final class StarterWorkoutTemplates {
           equipment: 'body only',
           defaultSets: 3,
           defaultReps: 12,
-          fallbackName: 'Bodyweight Lunges',
+          fallbackName: 'Bodyweight Walking Lunge',
           fallbackNameAr: 'اندفاع بوزن الجسم',
         ),
         TemplateExerciseSpec(

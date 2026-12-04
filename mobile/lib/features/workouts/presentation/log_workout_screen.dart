@@ -21,7 +21,6 @@ import '../../../data/models/exercise.dart';
 import '../../../data/models/training_plan.dart';
 import '../../../data/models/workout.dart';
 import '../../../data/repositories/exercise_repository.dart';
-import '../../../data/repositories/guest_catalog_data.dart';
 import '../../../data/repositories/local_settings_repository.dart';
 import '../../../data/repositories/workout_repository.dart';
 import '../../home/application/home_dashboard_provider.dart';
@@ -164,6 +163,8 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
   bool _isSubmitting = false;
   bool _isResolvingInitial = false;
   String? _errorMessage;
+  bool _templateLoadFailed = false;
+  List<TemplateExerciseSpec> _missingTemplateExercises = const [];
 
   bool get _hasIncomingTarget =>
       widget.initialExercise != null ||
@@ -176,7 +177,10 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     super.initState();
     _selectedDate = DateTime.now();
     _startSessionTicker();
-    _initializeSession();
+    _isResolvingInitial = widget.initialTemplate != null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _initializeSession();
+    });
   }
 
   @override
@@ -232,7 +236,8 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
         (existing.exercises.isNotEmpty || existing.hasRecordedProgress);
 
     if (hasMeaningfulExisting) {
-      _hydrateFromSession(existing);
+      _isResolvingInitial = false;
+      setState(() => _hydrateFromSession(existing));
       if (_hasIncomingTarget) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
@@ -240,6 +245,12 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
           }
         });
       }
+      return;
+    }
+
+    final template = widget.initialTemplate;
+    if (template != null) {
+      await _initFromTemplate(template);
       return;
     }
 
@@ -400,6 +411,12 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
       return;
     }
 
+    final template = widget.initialTemplate;
+    if (template != null) {
+      await _initFromTemplate(template);
+      return;
+    }
+
     // Start fresh session replacing existing progress.
     for (final b in _exercises) {
       b.dispose();
@@ -445,10 +462,6 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
       );
       return;
     }
-    if (widget.initialTemplate != null) {
-      await _initFromTemplate(widget.initialTemplate!);
-      return;
-    }
     if (widget.initialExerciseId != null && widget.initialExerciseId! > 0) {
       setState(() => _isResolvingInitial = true);
       try {
@@ -480,63 +493,78 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
   }
 
   Future<void> _initFromTemplate(WorkoutTemplate template) async {
-    final isArabic = ref.read(localeProvider).languageCode == 'ar';
-    if (_notesController.text.trim().isEmpty) {
-      _notesController.text = template.title(isArabic: isArabic);
-      ref
-          .read(activeWorkoutSessionProvider.notifier)
-          .setNotes(_notesController.text);
-    }
-
-    setState(() => _isResolvingInitial = true);
-    final repo = ref.read(exerciseRepositoryProvider);
-    final resolvedBlocks = <_ExerciseBlockDraft>[];
-
+    setState(() {
+      _isResolvingInitial = true;
+      _templateLoadFailed = false;
+      _missingTemplateExercises = const [];
+    });
     try {
-      final matches = await Future.wait<Exercise?>(
+      final repo = ref.read(exerciseRepositoryProvider);
+      final matches = await Future.wait(
         template.exercises.map((spec) => _resolveTemplateSpec(repo, spec)),
       );
       if (!mounted) return;
 
-      for (var i = 0; i < template.exercises.length; i++) {
-        final exercise = matches[i];
-        if (exercise == null) continue;
-        final spec = template.exercises[i];
-        ref.read(exerciseNameCacheProvider.notifier).seedExercises([exercise]);
-        resolvedBlocks.add(
-          _ExerciseBlockDraft(
-            blockId: _nextId('blk'),
-            exercise: exercise,
-            sets: List<_SetRowDraft>.generate(
-              spec.defaultSets,
-              (_) => _SetRowDraft(
-                setId: _nextId('set'),
-                reps: '${spec.defaultReps}',
-                plannedReps: spec.defaultReps,
-              ),
-            ),
-            isLoadingLastSession: true,
-          ),
-        );
-      }
-
-      if (resolvedBlocks.isNotEmpty) {
+      final missing = [
+        for (final (index, exercise) in matches.indexed)
+          if (exercise == null) template.exercises[index],
+      ];
+      if (missing.isNotEmpty || matches.isEmpty) {
         setState(() {
-          _exercises.addAll(resolvedBlocks);
-          _isResolvingInitial = false;
+          _missingTemplateExercises = missing;
+          _templateLoadFailed = matches.isEmpty;
         });
-        await _syncSessionExercises();
-        for (final block in resolvedBlocks) {
-          _fetchLastSessionForBlock(block);
-        }
         return;
       }
-    } catch (_) {
-      // User can add exercises manually if offline or resolution fails.
-    }
 
-    if (mounted) {
-      setState(() => _isResolvingInitial = false);
+      final blocks = [
+        for (final (index, exercise) in matches.indexed)
+          _ExerciseBlockDraft(
+            blockId: _nextId('blk'),
+            exercise: exercise!,
+            sets: List.generate(template.exercises[index].defaultSets, (_) {
+              final reps = template.exercises[index].defaultReps;
+              return _SetRowDraft(
+                setId: _nextId('set'),
+                reps: '$reps',
+                plannedReps: reps,
+              );
+            }),
+            isLoadingLastSession: true,
+          ),
+      ];
+      final isArabic = ref.read(localeProvider).languageCode == 'ar';
+      final notes = template.title(isArabic: isArabic);
+      final date = DateTime.now();
+      final save = ref
+          .read(activeWorkoutSessionProvider.notifier)
+          .startNewSession(
+            dateIso: _formatDateIso(date),
+            notes: notes,
+            exercises: blocks.map((block) => block.toModel()).toList(),
+          );
+      setState(() {
+        for (final block in _exercises) {
+          block.dispose();
+        }
+        _exercises
+          ..clear()
+          ..addAll(blocks);
+        _notesController.text = notes;
+        _selectedDate = date;
+        _errorMessage = null;
+      });
+      ref.read(exerciseNameCacheProvider.notifier).seedExercises(
+        blocks.map((block) => block.exercise),
+      );
+      for (final block in blocks) {
+        _fetchLastSessionForBlock(block, allowAutoPrefill: false);
+      }
+      await save;
+    } catch (_) {
+      if (mounted) setState(() => _templateLoadFailed = true);
+    } finally {
+      if (mounted) setState(() => _isResolvingInitial = false);
     }
   }
 
@@ -544,74 +572,30 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     ExerciseRepository repo,
     TemplateExerciseSpec spec,
   ) async {
-    try {
-      if (spec.exerciseId != null && spec.exerciseId! > 0) {
-        try {
-          final detail = await repo.getExercise(spec.exerciseId!);
-          return Exercise(
-            id: detail.id,
-            name: detail.name,
-            nameAr: detail.nameAr,
-            muscleGroup: detail.muscleGroup,
-            equipment: detail.equipment,
-            level: detail.level,
-            category: detail.category,
-            thumbnailUrl: detail.thumbnailUrl,
-          );
-        } catch (_) {
-          // Fall through to query/muscle lookup.
-        }
+    final id = spec.exerciseId;
+    if (id != null && id > 0) {
+      try {
+        final detail = await repo.getExercise(id);
+        return Exercise(
+          id: detail.id,
+          name: detail.name,
+          nameAr: detail.nameAr,
+          muscleGroup: detail.muscleGroup,
+          equipment: detail.equipment,
+          level: detail.level,
+          category: detail.category,
+          thumbnailUrl: detail.thumbnailUrl,
+        );
+      } on ApiException catch (error) {
+        if (!error.isNotFound) rethrow;
       }
-
-      final primary = await repo.listExercises(
-        q: spec.searchQuery,
-        muscle: spec.muscleGroup,
-        equipment: spec.equipment,
-        limit: 5,
-      );
-      if (primary.isNotEmpty) return primary.first;
-
-      final byMuscle = await repo.listExercises(
-        q: spec.searchQuery,
-        muscle: spec.muscleGroup,
-        limit: 5,
-      );
-      if (byMuscle.isNotEmpty) return byMuscle.first;
-
-      final fallback = await repo.listExercises(
-        muscle: spec.muscleGroup,
-        equipment: spec.equipment,
-        limit: 5,
-      );
-      if (fallback.isNotEmpty) return fallback.first;
-
-      final byMuscleOnly = await repo.listExercises(
-        muscle: spec.muscleGroup,
-        limit: 5,
-      );
-      if (byMuscleOnly.isNotEmpty) return byMuscleOnly.first;
-
-      final byQueryOnly = await repo.listExercises(
-        q: spec.searchQuery,
-        limit: 5,
-      );
-      if (byQueryOnly.isNotEmpty) return byQueryOnly.first;
-    } catch (_) {
-      // Ignore individual spec resolution failure and check local catalog fallback.
     }
 
-    final byQueryAndMuscle = GuestCatalogData.searchExercises(
-      q: spec.searchQuery,
-      muscle: spec.muscleGroup,
-      limit: 1,
-    );
-    if (byQueryAndMuscle.isNotEmpty) return byQueryAndMuscle.first;
-
-    final byMuscleFallback = GuestCatalogData.searchExercises(
-      muscle: spec.muscleGroup,
-      limit: 1,
-    );
-    if (byMuscleFallback.isNotEmpty) return byMuscleFallback.first;
+    final name = spec.fallbackName.trim().toLowerCase();
+    final candidates = await repo.listExercises(q: spec.fallbackName);
+    for (final exercise in candidates) {
+      if (exercise.name.toLowerCase() == name) return exercise;
+    }
     return null;
   }
 
@@ -1372,6 +1356,9 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     final favoriteIds = ref.watch(favoriteExerciseIdsProvider);
     final textTheme = Theme.of(context).textTheme;
 
+    final hasTemplateError =
+        _templateLoadFailed || _missingTemplateExercises.isNotEmpty;
+    final canEdit = !_isResolvingInitial && !_isSubmitting;
     final totalSets = _exercises.fold<int>(0, (s, b) => s + b.sets.length);
     final completedSets = _exercises.fold<int>(
       0,
@@ -1389,7 +1376,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
         actions: [
           TextButton(
             key: const ValueKey<String>('session_discard_btn'),
-            onPressed: _isSubmitting ? null : () => _discardSession(strings),
+            onPressed: canEdit ? () => _discardSession(strings) : null,
             child: Text(
               strings.discardSessionButton,
               style: const TextStyle(color: AppColors.secondaryGray),
@@ -1414,7 +1401,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
                   exerciseCount: _exercises.length,
                   strings: strings,
                   formatElapsed: _formatElapsed,
-                  onTogglePause: _isSubmitting
+                  onTogglePause: !canEdit
                       ? null
                       : () async {
                           final notifier = ref.read(
@@ -1436,16 +1423,34 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
                 IronErrorBanner(message: _errorMessage!),
                 const SizedBox(height: 10),
               ],
+              if (hasTemplateError) ...[
+                IronErrorBanner(
+                  message: _missingTemplateExercises.isEmpty
+                      ? strings.templateLoadError
+                      : strings.templateMissingExercises(
+                          _missingTemplateExercises
+                              .map(
+                                (spec) => spec.displayName(
+                                  isArabic: strings.isArabic,
+                                ),
+                              )
+                              .join(', '),
+                        ),
+                  retryLabel: strings.retry,
+                  onRetry: () => _initFromTemplate(widget.initialTemplate!),
+                ),
+                const SizedBox(height: 10),
+              ],
               IronCard(
                 padding: const EdgeInsets.all(12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     IronTactile(
-                      enabled: !_isSubmitting,
+                      enabled: canEdit,
                       pressedScale: 0.98,
                       child: InkWell(
-                        onTap: _isSubmitting ? null : _pickDate,
+                        onTap: canEdit ? _pickDate : null,
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -1500,7 +1505,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
                       controller: _notesController,
                       label: strings.workoutNotesLabel,
                       hint: strings.workoutNotesHint,
-                      enabled: !_isSubmitting,
+                      enabled: canEdit,
                       maxLines: 1,
                       onChanged: (value) {
                         ref
@@ -1524,7 +1529,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: IronLoader(message: strings.loading),
                 )
-              else if (_exercises.isEmpty)
+              else if (_exercises.isEmpty && !hasTemplateError)
                 IronCard(
                   padding: const EdgeInsets.all(12),
                   child: Row(
@@ -1615,9 +1620,9 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
                 variant: IronButtonVariant.secondary,
                 expanded: true,
                 height: 44,
-                onPressed: _isSubmitting
-                    ? null
-                    : () => _openExercisePicker(strings),
+                onPressed: canEdit && session != null
+                    ? () => _openExercisePicker(strings)
+                    : null,
               ),
             ],
           ),
@@ -1639,7 +1644,9 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
               icon: Icons.check_rounded,
               expanded: true,
               isLoading: _isSubmitting,
-              onPressed: () => _submitWorkout(strings),
+              onPressed: canEdit && session != null
+                  ? () => _submitWorkout(strings)
+                  : null,
             ),
           ),
         ),

@@ -798,3 +798,53 @@ def test_arabic_coach_mocks(client):
     assert advice["is_mock"] and "نصيحة تجريبية" in advice["advice"]
     assert chat["is_mock"] and "رد تجريبي" in chat["reply"]
     assert auto == chat
+
+
+def test_water_tracks_local_dates_goal_and_undo_per_account(client):
+    owner = register_and_login(client)
+    other = register_and_login(client, email="other@test.com")
+    path = "/water?date=2026-12-05"
+    assert client.get(path).status_code == 401
+    assert client.get(path, headers=owner).json() == {
+        "date": "2026-12-05", "goal_ml": 2000, "total_ml": 0, "entries": [],
+    }
+
+    first = client.post("/water/entries", headers=owner, json={"date": "2026-12-05"})
+    second = client.post(
+        "/water/entries", headers=owner, json={"date": "2026-12-05", "amount_ml": 300},
+    )
+    assert first.status_code == second.status_code == 201
+    assert first.json()["amount_ml"] == 250
+    goal = client.patch("/water/goal", headers=owner, json={"goal_ml": 2400})
+    assert goal.json() == {"goal_ml": 2400}
+    assert client.get(path, headers=owner).json() == {
+        "date": "2026-12-05", "goal_ml": 2400, "total_ml": 550,
+        "entries": [second.json(), first.json()],
+    }
+    assert client.get("/water?date=2026-12-04", headers=owner).json()["total_ml"] == 0
+    assert client.get(path, headers=other).json()["entries"] == []
+    assert client.get(path, headers=other).json()["goal_ml"] == 2000
+
+    entry_path = f"/water/entries/{second.json()['id']}"
+    assert client.delete(entry_path, headers=other).status_code == 404
+    assert client.delete(entry_path, headers=owner).status_code == 204
+    assert client.delete(entry_path, headers=owner).status_code == 404
+    assert client.get(path, headers=owner).json()["entries"] == [first.json()]
+
+
+def test_water_rejects_missing_dates_and_invalid_amounts(client):
+    headers = register_and_login(client)
+    assert client.get("/water", headers=headers).status_code == 422
+    assert client.get("/water?date=2026-02-30", headers=headers).status_code == 422
+    assert client.get("/water?date=0", headers=headers).status_code == 422
+    for data in (
+        {},
+        {"date": "tomorrow"},
+        {"date": 0},
+        {"date": "2026-12-05", "amount_ml": 0},
+        {"date": "2026-12-05", "amount_ml": 5001},
+        {"date": "2026-12-05", "amount_ml": 0.5},
+    ):
+        assert client.post("/water/entries", headers=headers, json=data).status_code == 422
+    for goal in (249, 10001, True, 250.5):
+        assert client.patch("/water/goal", headers=headers, json={"goal_ml": goal}).status_code == 422

@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -13,6 +15,13 @@ import 'package:iron_coach/core/config/api_config.dart';
 import 'package:iron_coach/core/l10n/locale_provider.dart';
 import 'package:iron_coach/core/network/api_client.dart';
 import 'package:iron_coach/core/network/token_storage.dart';
+import 'package:iron_coach/core/widgets/iron_loader.dart';
+import 'package:iron_coach/data/models/training_plan.dart';
+import 'package:iron_coach/data/models/user.dart';
+import 'package:iron_coach/data/repositories/local_active_workout_repository.dart';
+import 'package:iron_coach/features/auth/application/auth_provider.dart';
+import 'package:iron_coach/features/workouts/application/active_workout_provider.dart';
+import 'package:iron_coach/features/workouts/presentation/log_workout_screen.dart';
 import 'package:iron_coach/main.dart';
 
 class _CapturedCall {
@@ -116,10 +125,20 @@ List<Map<String, dynamic>> _sampleExercises() => <Map<String, dynamic>>[
       },
     ];
 
+class _StarterTestAuth extends AuthNotifier {
+  @override
+  AuthState build() => AuthState(
+    status: AuthStatus.authenticated,
+    user: User.fromJson(_authUserJson()),
+    displayName: 'Nour',
+  );
+}
+
 Future<void> _pumpAuthenticatedApp(
   WidgetTester tester, {
   required _FakeAdapter adapter,
   String locale = 'en',
+  bool stubAuth = false,
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
     'iron_coach_locale': locale,
@@ -134,6 +153,7 @@ Future<void> _pumpAuthenticatedApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        if (stubAuth) authProvider.overrideWith(_StarterTestAuth.new),
         sharedPreferencesProvider.overrideWithValue(prefs),
         tokenStorageProvider.overrideWithValue(storage),
         apiClientProvider.overrideWithValue(client),
@@ -141,7 +161,18 @@ Future<void> _pumpAuthenticatedApp(
       child: const IronCoachApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  if (stubAuth) {
+    await _pumpStarterFlow(tester);
+  } else {
+    await tester.pumpAndSettle();
+  }
+}
+
+// Home has a continuously animated coach card.
+Future<void> _pumpStarterFlow(WidgetTester tester) async {
+  for (var frame = 0; frame < 5; frame++) {
+    await tester.pump(const Duration(milliseconds: 350));
+  }
 }
 
 void main() {
@@ -151,6 +182,141 @@ void main() {
 
   tearDown(() {
     ApiConfig.setBaseUrlOverride(null);
+  });
+
+  test('Every starter exercise maps to a unique seeded catalog entry', () {
+    final catalog = jsonDecode(
+      File('../backend/data/free_exercise_db.json').readAsStringSync(),
+    ) as List<dynamic>;
+    for (final template in StarterWorkoutTemplates.all) {
+      final names = <String>{};
+      expect(template.exercises, isNotEmpty, reason: template.id);
+      for (final spec in template.exercises) {
+        expect(names.add(spec.fallbackName), isTrue, reason: template.id);
+        expect(
+          catalog.where((row) => row['name'] == spec.fallbackName),
+          hasLength(1),
+          reason: '${template.id}: ${spec.fallbackName}',
+        );
+      }
+    }
+  });
+
+  testWidgets('Home opens Push Day with its prescribed exercises and sets', (
+    tester,
+  ) async {
+    final catalog = <Map<String, dynamic>>[
+      ..._sampleExercises(),
+      {
+        'id': 31,
+        'name': 'Dumbbell Shoulder Press',
+        'muscle_group': 'shoulders',
+        'equipment': 'dumbbell',
+      },
+      {
+        'id': 32,
+        'name': 'Incline Dumbbell Press',
+        'muscle_group': 'chest',
+        'equipment': 'dumbbell',
+      },
+      {
+        'id': 33,
+        'name': 'Triceps Pushdown',
+        'muscle_group': 'triceps',
+        'equipment': 'cable',
+      },
+    ];
+    final catalogResponse = Completer<void>();
+    var catalogStatus = 503;
+    var includeAllExercises = false;
+    final adapter = _FakeAdapter((options) async {
+      switch (options.path) {
+        case '/auth/me':
+          return _json(_authUserJson());
+        case '/meals':
+          return _json(_emptyDayMealsJson());
+        case '/exercises':
+          await catalogResponse.future;
+          if (catalogStatus != 200) {
+            return _json({'detail': 'Unavailable'}, statusCode: catalogStatus);
+          }
+          final q = (options.queryParameters['q'] as String?)?.toLowerCase();
+          return _json(
+            catalog
+                .where(
+                  (item) =>
+                      (includeAllExercises || item['id'] != 33) &&
+                      (q == null ||
+                          (item['name'] as String).toLowerCase().contains(q)),
+                )
+                .toList(),
+          );
+        default:
+          return _json([], statusCode: 404);
+      }
+    });
+    await tester.binding.setSurfaceSize(const Size(900, 1550));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _pumpAuthenticatedApp(tester, adapter: adapter, stubAuth: true);
+    final pushDay = find.text('Push Day');
+    expect(pushDay, findsOneWidget);
+    await tester.tap(pushDay);
+    await _pumpStarterFlow(tester);
+    await tester.tap(find.text('Start Workout').last);
+    await _pumpStarterFlow(tester);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LogWorkoutScreen)),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(LogWorkoutScreen),
+        matching: find.byType(IronLoader),
+      ),
+      findsOneWidget,
+    );
+    expect(container.read(activeWorkoutSessionProvider), isNull);
+
+    catalogResponse.complete();
+    await _pumpStarterFlow(tester);
+    expect(
+      find.text('Could not load template exercises. Please try again.'),
+      findsOneWidget,
+    );
+    expect(container.read(activeWorkoutSessionProvider), isNull);
+
+    catalogStatus = 200;
+    await tester.tap(find.text('Retry'));
+    await _pumpStarterFlow(tester);
+    expect(
+      find.text('Exercises missing from the library: Triceps Pushdown'),
+      findsOneWidget,
+    );
+    expect(container.read(activeWorkoutSessionProvider), isNull);
+
+    includeAllExercises = true;
+    await tester.tap(find.text('Retry'));
+    await _pumpStarterFlow(tester);
+
+    final session = container.read(activeWorkoutSessionProvider)!;
+    final specs = StarterWorkoutTemplates.byId('push')!.exercises;
+    expect(session.exercises.map((block) => block.exercise.id), [
+      10,
+      31,
+      32,
+      33,
+    ]);
+    for (final (index, block) in session.exercises.indexed) {
+      expect(block.sets, hasLength(specs[index].defaultSets));
+      expect(
+        block.sets.map((set) => set.plannedReps),
+        everyElement(specs[index].defaultReps),
+      );
+    }
+    final saved = container
+        .read(localActiveWorkoutRepositoryProvider)
+        .loadSync(userScope: _authUserJson()['email'] as String);
+    expect(saved?.toJson(), session.toJson());
   });
 
   testWidgets('Exercise search & filter works in EN and preserves LTR names in AR',

@@ -18,8 +18,10 @@ import '../../auth/application/auth_provider.dart';
 import '../../home/application/home_dashboard_provider.dart';
 import '../../home/application/home_tour_provider.dart';
 import '../application/nutrition_providers.dart';
+import '../application/water_providers.dart';
 import 'custom_meals_widgets.dart';
 import 'nutrition_widgets.dart';
+import 'water_card.dart';
 
 /// Phase 4 Nutrition Hub: date selector, daily macro totals, 7-day trend chart,
 /// grouped logged meals with deletion, and direct access to Food Explorer & Log Meal.
@@ -27,11 +29,13 @@ class NutritionScreen extends ConsumerWidget {
   const NutritionScreen({super.key});
 
   Future<void> _refresh(WidgetRef ref, String dateIso) async {
+    ref.invalidate(waterDayProvider(dateIso));
     ref.invalidate(dayMealsProvider(dateIso));
     ref.invalidate(nutritionStatsProvider);
     ref.invalidate(homeDashboardProvider);
     try {
       await Future.wait<dynamic>([
+        ref.read(waterDayProvider(dateIso).future),
         ref.read(dayMealsProvider(dateIso).future),
         ref.read(nutritionStatsProvider.future),
       ]);
@@ -154,6 +158,7 @@ class NutritionScreen extends ConsumerWidget {
     final selectedDate = ref.watch(selectedNutritionDateProvider);
     final dateIso = formatIsoDate(selectedDate);
     final isGuest = ref.watch(authProvider.select((s) => s.isGuest));
+    final userId = ref.watch(authProvider.select((s) => s.user?.id));
     final dayMealsAsync = ref.watch(dayMealsProvider(dateIso));
     final statsAsync = ref.watch(nutritionStatsProvider);
     final textTheme = Theme.of(context).textTheme;
@@ -259,6 +264,14 @@ class NutritionScreen extends ConsumerWidget {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
                         children: [
+                          if (userId != null) ...[
+                            WaterCard(
+                              key: ValueKey(userId),
+                              date: dateIso,
+                              strings: strings,
+                            ),
+                            const SizedBox(height: 14),
+                          ],
                           AnimatedSwitcher(
                             duration: const Duration(milliseconds: 180),
                             switchInCurve: Curves.easeOutCubic,

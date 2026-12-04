@@ -20,6 +20,20 @@ class AppStrings {
 
   String _pick({required String ar, required String en}) => isArabic ? ar : en;
 
+  String get waterRetry => _pick(ar: 'إعادة تحميل سجل الماء', en: 'Retry water log');
+  String get waterTitle => _pick(ar: 'الماء', en: 'Water');
+  String get waterEditGoal => _pick(ar: 'تعديل هدف الماء', en: 'Edit water goal');
+  String get waterGoalField => _pick(ar: 'الهدف اليومي (مل)', en: 'Daily goal (mL)');
+  String get waterRemoveLast => _pick(ar: 'إزالة آخر كوب', en: 'Remove last glass');
+  String waterAddGlass(int amount) =>
+      _pick(ar: 'أضف كوبًا ($amount مل)', en: 'Add glass ($amount mL)');
+  String waterProgress(int total, int goal) =>
+      _pick(ar: '$total من $goal مل', en: '$total of $goal mL');
+  String waterGoalRange(int min, int max) => _pick(
+    ar: 'أدخل رقمًا صحيحًا بين $min و$max مل.',
+    en: 'Enter a whole number from $min to $max mL.',
+  );
+
   // Brand & Core Shell
   String get appName => 'IRON COACH';
   String get appTagline => _pick(
@@ -1962,6 +1976,16 @@ class AppStrings {
       _pick(ar: 'تمارين القالب', en: 'Template Exercises');
   String get startTemplateWorkoutButton =>
       _pick(ar: 'ابدأ التمرين', en: 'Start Workout');
+  String get templateLoadError => _pick(
+    ar: 'تعذّر تحميل تمارين القالب. حاول مرة أخرى.',
+    en: 'Could not load template exercises. Please try again.',
+  );
+
+  String templateMissingExercises(String names) => _pick(
+    ar: 'تمارين غير متوفرة في المكتبة: $names',
+    en: 'Exercises missing from the library: $names',
+  );
+
   String templateSetsRepsLabel(int sets, int reps) =>
       _pick(ar: '$sets مجموعات × $reps تكرار', en: '$sets sets × $reps reps');
   String get foodCategoryAll => _pick(ar: 'الكل', en: 'All');

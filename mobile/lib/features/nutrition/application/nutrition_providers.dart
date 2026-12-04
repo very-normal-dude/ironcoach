@@ -46,11 +46,11 @@ class SelectedNutritionDateNotifier extends Notifier<DateTime> {
   }
 
   void previousDay() {
-    state = _dateOnly(state.subtract(const Duration(days: 1)));
+    state = DateTime(state.year, state.month, state.day - 1);
   }
 
   void nextDay() {
-    state = _dateOnly(state.add(const Duration(days: 1)));
+    state = DateTime(state.year, state.month, state.day + 1);
   }
 
   void resetToday() {
