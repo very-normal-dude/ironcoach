@@ -20,6 +20,20 @@ class AppStrings {
 
   String _pick({required String ar, required String en}) => isArabic ? ar : en;
 
+  String get waterRetry => _pick(ar: 'إعادة تحميل سجل الماء', en: 'Retry water log');
+  String get waterTitle => _pick(ar: 'الماء', en: 'Water');
+  String get waterEditGoal => _pick(ar: 'تعديل هدف الماء', en: 'Edit water goal');
+  String get waterGoalField => _pick(ar: 'الهدف اليومي (مل)', en: 'Daily goal (mL)');
+  String get waterRemoveLast => _pick(ar: 'إزالة آخر كوب', en: 'Remove last glass');
+  String waterAddGlass(int amount) =>
+      _pick(ar: 'أضف كوبًا ($amount مل)', en: 'Add glass ($amount mL)');
+  String waterProgress(int total, int goal) =>
+      _pick(ar: '$total من $goal مل', en: '$total of $goal mL');
+  String waterGoalRange(int min, int max) => _pick(
+    ar: 'أدخل رقمًا صحيحًا بين $min و$max مل.',
+    en: 'Enter a whole number from $min to $max mL.',
+  );
+
   // Brand & Core Shell
   String get appName => 'IRON COACH';
   String get appTagline => _pick(

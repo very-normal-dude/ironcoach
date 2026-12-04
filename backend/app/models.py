@@ -1,6 +1,6 @@
 from datetime import date, datetime, timezone
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import JSON, Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -26,7 +26,23 @@ class User(Base):
     auth_version: Mapped[int] = mapped_column(server_default="0")
     display_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
+    water_goal_ml: Mapped[int] = mapped_column(server_default="2000")
+
     sessions: Mapped[list["WorkoutSession"]] = relationship(back_populates="user")
+
+
+class WaterEntry(Base):
+    __tablename__ = "water_entries"
+    __table_args__ = (
+        CheckConstraint("amount_ml BETWEEN 1 AND 5000"),
+        Index("ix_water_entries_user_date", "user_id", "date", "id"),
+        {"sqlite_autoincrement": True},
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    date: Mapped[date] = mapped_column(Date)
+    amount_ml: Mapped[int]
 
 
 class ChatConversation(Base):

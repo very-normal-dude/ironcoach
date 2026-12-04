@@ -1030,6 +1030,191 @@
         }
       }
     },
+    "/water": {
+      "get": {
+        "tags": [
+          "water"
+        ],
+        "summary": "Water For Day",
+        "description": "List the user's glasses for one local calendar day, newest first.",
+        "operationId": "water_for_day_water_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Local calendar date (YYYY-MM-DD)",
+              "title": "Date"
+            },
+            "description": "Local calendar date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaterDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/water/entries": {
+      "post": {
+        "tags": [
+          "water"
+        ],
+        "summary": "Log Water",
+        "description": "Log water on the supplied local calendar date.",
+        "operationId": "log_water_water_entries_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaterCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaterEntryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/water/goal": {
+      "patch": {
+        "tags": [
+          "water"
+        ],
+        "summary": "Update Water Goal",
+        "description": "Set the user's recurring daily goal.",
+        "operationId": "update_water_goal_water_goal_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaterGoal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaterGoal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/water/entries/{entry_id}": {
+      "delete": {
+        "tags": [
+          "water"
+        ],
+        "summary": "Remove Water",
+        "operationId": "remove_water_water_entries__entry_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/stats/activity": {
       "get": {
         "tags": [
@@ -3754,6 +3939,100 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WaterCreate": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "amount_ml": {
+            "type": "integer",
+            "maximum": 5000.0,
+            "minimum": 1.0,
+            "title": "Amount Ml",
+            "default": 250
+          }
+        },
+        "type": "object",
+        "required": [
+          "date"
+        ],
+        "title": "WaterCreate"
+      },
+      "WaterDay": {
+        "properties": {
+          "goal_ml": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 250.0,
+            "title": "Goal Ml"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "total_ml": {
+            "type": "integer",
+            "title": "Total Ml"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/WaterEntryOut"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal_ml",
+          "date",
+          "total_ml",
+          "entries"
+        ],
+        "title": "WaterDay"
+      },
+      "WaterEntryOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "amount_ml": {
+            "type": "integer",
+            "title": "Amount Ml"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "amount_ml"
+        ],
+        "title": "WaterEntryOut"
+      },
+      "WaterGoal": {
+        "properties": {
+          "goal_ml": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 250.0,
+            "title": "Goal Ml"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal_ml"
+        ],
+        "title": "WaterGoal"
       },
       "WorkoutCreate": {
         "properties": {

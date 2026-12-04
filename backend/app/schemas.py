@@ -235,6 +235,40 @@ class MealCreate(BaseModel):
     meal_type: MealType | None = None
 
 
+class WaterGoal(BaseModel):
+    goal_ml: int = Field(strict=True, ge=250, le=10000)
+
+
+def parse_water_date(value: object) -> date_type:
+    if isinstance(value, str):
+        day = date_type.fromisoformat(value)
+        if day.isoformat() == value:
+            return day
+    raise ValueError("Use a local calendar date in YYYY-MM-DD format")
+
+
+WaterDate = Annotated[date_type, BeforeValidator(parse_water_date)]
+
+
+class WaterCreate(BaseModel):
+    date: WaterDate
+    amount_ml: int = Field(default=250, strict=True, ge=1, le=5000)
+
+
+class WaterEntryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    date: date_type
+    amount_ml: int
+
+
+class WaterDay(WaterGoal):
+    date: date_type
+    total_ml: int
+    entries: list[WaterEntryOut]
+
+
 class MealLogOut(BaseModel):
     id: int
     date: date_type

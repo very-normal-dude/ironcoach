@@ -155,7 +155,7 @@ then restart. Check a known workout or meal. Keep the original file until you ve
 recovery. A backup restores data as of the snapshot time.
 
 On startup and food import, an empty SQLite database starts at the current schema
-version (v5). A recognized older file gets a sibling snapshot before schema changes.
+version (v7). A recognized older file gets a sibling snapshot before schema changes.
 For example, upgrading from v4 creates `<database-name>.pre-v5-<UTC timestamp>.db`.
 The v5 upgrade adds coach conversation, message and daily recommendation tables.
 The oldest

@@ -7,7 +7,7 @@ from sqlalchemy import select
 from app import models
 from app.database import SessionLocal, engine
 from app.routers import intelligence
-from app.routers import advice, auth, chat, foods, meals, stats, workouts
+from app.routers import advice, auth, chat, foods, meals, stats, water, workouts
 from app.services.exercise_import import import_exercises
 from app.migrations import initialize_database
 from app.services.food_import import import_foods
@@ -48,6 +48,7 @@ app.include_router(auth.router)
 app.include_router(workouts.router)
 app.include_router(foods.router)
 app.include_router(meals.router)
+app.include_router(water.router)
 app.include_router(stats.router)
 app.include_router(advice.router)
 app.include_router(chat.router)

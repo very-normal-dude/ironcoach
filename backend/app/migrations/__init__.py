@@ -7,7 +7,7 @@ from pathlib import Path
 
 from app.sqlite_backup import copy_database
 
-VERSION = 6
+VERSION = 7
 
 COACH_TABLES = (
     "chat_conversations", "chat_messages", "daily_recommendations",
@@ -25,17 +25,21 @@ def catalog(db):
 @lru_cache
 def reference_schema(name):
     with closing(sqlite3.connect(":memory:")) as db:
+        if name == "v7":
+            db.executescript(Path(__file__).with_name("v6.sql").read_text(encoding="utf-8"))
         db.executescript(Path(__file__).with_name(name + ".sql").read_text(encoding="utf-8"))
         return catalog(db)
 
 
 def database_state(db):
     version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version not in (0, 1, 2, 3, 4, 5, VERSION):
+    if version not in (0, 1, 2, 3, 4, 5, 6, VERSION):
         raise ValueError(f"Unsupported SQLite schema version {version}.")
     layout = catalog(db)
-    if layout == reference_schema("v6") and version in (0, VERSION):
-        return "current" if version == VERSION else "unversioned_v6"
+    if layout == reference_schema("v7") and version in (0, VERSION):
+        return "current" if version == VERSION else "unversioned_v7"
+    if layout == reference_schema("v6") and version in (0, 6):
+        return "v6" if version == 6 else "unversioned_v6"
     if layout == reference_schema("v5") and version in (0, 5):
         return "v5" if version == 5 else "unversioned_v5"
     if layout == reference_schema("v4") and version in (0, 4):
@@ -113,6 +117,16 @@ def upgrade_v5(db):
     db.execute(f"ALTER TABLE users ADD COLUMN {DISPLAY_NAME_COLUMN}")
 
 
+WATER_GOAL_COLUMN = "water_goal_ml INTEGER DEFAULT '2000' NOT NULL"
+
+
+def upgrade_v6(db):
+    db.execute(f"ALTER TABLE users ADD COLUMN {WATER_GOAL_COLUMN}")
+    schema = reference_schema("v7")
+    for name in ("water_entries", "ix_water_entries_user_date"):
+        db.execute(schema[name])
+
+
 def initialize_database(engine):
     if engine.dialect.name != "sqlite":
         from app import models
@@ -121,6 +135,7 @@ def initialize_database(engine):
         with engine.begin() as connection:
             connection.execute(text(f"ALTER TABLE IF EXISTS users ADD COLUMN IF NOT EXISTS {AUTH_VERSION_COLUMN}"))
             connection.execute(text(f"ALTER TABLE IF EXISTS users ADD COLUMN IF NOT EXISTS {DISPLAY_NAME_COLUMN}"))
+            connection.execute(text(f"ALTER TABLE IF EXISTS users ADD COLUMN IF NOT EXISTS {WATER_GOAL_COLUMN}"))
             models.Base.metadata.create_all(connection)
         return
 
@@ -138,10 +153,10 @@ def initialize_database(engine):
                     source = Path(path)
                     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
                     old_version = state.removeprefix("unversioned_")
-                    target = {"legacy": 1, "v1": 2, "v2": 3, "v3": 4, "v4": 5, "v5": 6, "v6": 6}[old_version]
+                    target = {"legacy": 1, "v1": 2, "v2": 3, "v3": 4, "v4": 5, "v5": 6, "v6": 7, "v7": 7}[old_version]
                     copy_database(source, source.with_name(f"{source.name}.pre-v{target}-{timestamp}.db"))
             if state == "empty":
-                schema = reference_schema("v6")
+                schema = reference_schema("v7")
                 for sql in sorted(schema.values(), key=lambda s: not s.startswith("CREATE TABLE")):
                     db.execute(sql)
             elif state == "legacy":
@@ -154,10 +169,12 @@ def initialize_database(engine):
                 upgrade_v3(db)
             if state in ("legacy", "v1", "unversioned_v1", "v2", "unversioned_v2", "v3", "unversioned_v3", "v4", "unversioned_v4"):
                 upgrade_v4(db)
-            if state not in ("empty", "current", "unversioned_v6"):
+            if state not in ("empty", "current", "v6", "unversioned_v6", "unversioned_v7"):
                 upgrade_v5(db)
+            if state not in ("empty", "current", "unversioned_v7"):
+                upgrade_v6(db)
             if state != "current":
-                if catalog(db) != reference_schema("v6"):
+                if catalog(db) != reference_schema("v7"):
                     raise ValueError("Unexpected upgraded schema")
                 if db.execute("PRAGMA foreign_key_check").fetchone():
                     raise ValueError("Broken database relationships. Inspect a backup before upgrading.")

@@ -121,6 +121,7 @@ Rules the app can rely on:
 - Exercise list returns a SHORT version; call `/exercises/{id}` for instructions and all images.
 
 ## 8. Status
+- [x] Nutrition includes authenticated water logging, goals, and daily history. See [Water API for Nour](WATER_API.md).
 - [x] Backend persists optional account display names across sign-ins.
 - [x] Optional server-side coach history and a rules-based home recommendation in Arabic and English.
 - Password recovery is available in Flutter and the API. See [Password recovery API](PASSWORD_RESET_API.md) for the contract and SMTP setup.
@@ -142,6 +143,7 @@ Rules the app can rely on:
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+- 2026-12-05: SQLite v7 adds water entries and an account-wide daily goal. The client sends the selected local calendar date.
 - 2026-12-04: SQLite v6 adds nullable `users.display_name`. Dart maps JSON `display_name` to `User.displayName`. The coach excludes account email and display name from its generated context.
 - Coach chat storage is opt-in. SQLite v5 adds conversations, messages and per-user UTC-date recommendation snapshots. The daily recommendation uses local rules and never uses an AI provider.
 - 2026-12-04: Password recovery uses a six-digit email code and revokes existing account tokens on success. SQLite v4 adds the reset tables and account token version.
