@@ -1962,6 +1962,16 @@ class AppStrings {
       _pick(ar: 'تمارين القالب', en: 'Template Exercises');
   String get startTemplateWorkoutButton =>
       _pick(ar: 'ابدأ التمرين', en: 'Start Workout');
+  String get templateLoadError => _pick(
+    ar: 'تعذّر تحميل تمارين القالب. حاول مرة أخرى.',
+    en: 'Could not load template exercises. Please try again.',
+  );
+
+  String templateMissingExercises(String names) => _pick(
+    ar: 'تمارين غير متوفرة في المكتبة: $names',
+    en: 'Exercises missing from the library: $names',
+  );
+
   String templateSetsRepsLabel(int sets, int reps) =>
       _pick(ar: '$sets مجموعات × $reps تكرار', en: '$sets sets × $reps reps');
   String get foodCategoryAll => _pick(ar: 'الكل', en: 'All');

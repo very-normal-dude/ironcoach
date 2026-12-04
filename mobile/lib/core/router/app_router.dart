@@ -41,6 +41,10 @@ abstract final class AppRoutes {
   static String logWorkoutPath({int? exerciseId}) => exerciseId != null
       ? '/workouts/log?exerciseId=$exerciseId'
       : '/workouts/log';
+  static String starterWorkoutPath(String templateId) => Uri(
+    path: logWorkout,
+    queryParameters: {'templateId': templateId},
+  ).toString();
   static const String nutrition = '/nutrition';
   static const String foodsBrowser = '/nutrition/foods';
   static const String foodDetail = '/nutrition/foods/:id';
@@ -224,7 +228,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                         initialExerciseId: queryId,
                         initialTemplate: extra is WorkoutTemplate
                             ? extra
-                            : null,
+                            : StarterWorkoutTemplates.byId(
+                                state.uri.queryParameters['templateId'],
+                              ),
                       );
                     },
                   ),
