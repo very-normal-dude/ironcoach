@@ -244,6 +244,7 @@ class ChatTurn(BaseModel):
 
 class ChatRequest(BaseModel):
     message: ChatText
+    recommendation_id: int | None = Field(default=None, gt=0)
     history: list[ChatTurn] = Field(default_factory=list, max_length=20)  # earlier turns; the last 10 are used
 
 

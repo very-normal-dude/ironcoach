@@ -1708,6 +1708,18 @@
             "minLength": 1,
             "title": "Message"
           },
+          "recommendation_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation Id"
+          },
           "history": {
             "items": {
               "$ref": "#/components/schemas/ChatTurn"

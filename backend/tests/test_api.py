@@ -683,3 +683,28 @@ def test_recorded_recommendation_history_and_feedback(client):
     assert client.patch(path2, headers=other, json={'feedback':'rejected'}).json()['feedback'] == 'rejected'
     assert client.get('/intelligence/recommendations', headers=owner, params={'before_id':record['id']}).json() == []
     assert client.get('/intelligence/recommendations', headers=owner, params={'limit':101}).status_code == 422
+
+def test_chat_explains_only_the_owners_saved_ates_decision(client, monkeypatch):
+    owner = register_and_login(client, email="owner-ates-chat@test.com")
+    other = register_and_login(client, email="other-ates-chat@test.com")
+    exercise_id = client.get("/exercises", params={"q": "Barbell Bench Press"}).json()[0]["id"]
+    saved = client.post(f"/intelligence/training/{exercise_id}/recommendations", headers=owner,
+                        json=dict(weight_kg=60, increment_kg=2.5, target_min=6, target_max=10, working_sets=3))
+    assert saved.status_code == 201
+    record = saved.json()
+    body = {"message": "Why this decision?", "recommendation_id": record["id"]}
+    assert client.post("/chat", headers=owner, json=body).json()["is_mock"] is True
+
+    seen = []
+    enable_fake_ai(monkeypatch, lambda request: (seen.append(json.loads(request.content)), ai_ok("The saved assessment needs more evidence."))[1])
+    assert client.post("/chat", headers=other, json=body).status_code == 404
+    assert client.post("/chat", headers=owner, json={**body, "recommendation_id": 0}).status_code == 422
+    assert seen == []
+    answer = client.post("/chat", headers=owner, json=body)
+    assert answer.status_code == 200 and answer.json()["is_mock"] is False
+    prompt = seen[0]["messages"][0]["content"]
+    assert record["recommendation"]["reason"] in prompt
+    assert "insufficient_data" in prompt
+    assert "Do not replace, recalculate or apply" in prompt
+    assert "owner-ates-chat@test.com" not in prompt
+    assert client.get("/intelligence/recommendations", headers=owner).json() == [record]

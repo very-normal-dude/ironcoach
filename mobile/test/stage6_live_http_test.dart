@@ -6,6 +6,7 @@ import 'package:iron_coach/core/network/api_client.dart';
 import 'package:iron_coach/core/network/token_storage.dart';
 import 'package:iron_coach/data/models/intelligence.dart';
 import 'package:iron_coach/data/models/workout.dart';
+import 'package:iron_coach/data/repositories/ai_coach_repository.dart';
 import 'package:iron_coach/data/repositories/intelligence_repository.dart';
 import 'package:iron_coach/data/repositories/workout_repository.dart';
 
@@ -117,6 +118,41 @@ void main() {
         first.id,
       );
       expect((await workouts.listWorkouts()).first.sets.last.weightKg, 60);
+      final olderDate = DateTime.now()
+          .subtract(const Duration(days: 14))
+          .toIso8601String()
+          .substring(0, 10);
+      await workouts.createWorkout(
+        WorkoutCreate(
+          date: olderDate,
+          sets: [
+            WorkoutSetCreate(
+              exerciseId: exerciseId,
+              weightKg: 60,
+              reps: 10,
+              setType: 'working',
+              rir: 2,
+              techniqueOk: true,
+              painReported: true,
+            ),
+          ],
+        ),
+      );
+      final review = await recommendations.saveRecommendation(
+        exerciseId,
+        assessment,
+      );
+      expect(review.recommendation.decision, 'review');
+      expect(review.recommendation.triggeredRules, ['PAIN_REPORTED']);
+      expect(review.recommendation.recommendedWeightKg, isNull);
+      final discussion = await AiCoachRepository(client: client).sendChat(
+        message: 'Why did ATES ask me to review this workout?',
+        recommendationId: review.id,
+        lang: 'en',
+      );
+      expect(discussion.isMock, isTrue);
+      final history = await recommendations.listRecommendations(exerciseId);
+      expect(history.last.recommendation.recommendedWeightKg, 62.5);
     },
     skip: !enabled,
   );

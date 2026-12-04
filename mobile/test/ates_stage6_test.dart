@@ -11,6 +11,7 @@ import 'package:iron_coach/core/network/token_storage.dart';
 import 'package:iron_coach/data/models/active_workout_session.dart';
 import 'package:iron_coach/data/models/exercise.dart';
 import 'package:iron_coach/data/models/workout.dart';
+import 'package:iron_coach/data/repositories/ai_coach_repository.dart';
 import 'package:iron_coach/data/repositories/intelligence_repository.dart';
 import 'package:iron_coach/features/workouts/presentation/ates_recommendations_screen.dart';
 import 'package:iron_coach/features/workouts/presentation/ates_set_feedback_dialog.dart';
@@ -124,7 +125,9 @@ void main() {
           onRequest: (options, handler) {
             calls.add(options);
             final Object data;
-            if (options.method == 'POST') {
+            if (options.path == '/chat') {
+              data = {'reply': 'Demo response', 'is_mock': true};
+            } else if (options.method == 'POST') {
               record = {
                 'id': 42,
                 'created_at': '2026-12-01T10:00:00Z',
@@ -163,6 +166,9 @@ void main() {
           overrides: [
             sharedPreferencesProvider.overrideWithValue(prefs),
             intelligenceRepositoryProvider.overrideWithValue(repository),
+            aiCoachRepositoryProvider.overrideWithValue(
+              AiCoachRepository(client: client),
+            ),
           ],
           child: const MaterialApp(
             home: AtesRecommendationsScreen(
@@ -208,6 +214,24 @@ void main() {
       expect(find.text('Rejected'), findsOneWidget);
       expect(find.text('Accept'), findsNothing);
       expect(calls.map((call) => call.method), ['GET', 'POST', 'PATCH', 'GET']);
+      final discuss = find.text('Ask the AI coach');
+      await tester.ensureVisible(discuss);
+      await tester.tap(discuss);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Your question'),
+        'Why review?',
+      );
+      await tester.tap(find.text('Send'));
+      await tester.pumpAndSettle();
+      expect(calls.last.path, '/chat');
+      expect(calls.last.data, {
+        'message': 'Why review?',
+        'recommendation_id': 42,
+        'history': [],
+      });
+      expect(find.text('The AI coach is unavailable.'), findsOneWidget);
+      expect(find.text('Demo response'), findsNothing);
     },
   );
 }

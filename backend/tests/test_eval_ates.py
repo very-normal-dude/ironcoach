@@ -35,6 +35,8 @@ def test_offline_evaluation(tmp_path):
     assert report["requires_user_approval_count"] == 31
     assert rows["ready"]["ates"]["recommended_weight_kg"] == 62.5
     assert rows["pain_latest"]["ates"]["recommended_weight_kg"] is None
+    assert rows["pain_third_unresolved"]["ates"]["decision"] == "review"
+    assert rows["pain_third_unresolved"]["ates"]["recommended_weight_kg"] is None
     assert rows["pain_latest"]["baseline"]["recommended_weight_kg"] == 62.5
     assert report["ates"]["signal_counts"]["plateau"]["tp"] == 2
     assert report["ates"]["signal_counts"]["decline"]["tp"] == 2

@@ -54,6 +54,7 @@ class AiCoachRepository {
     required String message,
     List<ChatTurn> history = const <ChatTurn>[],
     String lang = 'auto',
+    int? recommendationId,
   }) async {
     final normalizedLang = switch (lang) {
       'ar' || 'en' || 'auto' => lang,
@@ -74,6 +75,7 @@ class AiCoachRepository {
       queryParameters: <String, dynamic>{'lang': normalizedLang},
       data: <String, dynamic>{
         'message': boundedMessage,
+        'recommendation_id': ?recommendationId,
         'history': boundedHistory
             .map((turn) => turn.toJson())
             .toList(growable: false),

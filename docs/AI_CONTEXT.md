@@ -127,9 +127,13 @@ Rules the app can rely on:
 - [x] `scripts/eval_ai.py`: 14 fixed AI questions (advice, chat, safety) with a readable report; to be run once a provider key exists
 - [ ] Choose a free provider, get a key, put it in backend/.env, and try it for real
 - [x] Flutter records per-set ATES observations and displays saved training recommendations and feedback.
-- [ ] Verify the full Android emulator journey and the Stage 4 provider-backed discussion flow. See [Stage 6 verification](ATES_STAGE6.md).
+- [x] Coach chat can explain a selected saved ATES decision. Backend fake-provider and Flutter unavailable-state tests cover it.
+- [x] Native Pixel 7 emulator journey passed for workout set feedback, saved recommendations, accept and reject, history and the provider-disabled state.
+- [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+- 2026-12-04: Recorded rules 1.1.1 return review if any set reports pain within the most recent six sessions in the 42-day lookback. Unflagged later sessions do not clear a prior flag within that window. Existing saved decisions keep their original rules and results.
+- 2026-12-04: Optional `recommendation_id` on `POST /chat` selects an owned decision. Flutter sends it only when a user opens a saved recommendation discussion and submits a question. Response schema stays the same. The selected snapshot is the provider's context and direct ATES results remain authoritative.
 - 2026-12-04: Flutter uses the existing ATES save, history and feedback endpoints from exercise detail. Set feedback stays optional and persists in active workout drafts. Only an explicit recommendation request creates history. Feedback records the user's choice without applying a load change.
 - 2026-11-29: SQLite initialization recognizes both released layouts, snapshots existing files before versioning and preserves IDs. See backend/README.md for recovery.
 - 2026-11-29: Each backend environment supplies its own SECRET_KEY. Rotating it requires users to sign in again. The Flutter bearer-token contract stays the same.

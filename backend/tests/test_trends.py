@@ -13,6 +13,8 @@ def run(history):
     ([session(0,7),session(1,8),session(2,9)],'DECLINING_PERFORMANCE'),
     ([session(0,10,None),session(1,10)],'RECORDED_EVIDENCE_REQUIRED'),
     ([session(0,10,pain=True),session(1,10)],'PAIN_REPORTED'),
+    ([session(0,10), session(1,10), session(2,10,pain=True)],'PAIN_REPORTED'),
+    ([session(0,10), session(1,10), session(7,10,pain=True)],'DOUBLE_PROGRESSION'),
     ([session(7,10),session(8,10)],'RECORDED_EVIDENCE_REQUIRED'),
     ([session(0,10),session(0,10)],'RECORDED_EVIDENCE_REQUIRED'),
     ([session(0,10,0),session(1,10)],'PROGRESSION_NOT_CONFIRMED'),

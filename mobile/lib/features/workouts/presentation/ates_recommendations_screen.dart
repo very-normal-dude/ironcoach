@@ -6,8 +6,10 @@ import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/widgets/iron_card.dart';
 import '../../../core/widgets/iron_error_banner.dart';
+import '../../../data/models/ai_coach.dart';
 import '../../../data/models/exercise.dart';
 import '../../../data/models/intelligence.dart';
+import '../../../data/repositories/ai_coach_repository.dart';
 import '../../../data/repositories/intelligence_repository.dart';
 
 class AtesRecommendationsScreen extends ConsumerStatefulWidget {
@@ -258,6 +260,13 @@ class _AtesRecommendationsScreenState
               child: _RecommendationCard(
                 record: record,
                 strings: strings,
+                onDiscuss: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => _RecommendationDiscussion(
+                    record: record,
+                    strings: strings,
+                  ),
+                ),
                 onFeedback: _busy
                     ? null
                     : (feedback) => _feedback(record, feedback),
@@ -281,11 +290,13 @@ class _RecommendationCard extends StatelessWidget {
     required this.record,
     required this.strings,
     this.onFeedback,
+    required this.onDiscuss,
   });
 
   final RecommendationRecord record;
   final AppStrings strings;
   final ValueChanged<RecommendationFeedback>? onFeedback;
+  final VoidCallback onDiscuss;
 
   @override
   Widget build(BuildContext context) {
@@ -330,6 +341,10 @@ class _RecommendationCard extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           Text(result.reason),
+          TextButton(
+            onPressed: onDiscuss,
+            child: Text(label('Ask the AI coach', 'اسأل المدرب الذكي')),
+          ),
           if (record.feedback case final feedback?)
             Text(
               feedback == RecommendationFeedback.accepted
@@ -356,6 +371,132 @@ class _RecommendationCard extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _RecommendationDiscussion extends ConsumerStatefulWidget {
+  const _RecommendationDiscussion({
+    required this.record,
+    required this.strings,
+  });
+
+  final RecommendationRecord record;
+  final AppStrings strings;
+
+  @override
+  ConsumerState<_RecommendationDiscussion> createState() =>
+      _RecommendationDiscussionState();
+}
+
+class _RecommendationDiscussionState
+    extends ConsumerState<_RecommendationDiscussion> {
+  final _question = TextEditingController();
+  final _history = <ChatTurn>[];
+  String? _notice;
+  bool _sending = false;
+
+  String _text(String en, String ar) => widget.strings.isArabic ? ar : en;
+
+  @override
+  void dispose() {
+    _question.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final question = _question.text.trim();
+    if (_sending || question.isEmpty) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _sending = true;
+      _notice = null;
+    });
+    try {
+      final reply = await ref
+          .read(aiCoachRepositoryProvider)
+          .sendChat(
+            message: question,
+            history: _history,
+            lang: widget.strings.langCode,
+            recommendationId: widget.record.id,
+          );
+      if (!mounted) return;
+      setState(() {
+        if (reply.isMock) {
+          _notice = _text(
+            'The AI coach is unavailable.',
+            'المدرب الذكي غير متاح.',
+          );
+        } else {
+          _history.addAll([
+            ChatTurn(role: 'user', content: question),
+            ChatTurn(role: 'assistant', content: reply.reply),
+          ]);
+          _question.clear();
+        }
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _notice = error is ApiException
+            ? error.localizedMessage(widget.strings)
+            : widget.strings.errorForStatus(null),
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      scrollable: true,
+      title: Text(_text('Discuss this recommendation', 'ناقش هذه التوصية')),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.record.recommendation.reason),
+          const Divider(),
+          Text(
+            _text(
+              'AI explanations can be wrong. Use the saved ATES decision as your reference.',
+              'قد تكون تفسيرات الذكاء الاصطناعي خاطئة. ارجع إلى قرار نظام التدريب المحفوظ.',
+            ),
+          ),
+          for (final turn in _history)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                turn.content,
+                style: turn.role == 'user'
+                    ? Theme.of(context).textTheme.titleSmall
+                    : null,
+              ),
+            ),
+          if (_notice case final notice?) IronErrorBanner(message: notice),
+          if (_sending) const LinearProgressIndicator(),
+          TextField(
+            controller: _question,
+            enabled: !_sending,
+            maxLength: AiCoachRepository.maxMessageChars,
+            decoration: InputDecoration(
+              labelText: _text('Your question', 'سؤالك'),
+            ),
+            onSubmitted: (_) => _send(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(widget.strings.close),
+        ),
+        FilledButton(
+          onPressed: _sending ? null : _send,
+          child: Text(_text('Send', 'إرسال')),
+        ),
+      ],
     );
   }
 }
