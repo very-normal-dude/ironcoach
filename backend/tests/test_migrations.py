@@ -64,7 +64,7 @@ def test_unversioned_current_schema_is_adopted(tmp_path):
     engine = create_engine(f"sqlite:///{path}")
     models.Base.metadata.create_all(engine)
     with closing(sqlite3.connect(path)) as db:
-        assert catalog(db) == reference_schema("v4")
+        assert catalog(db) == reference_schema("v5")
         db.execute("INSERT INTO users(id,email,password_hash,created_at) VALUES (7,'x','hash','2025-01-01')")
         db.commit()
         before = records(db)
@@ -179,7 +179,7 @@ def test_v1_to_v2_preserves_sets(tmp_path):
     initialize_database(engine)
     initialize_database(engine)
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (4,)
+        assert db.execute("PRAGMA user_version").fetchone() == (5,)
         assert db.execute("SELECT * FROM workout_sets").fetchone() == (4,3,2,60,8,76,0,None,None,None,None)
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
     snapshot, = tmp_path.glob("*.pre-v2-*.db")
@@ -204,15 +204,45 @@ def test_v2_to_v3_preserves_training_metadata(tmp_path):
     initialize_database(engine)
     initialize_database(engine)
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute('PRAGMA user_version').fetchone() == (4,)
+        assert db.execute('PRAGMA user_version').fetchone() == (5,)
         assert db.execute('SELECT * FROM workout_sets').fetchone() == (4,3,2,60,8,76,0,2,'working',1,0)
         assert db.execute('SELECT count(*) FROM training_recommendations').fetchone() == (0,)
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
-        assert catalog(db) == reference_schema('v4')
+        assert catalog(db) == reference_schema('v5')
     snapshot, = tmp_path.glob('*.pre-v3-*.db')
     with closing(sqlite3.connect(snapshot)) as db:
         assert records(db) == before
         assert db.execute('PRAGMA user_version').fetchone() == (2,)
+
+
+@pytest.mark.parametrize("version", [0, 4])
+def test_v4_upgrade_preserves_existing_data_and_creates_coach_tables(tmp_path, version):
+    path = tmp_path / "v4.db"
+    with closing(sqlite3.connect(path)) as db:
+        db.executescript((BACKEND / "app/migrations/v4.sql").read_text())
+        db.executescript(f"""
+            INSERT INTO users (id,email,password_hash,created_at,auth_version)
+            VALUES (1,'test@example.org','existing-hash','2025-01-01',3);
+            INSERT INTO workout_sessions (id,user_id,date) VALUES (2,1,'2025-01-01');
+            INSERT INTO password_reset_codes VALUES (1,'digest',200,1);
+            PRAGMA user_version={version};
+        """)
+        before = records(db)
+    engine = create_engine(f"sqlite:///{path}")
+    initialize_database(engine)
+    initialize_database(engine)
+    snapshot, = tmp_path.glob("*.pre-v5-*.db")
+    with closing(sqlite3.connect(snapshot)) as db:
+        assert records(db) == before
+        assert db.execute("PRAGMA user_version").fetchone() == (version,)
+    with closing(sqlite3.connect(path)) as db:
+        assert database_state(db) == "current"
+        assert db.execute("SELECT auth_version FROM users").fetchone() == (3,)
+        assert db.execute("SELECT user_id FROM workout_sessions").fetchone() == (1,)
+        assert db.execute("SELECT digest FROM password_reset_codes").fetchone() == ("digest",)
+        for table in ("chat_conversations", "chat_messages", "daily_recommendations"):
+            assert db.execute(f"SELECT count(*) FROM {table}").fetchone() == (0,)
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
 def test_v3_to_v4_keeps_existing_users(tmp_path):

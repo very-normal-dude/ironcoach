@@ -154,9 +154,11 @@ To use a restored file, stop the API and import scripts, set
 then restart. Check a known workout or meal. Keep the original file until you verify
 recovery. A backup restores data as of the snapshot time.
 
-On startup and food import, an empty SQLite database starts at version 1. Existing
-files matching either released layout get a sibling snapshot named
-`<database-name>.pre-v1-<UTC timestamp>.db` before any schema write. The oldest
+On startup and food import, an empty SQLite database starts at the current schema
+version (v5). A recognized older file gets a sibling snapshot before schema changes.
+For example, upgrading from v4 creates `<database-name>.pre-v5-<UTC timestamp>.db`.
+The v5 upgrade adds coach conversation, message and daily recommendation tables.
+The oldest
 layout gains the current fields while preserving IDs and relationships. Historical
 PR flags default to false, exercise metadata lists start empty, and existing shared
 foods have source `custom`. Unknown layouts and newer versions stop initialization.

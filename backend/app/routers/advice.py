@@ -1,6 +1,9 @@
+from datetime import date, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import models, schemas
@@ -9,6 +12,74 @@ from app.deps import get_current_user
 from app.services import ai_limits, coach, llm
 
 router = APIRouter(prefix="/advice", tags=["advice"])
+
+DAILY_COPY = {
+    "get_started": {
+        "en": ("Start your log", "Log your next workout or meal to help the coach personalize your daily card."),
+        "ar": ("ابدأ بتسجيل نشاطك", "سجّل تمرينك أو وجبتك القادمة ليتمكن المدرب من تخصيص توصيتك اليومية."),
+    },
+    "log_workout": {
+        "en": ("Keep your training log current", "If you train today, log your sets, reps and weights after the session."),
+        "ar": ("حدّث سجل تمارينك", "إذا تمرّنت اليوم، سجّل المجموعات والتكرارات والأوزان بعد الحصة."),
+    },
+    "log_meal": {
+        "en": ("Record a meal", "Log your next meal and the amount you ate to keep your nutrition record up to date."),
+        "ar": ("سجّل وجبة", "سجّل وجبتك القادمة والكمية التي تناولتها لتحديث سجل التغذية."),
+    },
+    "review_day": {
+        "en": ("Review today's logs", "You logged training and food today. Check that the sets and portions reflect what you did."),
+        "ar": ("راجع سجل اليوم", "سجّلت تمرينًا وطعامًا اليوم. تأكّد من أن المجموعات والكميات تعكس ما تمرّنت عليه وتناولته."),
+    },
+}
+
+
+def choose_daily_kind(db: Session, user_id: int, today: date) -> schemas.DailyRecommendationKind:
+    def has_entries(model, since):
+        return select(model.id).where(model.user_id == user_id, model.date.between(since, today)).exists()
+
+    since = today - timedelta(days=13)
+    workout_today, meal_today, recent_workout, recent_meal = db.execute(select(
+        has_entries(models.WorkoutSession, today),
+        has_entries(models.MealLog, today),
+        has_entries(models.WorkoutSession, since),
+        has_entries(models.MealLog, since),
+    )).one()
+    if not (recent_workout or recent_meal):
+        return "get_started"
+    if not workout_today and (meal_today or (recent_meal and not recent_workout)):
+        return "log_workout"
+    if not meal_today:
+        return "log_meal"
+    return "review_day"
+
+
+@router.get("/daily", response_model=schemas.DailyRecommendationOut)
+def get_daily_recommendation(
+    response: Response,
+    lang: Literal["en", "ar"] = Query(default="en"),
+    user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Return one rules-based recommendation per user and UTC date, localized on read."""
+    response.headers["Cache-Control"] = "private, no-store"
+    today = models.utcnow().date()
+    key = (user.id, today)
+    saved = db.get(models.DailyRecommendation, key)
+    if saved is None:
+        kind = choose_daily_kind(db, user.id, today)
+        db.add(models.DailyRecommendation(user_id=user.id, date=today, kind=kind))
+        try:
+            db.commit()
+        except IntegrityError:
+            # Another request may have saved the same user's recommendation first.
+            db.rollback()
+            saved = db.get(models.DailyRecommendation, key)
+            if saved is None:
+                raise
+    if saved is not None:
+        kind = saved.kind
+    title, recommendation = DAILY_COPY[kind][lang]
+    return schemas.DailyRecommendationOut(date=today, kind=kind, title=title, recommendation=recommendation)
 
 
 @router.post("", response_model=schemas.AdviceOut)

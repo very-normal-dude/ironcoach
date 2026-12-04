@@ -1,8 +1,10 @@
 from datetime import date as date_type
+from datetime import datetime, timezone
+from unicodedata import category
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, StringConstraints, computed_field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, StringConstraints, computed_field, field_validator, model_validator
 
 from app.config import settings
 
@@ -264,8 +266,73 @@ class ChatRequest(BaseModel):
     message: ChatText
     recommendation_id: int | None = Field(default=None, gt=0)
     history: list[ChatTurn] = Field(default_factory=list, max_length=20)  # earlier turns; the last 10 are used
+    save: bool = Field(default=False, description="Start a saved conversation when conversation_id is omitted.")
+    conversation_id: int | None = Field(default=None, gt=0, description="Continue an owned saved conversation. Uses stored history.")
 
 
 class ChatOut(BaseModel):
     reply: str
     is_mock: bool
+    conversation_id: int | None = None
+
+
+class ChatRename(BaseModel):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"title": "تمارين الأسبوع"}]})
+
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+
+    @field_validator("title")
+    @classmethod
+    def single_line(cls, value: str) -> str:
+        if any(category(char) == "Cc" or char in "\u2028\u2029" for char in value):
+            raise ValueError("Title must be a single line without control characters")
+        return value
+
+
+class ChatConversationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    recommendation_id: int | None
+    created_at: datetime
+    updated_at: datetime
+
+    @field_validator("created_at", "updated_at")
+    @classmethod
+    def as_utc(cls, value: datetime) -> datetime:
+        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+class ChatMessageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    role: Literal["user", "assistant"]
+    content: str
+    is_mock: bool | None
+    created_at: datetime
+
+    _as_utc = field_validator("created_at")(ChatConversationOut.as_utc)
+
+
+class ChatConversationPage(BaseModel):
+    items: list[ChatConversationOut]
+    next_offset: int | None
+
+
+class ChatConversationDetail(ChatConversationOut):
+    messages: list[ChatMessageOut]
+    next_before_id: int | None
+
+
+DailyRecommendationKind = Literal["get_started", "log_workout", "log_meal", "review_day"]
+
+
+class DailyRecommendationOut(BaseModel):
+    date: date_type
+    timezone: Literal["UTC"] = "UTC"
+    source: Literal["rules"] = "rules"
+    kind: DailyRecommendationKind
+    title: str
+    recommendation: str

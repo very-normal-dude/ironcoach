@@ -7,7 +7,12 @@ from pathlib import Path
 
 from app.sqlite_backup import copy_database
 
-VERSION = 4
+VERSION = 5
+
+COACH_TABLES = (
+    "chat_conversations", "chat_messages", "daily_recommendations",
+    "ix_chat_conversations_user_activity", "ix_chat_messages_conversation_id_id",
+)
 
 
 def catalog(db):
@@ -26,11 +31,13 @@ def reference_schema(name):
 
 def database_state(db):
     version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version not in (0, 1, 2, 3, VERSION):
+    if version not in (0, 1, 2, 3, 4, VERSION):
         raise ValueError(f"Unsupported SQLite schema version {version}.")
     layout = catalog(db)
-    if layout == reference_schema("v4") and version in (0, VERSION):
+    if layout == reference_schema("v5") and version in (0, VERSION):
         return "current" if version == VERSION else "unversioned"
+    if layout == reference_schema("v4") and version in (0, 4):
+        return "v4" if version == 4 else "unversioned_v4"
     if layout == reference_schema("v3") and version in (0, 3):
         return "v3" if version == 3 else "unversioned_v3"
     if layout == reference_schema("v2") and version in (0, 2):
@@ -91,6 +98,12 @@ def upgrade_v3(db):
         db.execute(schema[name])
 
 
+def upgrade_v4(db):
+    schema = reference_schema("v5")
+    for name in COACH_TABLES:
+        db.execute(schema[name])
+
+
 def initialize_database(engine):
     if engine.dialect.name != "sqlite":
         from app import models
@@ -115,10 +128,10 @@ def initialize_database(engine):
                     source = Path(path)
                     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
                     old_version = state.removeprefix("unversioned_")
-                    target = {"legacy": 1, "v1": 2, "v2": 3}.get(old_version, 4)
+                    target = {"legacy": 1, "v1": 2, "v2": 3, "v3": 4, "v4": 5}[old_version]
                     copy_database(source, source.with_name(f"{source.name}.pre-v{target}-{timestamp}.db"))
             if state == "empty":
-                schema = reference_schema("v4")
+                schema = reference_schema("v5")
                 for sql in sorted(schema.values(), key=lambda s: not s.startswith("CREATE TABLE")):
                     db.execute(sql)
             elif state == "legacy":
@@ -128,9 +141,11 @@ def initialize_database(engine):
             if state in ("legacy", "v1", "unversioned_v1", "v2", "unversioned_v2"):
                 upgrade_v2(db)
             if state not in ("empty", "current", "unversioned"):
-                upgrade_v3(db)
+                if state not in ("v4", "unversioned_v4"):
+                    upgrade_v3(db)
+                upgrade_v4(db)
             if state != "current":
-                if catalog(db) != reference_schema("v4"):
+                if catalog(db) != reference_schema("v5"):
                     raise ValueError("Unexpected upgraded schema")
                 if db.execute("PRAGMA foreign_key_check").fetchone():
                     raise ValueError("Broken database relationships. Inspect a backup before upgrading.")

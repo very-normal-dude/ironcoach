@@ -708,6 +708,14 @@ def test_chat_explains_only_the_owners_saved_ates_decision(client, monkeypatch):
     assert "Do not replace, recalculate or apply" in prompt
     assert "owner-ates-chat@test.com" not in prompt
     assert client.get("/intelligence/recommendations", headers=owner).json() == [record]
+    saved_chat = client.post("/chat", headers=owner, json={**body, "save": True})
+    assert saved_chat.status_code == 200
+    conversation_id = saved_chat.json()["conversation_id"]
+    followup = {"message": "What evidence is missing?", "conversation_id": conversation_id}
+    assert client.post("/chat", headers=owner, json=followup).status_code == 200
+    assert record["recommendation"]["reason"] in seen[-1]["messages"][0]["content"]
+    assert client.post("/chat", headers=owner, json={**followup, "recommendation_id": record["id"] + 1}).status_code == 422
+    assert client.post("/chat", headers=other, json=followup).status_code == 404
 
 def test_bundled_arabic_exercise_search_and_fallback(client):
     arabic = client.get("/exercises", params={"q": "بلانك"}).json()

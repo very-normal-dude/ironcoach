@@ -95,6 +95,9 @@ Muscle names are lowercase strings from the library, e.g. `chest`, `quadriceps`,
 | GET | /stats/nutrition?days=7 | yes |
 | POST | /advice?lang=en or ar | yes |
 | POST | /chat?lang=auto, en or ar | yes |
+| GET | /chat/conversations?limit=&offset= | yes |
+| GET / PATCH / DELETE | /chat/conversations/{conversation_id} | yes |
+| GET | /advice/daily?lang=en or ar | yes |
 
 Rules the app can rely on:
 - **PR rule:** `is_pr` is true only when a set's `estimated_1rm_kg` beats the user's previous best for
@@ -108,13 +111,15 @@ Rules the app can rely on:
   returns the user's frequent foods first, so the app can use it as a "my foods" list.
 - **Meals:** `quantity_g` must be > 0 and <= 5000. `date` defaults to today. Days without meals are missing from stats.
 - **AI coach:** `POST /advice` returns `{summary, advice, is_mock}`; `POST /chat` takes `{message, history[]}` (roles `user` or `assistant`,
-  max 1000 characters each, at most 20 turns, the last 10 are used) and returns `{reply, is_mock}`. The server keeps no chat history: the app stores it.
+  max 1000 characters each, at most 20 turns, the last 10 are used) and returns `{reply, is_mock}` for legacy requests.
+  For saved history, pass `save: true` on the first message and `conversation_id` on subsequent messages. See [Coach API](COACH_API.md).
   `is_mock: true` means demo text because no AI provider is configured; the app should show it as a demo, not as advice.
   Errors the app must handle: 429 (daily allowance or provider quota), 502 (provider problem), 504 (provider too slow). `detail` is safe to show to the user.
 - **Images** are hosted by the free-exercise-db project; the API returns full `https://` URLs.
 - Exercise list returns a SHORT version; call `/exercises/{id}` for instructions and all images.
 
 ## 8. Status
+- [x] Optional server-side coach history and a rules-based home recommendation in Arabic and English.
 - Password recovery is available in Flutter and the API. See [Password recovery API](PASSWORD_RESET_API.md) for the contract and SMTP setup.
 - Arabic exercise catalog rollout is partial. Flutter selects optional Arabic exercise fields, and the food importer populates the existing Arabic name column.
 - [x] Versioned SQLite upgrades and backup/restore commands.
@@ -134,6 +139,7 @@ Rules the app can rely on:
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+- Coach chat storage is opt-in. SQLite v5 adds conversations, messages and per-user UTC-date recommendation snapshots. The daily recommendation uses local rules and never uses an AI provider.
 - 2026-12-04: Password recovery uses a six-digit email code and revokes existing account tokens on success. SQLite v4 adds the reset tables and account token version.
 - Store bundled Arabic translations by upstream ID and keep English API fields and workout references stable. Coach demo responses use the requested language.
 - 2026-12-04: Recorded rules 1.1.1 return review if any set reports pain within the most recent six sessions in the 42-day lookback. Unflagged later sessions do not clear a prior flag within that window. Existing saved decisions keep their original rules and results.
