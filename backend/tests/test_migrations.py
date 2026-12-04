@@ -64,7 +64,7 @@ def test_unversioned_current_schema_is_adopted(tmp_path):
     engine = create_engine(f"sqlite:///{path}")
     models.Base.metadata.create_all(engine)
     with closing(sqlite3.connect(path)) as db:
-        assert catalog(db) == reference_schema("v2")
+        assert catalog(db) == reference_schema("v3")
         db.execute("INSERT INTO users(id,email,password_hash,created_at) VALUES (7,'x','hash','2025-01-01')")
         db.commit()
         before = records(db)
@@ -179,9 +179,37 @@ def test_v1_to_v2_preserves_sets(tmp_path):
     initialize_database(engine)
     initialize_database(engine)
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (2,)
+        assert db.execute("PRAGMA user_version").fetchone() == (3,)
         assert db.execute("SELECT * FROM workout_sets").fetchone() == (4,3,2,60,8,76,0,None,None,None,None)
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
     snapshot, = tmp_path.glob("*.pre-v2-*.db")
     with closing(sqlite3.connect(snapshot)) as db:
         assert records(db) == before
+
+
+
+def test_v2_to_v3_preserves_training_metadata(tmp_path):
+    path = tmp_path / 'v2.db'
+    with closing(sqlite3.connect(path)) as db:
+        db.executescript((BACKEND/'app/migrations/v2.sql').read_text())
+        db.executescript("""
+            INSERT INTO users(id,email,password_hash,created_at) VALUES (1,'x','hash','2025-01-01');
+            INSERT INTO exercises(id,name,muscle_group,primary_muscles,secondary_muscles,instructions,images) VALUES (2,'Bench','chest','[]','[]','[]','[]');
+            INSERT INTO workout_sessions(id,user_id,date) VALUES (3,1,'2025-01-01');
+            INSERT INTO workout_sets VALUES (4,3,2,60,8,76,0,2,'working',1,0);
+            PRAGMA user_version=2;
+        """)
+        before = records(db)
+    engine = create_engine(f'sqlite:///{path}')
+    initialize_database(engine)
+    initialize_database(engine)
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute('PRAGMA user_version').fetchone() == (3,)
+        assert db.execute('SELECT * FROM workout_sets').fetchone() == (4,3,2,60,8,76,0,2,'working',1,0)
+        assert db.execute('SELECT count(*) FROM training_recommendations').fetchone() == (0,)
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+        assert catalog(db) == reference_schema('v3')
+    snapshot, = tmp_path.glob('*.pre-v3-*.db')
+    with closing(sqlite3.connect(snapshot)) as db:
+        assert records(db) == before
+        assert db.execute('PRAGMA user_version').fetchone() == (2,)

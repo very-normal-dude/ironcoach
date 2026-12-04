@@ -13,6 +13,10 @@ class ActiveSetEntry {
     this.recordedReps,
     this.isCompleted = false,
     this.completedAtUtc,
+    this.rir,
+    this.setType,
+    this.techniqueOk,
+    this.painReported,
   });
 
   final String id;
@@ -22,6 +26,10 @@ class ActiveSetEntry {
   final int? recordedReps;
   final bool isCompleted;
   final DateTime? completedAtUtc;
+  final int? rir;
+  final String? setType;
+  final bool? techniqueOk;
+  final bool? painReported;
 
   bool get hasRecordedData => recordedWeightKg != null || recordedReps != null;
 
@@ -56,6 +64,10 @@ class ActiveSetEntry {
   }) {
     return ActiveSetEntry(
       id: id ?? this.id,
+      rir: rir,
+      setType: setType,
+      techniqueOk: techniqueOk,
+      painReported: painReported,
       plannedWeightKg: clearPlannedWeight
           ? null
           : (plannedWeightKg ?? this.plannedWeightKg),
@@ -76,6 +88,10 @@ class ActiveSetEntry {
   factory ActiveSetEntry.fromJson(Map<String, dynamic> json) {
     return ActiveSetEntry(
       id: (json['id'] as String?) ?? '',
+      rir: json['rir'] as int?,
+      setType: json['set_type'] as String?,
+      techniqueOk: json['technique_ok'] as bool?,
+      painReported: json['pain_reported'] as bool?,
       plannedWeightKg: (json['planned_weight_kg'] as num?)?.toDouble(),
       plannedReps: (json['planned_reps'] as num?)?.toInt(),
       recordedWeightKg: (json['recorded_weight_kg'] as num?)?.toDouble(),
@@ -90,6 +106,10 @@ class ActiveSetEntry {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'id': id,
+      if (rir != null) 'rir': rir,
+      if (setType != null) 'set_type': setType,
+      if (techniqueOk != null) 'technique_ok': techniqueOk,
+      if (painReported != null) 'pain_reported': painReported,
       if (plannedWeightKg != null) 'planned_weight_kg': plannedWeightKg,
       if (plannedReps != null) 'planned_reps': plannedReps,
       if (recordedWeightKg != null) 'recorded_weight_kg': recordedWeightKg,

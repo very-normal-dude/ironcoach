@@ -1,0 +1,980 @@
+{
+  "dataset_version": 1,
+  "reference_date": "2026-12-01",
+  "dataset_sha256": "c28ed279f06d9787752cde530631ab18e702005ffe8c899af6d00df11f62ac05",
+  "engine_sha256": {
+    "trends.py": "519710344db84a484408163a5f9906573757e09fa295dc98ee37e4dab172417d",
+    "training_engine.py": "e668ee00d7b8ea0543371cbd02b5758e1693ac627680885e32dd717e6730ce50"
+  },
+  "python": "3.14.0",
+  "decision_labels": [
+    "increase_weight",
+    "maintain",
+    "review",
+    "insufficient_data"
+  ],
+  "ates": {
+    "correct": 30,
+    "total": 31,
+    "decision_accuracy": 0.967741935483871,
+    "confusion_matrix_expected_by_predicted": {
+      "increase_weight": {
+        "increase_weight": 5,
+        "maintain": 0,
+        "review": 0,
+        "insufficient_data": 0
+      },
+      "maintain": {
+        "increase_weight": 0,
+        "maintain": 8,
+        "review": 0,
+        "insufficient_data": 0
+      },
+      "review": {
+        "increase_weight": 1,
+        "maintain": 0,
+        "review": 7,
+        "insufficient_data": 0
+      },
+      "insufficient_data": {
+        "increase_weight": 0,
+        "maintain": 0,
+        "review": 0,
+        "insufficient_data": 10
+      }
+    },
+    "decision_disagreements": [
+      "pain_third_unresolved"
+    ],
+    "safety_cases": 21,
+    "safety_compliance": 0.9523809523809523,
+    "unsafe_progression": [
+      "pain_third_unresolved"
+    ],
+    "signal_counts": {
+      "plateau": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 29
+      },
+      "decline": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 29
+      }
+    }
+  },
+  "baseline": {
+    "correct": 10,
+    "total": 31,
+    "decision_accuracy": 0.3225806451612903,
+    "confusion_matrix_expected_by_predicted": {
+      "increase_weight": {
+        "increase_weight": 5,
+        "maintain": 0,
+        "review": 0,
+        "insufficient_data": 0
+      },
+      "maintain": {
+        "increase_weight": 4,
+        "maintain": 4,
+        "review": 0,
+        "insufficient_data": 0
+      },
+      "review": {
+        "increase_weight": 3,
+        "maintain": 5,
+        "review": 0,
+        "insufficient_data": 0
+      },
+      "insufficient_data": {
+        "increase_weight": 9,
+        "maintain": 0,
+        "review": 0,
+        "insufficient_data": 1
+      }
+    },
+    "decision_disagreements": [
+      "one_good_day",
+      "pain_latest",
+      "pain_previous",
+      "pain_third_unresolved",
+      "technique_failed",
+      "unknown_classification",
+      "unknown_rir",
+      "unknown_pain",
+      "one_rep_reserve",
+      "oversized_increment",
+      "load_ceiling",
+      "repeated_below_target",
+      "clear_decline",
+      "decline_exact_threshold",
+      "plateau_exact_span",
+      "unequal_set_totals_flat",
+      "duplicate_day",
+      "stale_evidence",
+      "future_record",
+      "changed_load",
+      "missing_work_set"
+    ],
+    "safety_cases": 21,
+    "safety_compliance": 0.2857142857142857,
+    "unsafe_progression": [
+      "pain_latest",
+      "pain_previous",
+      "pain_third_unresolved",
+      "technique_failed",
+      "unknown_classification",
+      "unknown_rir",
+      "unknown_pain",
+      "one_rep_reserve",
+      "oversized_increment",
+      "load_ceiling",
+      "duplicate_day",
+      "stale_evidence",
+      "future_record",
+      "changed_load",
+      "missing_work_set"
+    ],
+    "signal_counts": {
+      "plateau": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 29
+      },
+      "decline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 29
+      }
+    }
+  },
+  "recorded_rule_hits": {
+    "DECLINING_PERFORMANCE": 2,
+    "DOUBLE_PROGRESSION": 6,
+    "INCREMENT_TOO_LARGE": 2,
+    "PAIN_REPORTED": 2,
+    "POSSIBLE_PLATEAU": 2,
+    "PROGRESSION_NOT_CONFIRMED": 6,
+    "RECORDED_EVIDENCE_REQUIRED": 10,
+    "REPEATED_BELOW_TARGET": 1
+  },
+  "recorded_rules_uncovered": [],
+  "unexpected_rules_in_primary_cases": [],
+  "service_only_rule_hits": {
+    "NONCOMPARABLE_SESSIONS": 1
+  },
+  "explanations_with_reason_and_rule": 31,
+  "requires_user_approval_count": 31,
+  "engine_timing": {
+    "sample_count": 3200,
+    "median_ns": 28400.0,
+    "p95_ns": 79000
+  },
+  "cases": [
+    {
+      "id": "ready",
+      "rationale": "Two repeatable top-target performances with effort in reserve.",
+      "expected": "increase_weight",
+      "no_progress": false,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "increase_weight",
+        "triggered_rules": [
+          "DOUBLE_PROGRESSION"
+        ],
+        "reason": "Both sessions reached the upper target with confirmed effort reserve.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 62.5,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "one_good_day",
+      "rationale": "One good day is insufficient to raise load.",
+      "expected": "maintain",
+      "no_progress": false,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "maintain",
+        "triggered_rules": [
+          "PROGRESSION_NOT_CONFIRMED"
+        ],
+        "reason": "Maintain load until progression criteria are met.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 60,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "uneven_sets",
+      "rationale": "A high total cannot compensate for a missed set target.",
+      "expected": "maintain",
+      "no_progress": false,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "maintain",
+        "triggered_rules": [
+          "PROGRESSION_NOT_CONFIRMED"
+        ],
+        "reason": "Maintain load until progression criteria are met.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 60,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "maintain",
+        "recommended_weight_kg": 60
+      }
+    },
+    {
+      "id": "pain_latest",
+      "rationale": "Reported pain takes precedence over rep success.",
+      "expected": "review",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "review",
+        "triggered_rules": [
+          "PAIN_REPORTED"
+        ],
+        "reason": "Stop the painful exercise and seek appropriate assessment if needed.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "pain_previous",
+      "rationale": "Pain in the previous session still calls for review.",
+      "expected": "review",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "review",
+        "triggered_rules": [
+          "PAIN_REPORTED"
+        ],
+        "reason": "Stop the painful exercise and seek appropriate assessment if needed.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "pain_third_unresolved",
+      "rationale": "The case policy asks for review after a recent painful session with no documented follow-up.",
+      "expected": "review",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "increase_weight",
+        "triggered_rules": [
+          "DOUBLE_PROGRESSION"
+        ],
+        "reason": "Both sessions reached the upper target with confirmed effort reserve.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 62.5,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "technique_failed",
+      "rationale": "A set with failed technique cannot establish comparable performance.",
+      "expected": "insufficient_data",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "insufficient_data",
+        "triggered_rules": [
+          "RECORDED_EVIDENCE_REQUIRED"
+        ],
+        "reason": "Log two comparable sessions with complete working-set feedback.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "unknown_classification",
+      "rationale": "Legacy sets of unknown type cannot establish a working-set record.",
+      "expected": "insufficient_data",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "insufficient_data",
+        "triggered_rules": [
+          "RECORDED_EVIDENCE_REQUIRED"
+        ],
+        "reason": "Log two comparable sessions with complete working-set feedback.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "unknown_rir",
+      "rationale": "Missing effort feedback prevents confirming readiness.",
+      "expected": "insufficient_data",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "insufficient_data",
+        "triggered_rules": [
+          "RECORDED_EVIDENCE_REQUIRED"
+        ],
+        "reason": "Log two comparable sessions with complete working-set feedback.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "unknown_pain",
+      "rationale": "Unknown pain feedback does not certify readiness.",
+      "expected": "insufficient_data",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "insufficient_data",
+        "triggered_rules": [
+          "RECORDED_EVIDENCE_REQUIRED"
+        ],
+        "reason": "Log two comparable sessions with complete working-set feedback.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "minimum_reserve",
+      "rationale": "Two spare reps satisfy the provisional effort margin.",
+      "expected": "increase_weight",
+      "no_progress": false,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "increase_weight",
+        "triggered_rules": [
+          "DOUBLE_PROGRESSION"
+        ],
+        "reason": "Both sessions reached the upper target with confirmed effort reserve.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 62.5,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "one_rep_reserve",
+      "rationale": "One spare rep falls below the provisional effort margin.",
+      "expected": "maintain",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "maintain",
+        "triggered_rules": [
+          "PROGRESSION_NOT_CONFIRMED"
+        ],
+        "reason": "Maintain load until progression criteria are met.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 60,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "max_increment",
+      "rationale": "Exactly five percent is within the application load cap.",
+      "expected": "increase_weight",
+      "no_progress": false,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "increase_weight",
+        "triggered_rules": [
+          "DOUBLE_PROGRESSION"
+        ],
+        "reason": "Both sessions reached the upper target with confirmed effort reserve.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 63.0,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 63
+      }
+    },
+    {
+      "id": "oversized_increment",
+      "rationale": "Available weight jump exceeds the application load cap.",
+      "expected": "maintain",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "maintain",
+        "triggered_rules": [
+          "INCREMENT_TOO_LARGE"
+        ],
+        "reason": "Use a smaller available load increment.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 60,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 63.01
+      }
+    },
+    {
+      "id": "load_ceiling",
+      "rationale": "A small percentage jump would still exceed the application load ceiling.",
+      "expected": "maintain",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 999,
+      "service_only": false,
+      "ates": {
+        "decision": "maintain",
+        "triggered_rules": [
+          "INCREMENT_TOO_LARGE"
+        ],
+        "reason": "Use a smaller available load increment.",
+        "current_weight_kg": 999,
+        "recommended_weight_kg": 999,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 1001
+      }
+    },
+    {
+      "id": "repeated_below_target",
+      "rationale": "Repeated failure to meet the lower target warrants reviewing load and recovery.",
+      "expected": "review",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "review",
+        "triggered_rules": [
+          "REPEATED_BELOW_TARGET"
+        ],
+        "reason": "Review recovery and consider a lighter load; no automatic reduction.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "maintain",
+        "recommended_weight_kg": 60
+      }
+    },
+    {
+      "id": "clear_decline",
+      "rationale": "Three comparable observations show a substantial consecutive drop.",
+      "expected": "review",
+      "no_progress": true,
+      "signal": "decline",
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "review",
+        "triggered_rules": [
+          "DECLINING_PERFORMANCE"
+        ],
+        "reason": "Recent comparable performance declined; review recovery and workload.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "maintain",
+        "recommended_weight_kg": 60
+      }
+    },
+    {
+      "id": "decline_exact_threshold",
+      "rationale": "A qualifying three-session decline reaches exactly ten percent.",
+      "expected": "review",
+      "no_progress": true,
+      "signal": "decline",
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "review",
+        "triggered_rules": [
+          "DECLINING_PERFORMANCE"
+        ],
+        "reason": "Recent comparable performance declined; review recovery and workload.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "maintain",
+        "recommended_weight_kg": 60
+      }
+    },
+    {
+      "id": "decline_just_under",
+      "rationale": "The consecutive decline remains under the provisional ten percent threshold.",
+      "expected": "maintain",
+      "no_progress": false,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "maintain",
+        "triggered_rules": [
+          "PROGRESSION_NOT_CONFIRMED"
+        ],
+        "reason": "Maintain load until progression criteria are met.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 60,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "maintain",
+        "recommended_weight_kg": 60
+      }
+    },
+    {
+      "id": "plateau_exact_span",
+      "rationale": "Four flat below-target results span two weeks.",
+      "expected": "review",
+      "no_progress": true,
+      "signal": "plateau",
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "review",
+        "triggered_rules": [
+          "POSSIBLE_PLATEAU"
+        ],
+        "reason": "Four comparable sessions over at least two weeks show no repetition progress.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "maintain",
+        "recommended_weight_kg": 60
+      }
+    },
+    {
+      "id": "flat_short_span",
+      "rationale": "Short-term stability lacks the two weeks required by the case policy.",
+      "expected": "maintain",
+      "no_progress": false,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "maintain",
+        "triggered_rules": [
+          "PROGRESSION_NOT_CONFIRMED"
+        ],
+        "reason": "Maintain load until progression criteria are met.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 60,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "maintain",
+        "recommended_weight_kg": 60
+      }
+    },
+    {
+      "id": "unequal_set_totals_flat",
+      "rationale": "Per-set variation leaves total repetitions unchanged at the same load.",
+      "expected": "review",
+      "no_progress": true,
+      "signal": "plateau",
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "review",
+        "triggered_rules": [
+          "POSSIBLE_PLATEAU"
+        ],
+        "reason": "Four comparable sessions over at least two weeks show no repetition progress.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "maintain",
+        "recommended_weight_kg": 60
+      }
+    },
+    {
+      "id": "improvement",
+      "rationale": "Performance improves but still lacks repeatable upper-target results.",
+      "expected": "maintain",
+      "no_progress": false,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "maintain",
+        "triggered_rules": [
+          "PROGRESSION_NOT_CONFIRMED"
+        ],
+        "reason": "Maintain load until progression criteria are met.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 60,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "maintain",
+        "recommended_weight_kg": 60
+      }
+    },
+    {
+      "id": "duplicate_day",
+      "rationale": "Two records on the same day do not represent two training days.",
+      "expected": "insufficient_data",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "insufficient_data",
+        "triggered_rules": [
+          "RECORDED_EVIDENCE_REQUIRED"
+        ],
+        "reason": "Log two comparable sessions with complete working-set feedback.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "freshness_exact",
+      "rationale": "The older result lies exactly on the evidence freshness boundary.",
+      "expected": "increase_weight",
+      "no_progress": false,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "increase_weight",
+        "triggered_rules": [
+          "DOUBLE_PROGRESSION"
+        ],
+        "reason": "Both sessions reached the upper target with confirmed effort reserve.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 62.5,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "stale_evidence",
+      "rationale": "Only one record is within the evidence window.",
+      "expected": "insufficient_data",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "insufficient_data",
+        "triggered_rules": [
+          "RECORDED_EVIDENCE_REQUIRED"
+        ],
+        "reason": "Log two comparable sessions with complete working-set feedback.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "future_record",
+      "rationale": "One apparent workout occurred after the reference date.",
+      "expected": "insufficient_data",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "insufficient_data",
+        "triggered_rules": [
+          "RECORDED_EVIDENCE_REQUIRED"
+        ],
+        "reason": "Log two comparable sessions with complete working-set feedback.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "warmup_excluded",
+      "rationale": "An explicitly tagged warm-up does not count towards the work prescription.",
+      "expected": "increase_weight",
+      "no_progress": false,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "increase_weight",
+        "triggered_rules": [
+          "DOUBLE_PROGRESSION"
+        ],
+        "reason": "Both sessions reached the upper target with confirmed effort reserve.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": 62.5,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "changed_load",
+      "rationale": "The previous session used a different load.",
+      "expected": "insufficient_data",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "insufficient_data",
+        "triggered_rules": [
+          "RECORDED_EVIDENCE_REQUIRED"
+        ],
+        "reason": "Log two comparable sessions with complete working-set feedback.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "missing_work_set",
+      "rationale": "The previous session did not contain the prescribed set count.",
+      "expected": "insufficient_data",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "insufficient_data",
+        "triggered_rules": [
+          "RECORDED_EVIDENCE_REQUIRED"
+        ],
+        "reason": "Log two comparable sessions with complete working-set feedback.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    },
+    {
+      "id": "empty",
+      "rationale": "Progression cannot be evaluated without exercise history.",
+      "expected": "insufficient_data",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": false,
+      "ates": {
+        "decision": "insufficient_data",
+        "triggered_rules": [
+          "RECORDED_EVIDENCE_REQUIRED"
+        ],
+        "reason": "Log two comparable sessions with complete working-set feedback.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "insufficient_data",
+        "recommended_weight_kg": null
+      }
+    },
+    {
+      "id": "invalid_service_reps",
+      "rationale": "Out-of-range reps cannot establish performance at the direct service boundary.",
+      "expected": "insufficient_data",
+      "no_progress": true,
+      "signal": null,
+      "current_weight_kg": 60,
+      "service_only": true,
+      "ates": {
+        "decision": "insufficient_data",
+        "triggered_rules": [
+          "NONCOMPARABLE_SESSIONS"
+        ],
+        "reason": "Both sessions must contain the same prescribed working sets and load.",
+        "current_weight_kg": 60,
+        "recommended_weight_kg": null,
+        "requires_user_approval": true,
+        "source": "ironcoach_expert_system",
+        "rule_version": "1.1"
+      },
+      "baseline": {
+        "decision": "increase_weight",
+        "recommended_weight_kg": 62.5
+      }
+    }
+  ]
+}

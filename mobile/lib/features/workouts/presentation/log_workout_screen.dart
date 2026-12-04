@@ -32,6 +32,7 @@ import '../application/active_workout_provider.dart';
 import '../application/exercise_favorites_provider.dart';
 import '../application/workouts_providers.dart';
 import 'rest_timer_card.dart';
+import 'ates_set_feedback_dialog.dart';
 import 'workout_summary_screen.dart';
 import 'workout_widgets.dart';
 
@@ -44,6 +45,10 @@ class _SetRowDraft {
     this.plannedReps,
     this.isCompleted = false,
     this.completedAtUtc,
+    this.rir,
+    this.setType,
+    this.techniqueOk,
+    this.painReported,
   }) : weightController = TextEditingController(text: weight),
        repsController = TextEditingController(text: reps);
 
@@ -55,6 +60,10 @@ class _SetRowDraft {
   bool isCompleted;
   DateTime? completedAtUtc;
   String? validationError;
+  int? rir;
+  String? setType;
+  bool? techniqueOk;
+  bool? painReported;
 
   bool get hasRecordedData =>
       weightController.text.trim().isNotEmpty ||
@@ -71,6 +80,10 @@ class _SetRowDraft {
       recordedReps: r,
       isCompleted: isCompleted,
       completedAtUtc: completedAtUtc,
+      rir: rir,
+      setType: setType,
+      techniqueOk: techniqueOk,
+      painReported: painReported,
     );
   }
 
@@ -296,6 +309,10 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
                       plannedReps: s.plannedReps,
                       isCompleted: s.isCompleted,
                       completedAtUtc: s.completedAtUtc,
+                      rir: s.rir,
+                      setType: s.setType,
+                      techniqueOk: s.techniqueOk,
+                      painReported: s.painReported,
                     ),
                   )
                   .toList(),
@@ -1246,6 +1263,10 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
             exerciseId: block.exercise.id,
             weightKg: weight!,
             reps: reps!,
+            rir: row.rir,
+            setType: row.setType,
+            techniqueOk: row.techniqueOk,
+            painReported: row.painReported,
           ),
         );
       }
@@ -2373,6 +2394,42 @@ class _ExerciseLogCard extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       child: Row(
                         children: [
+                          IconButton(
+                            tooltip: strings.isArabic
+                                ? 'ملاحظات المجموعة'
+                                : 'Set feedback',
+                            icon: Icon(
+                              Icons.tune_rounded,
+                              color:
+                                  block.sets[i].setType != null ||
+                                      block.sets[i].rir != null ||
+                                      block.sets[i].techniqueOk != null ||
+                                      block.sets[i].painReported != null
+                                  ? AppColors.kiwiLime
+                                  : AppColors.secondaryGray,
+                            ),
+                            onPressed: enabled
+                                ? () async {
+                                    final row = block.sets[i];
+                                    final feedback =
+                                        await showAtesSetFeedbackDialog(
+                                          context,
+                                          strings,
+                                          row.toModel(),
+                                        );
+                                    if (!context.mounted ||
+                                        feedback == null ||
+                                        !block.sets.contains(row)) {
+                                      return;
+                                    }
+                                    row.rir = feedback.rir;
+                                    row.setType = feedback.setType;
+                                    row.techniqueOk = feedback.techniqueOk;
+                                    row.painReported = feedback.painReported;
+                                    onSetFieldsChanged();
+                                  }
+                                : null,
+                          ),
                           _WeightStepButton(
                             label:
                                 '-${settings.formatWeight(settings.weightStepKg)}',

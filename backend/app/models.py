@@ -108,3 +108,19 @@ class MealLog(Base):
     meal_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
 
     food: Mapped[Food] = relationship()
+
+
+
+class TrainingRecommendation(Base):
+    """Immutable decision snapshot; feedback never changes a workout."""
+
+    __tablename__ = "training_recommendations"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    exercise_id: Mapped[int] = mapped_column(ForeignKey("exercises.id"))
+    request_data: Mapped[dict] = mapped_column(JSON)
+    decision_data: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    feedback: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    feedback_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

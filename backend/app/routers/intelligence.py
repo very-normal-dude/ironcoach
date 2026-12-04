@@ -97,3 +97,76 @@ def recorded_progression(exercise_id: int, data: RecordedProgressionRequest,
         history.append(LoggedSession(session.date, tuple(LoggedSet(s.weight_kg,s.reps,s.rir,s.set_type,s.technique_ok,s.pain_reported) for s in sets)))
     return assess(history, today=today, weight=data.weight_kg, increment=data.increment_kg,
         target_min=data.target_min, target_max=data.target_max, working_sets=data.working_sets)
+
+
+
+from datetime import datetime, timezone
+from sqlalchemy import update
+
+
+class RecommendationRecord(BaseModel):
+    id: int
+    exercise_id: int
+    request: RecordedProgressionRequest
+    recommendation: ProgressionResponse
+    created_at: datetime
+    feedback: Literal["accepted", "rejected"] | None
+    feedback_at: datetime | None
+
+
+class RecommendationFeedback(BaseModel):
+    feedback: Literal["accepted", "rejected"]
+
+
+def as_record(row: models.TrainingRecommendation) -> RecommendationRecord:
+    # SQLite does not retain timezone offsets; timestamps are written in UTC.
+    def utc(value):
+        return value.replace(tzinfo=timezone.utc) if value is not None and value.tzinfo is None else value
+    return RecommendationRecord(id=row.id, exercise_id=row.exercise_id,
+        request=row.request_data, recommendation=row.decision_data,
+        created_at=utc(row.created_at), feedback=row.feedback, feedback_at=utc(row.feedback_at))
+
+
+@router.post("/training/{exercise_id}/recommendations", response_model=RecommendationRecord, status_code=201)
+def save_recommendation(exercise_id: int, data: RecordedProgressionRequest,
+                        user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    # Reuse the server-side inference engine. Never accept a client-supplied decision.
+    decision = recorded_progression(exercise_id, data, user=user, db=db)
+    snapshot = ProgressionResponse.model_validate(decision).model_dump(mode="json")
+    row = models.TrainingRecommendation(user_id=user.id, exercise_id=exercise_id,
+        request_data=data.model_dump(mode="json"), decision_data=snapshot)
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return as_record(row)
+
+
+@router.get("/recommendations", response_model=list[RecommendationRecord])
+def list_recommendations(exercise_id: int | None = None, limit: int = 20, before_id: int | None = None,
+                         user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not 1 <= limit <= 100 or (before_id is not None and before_id < 1):
+        raise HTTPException(422, "Invalid pagination")
+    model = models.TrainingRecommendation
+    query = select(model).where(model.user_id == user.id)
+    if exercise_id is not None:
+        query = query.where(model.exercise_id == exercise_id)
+    if before_id is not None:
+        query = query.where(model.id < before_id)
+    return [as_record(row) for row in db.scalars(query.order_by(model.id.desc()).limit(limit)).all()]
+
+
+@router.patch("/recommendations/{recommendation_id}/feedback", response_model=RecommendationRecord)
+def record_feedback(recommendation_id: int, data: RecommendationFeedback,
+                    user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    model = models.TrainingRecommendation
+    owned = (model.id == recommendation_id, model.user_id == user.id)
+    # Conditional update makes first feedback atomic, even with concurrent requests.
+    db.execute(update(model).where(*owned, model.feedback.is_(None)).values(
+        feedback=data.feedback, feedback_at=datetime.now(timezone.utc)))
+    db.commit()
+    row = db.scalar(select(model).where(*owned))
+    if row is None:
+        raise HTTPException(404, "Recommendation not found")
+    if row.feedback != data.feedback:
+        raise HTTPException(409, "Feedback has already been recorded")
+    return as_record(row)

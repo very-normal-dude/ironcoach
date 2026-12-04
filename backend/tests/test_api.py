@@ -633,3 +633,53 @@ def test_training_metadata_schema():
         SetCreate(exercise_id=1, weight_kg=60, reps=8, rir=11)
     with pytest.raises(ValidationError):
         SetCreate(exercise_id=1, weight_kg=60, reps=8, set_type="unknown")
+
+
+
+def test_recorded_recommendation_history_and_feedback(client):
+    from datetime import date, timedelta
+    owner = register_and_login(client, email="owner-history@test.com")
+    other = register_and_login(client, email="other-history@test.com")
+    exercise = client.get('/exercises', params={'q':'Barbell Bench Press'}).json()[0]
+    eid = exercise['id']
+    base = f'/intelligence/training/{eid}'
+    payload = dict(weight_kg=60, increment_kg=2.5, target_min=6, target_max=10, working_sets=3)
+    for days in (7, 0):
+        sets = [dict(exercise_id=eid, weight_kg=30, reps=8, set_type='warmup', pain_reported=False)]
+        sets += [dict(exercise_id=eid, weight_kg=60, reps=10, set_type='working', rir=2,
+                      technique_ok=True, pain_reported=False) for _ in range(3)]
+        response = client.post('/workouts', headers=owner, json=dict(date=(date.today()-timedelta(days=days)).isoformat(), sets=sets))
+        assert response.status_code == 201, response.text
+        assert response.json()['sets'][-1]['rir'] == 2
+    preview = client.post(base+'/recorded', headers=owner, json=payload)
+    assert preview.status_code == 200, preview.text
+    assert preview.json()['recommended_weight_kg'] == 62.5
+    assert client.get('/intelligence/recommendations', headers=owner).json() == []
+    assert client.post(base+'/recommendations', json=payload).status_code == 401
+    created = client.post(base+'/recommendations', headers=owner, json=payload)
+    assert created.status_code == 201, created.text
+    record = created.json()
+    assert record['recommendation'] == preview.json()
+    assert record['feedback'] is None and record['feedback_at'] is None
+    assert record['request'] == payload
+    assert client.get('/intelligence/recommendations', headers=owner).json() == [record]
+    assert client.get('/intelligence/recommendations', headers=other).json() == []
+    assert client.get('/intelligence/recommendations').status_code == 401
+    path = f"/intelligence/recommendations/{record['id']}/feedback"
+    assert client.patch(path, headers=other, json={'feedback':'accepted'}).status_code == 404
+    assert client.patch(path, headers=owner, json={'feedback':'invalid'}).status_code == 422
+    accepted = client.patch(path, headers=owner, json={'feedback':'accepted'})
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()['feedback'] == 'accepted'
+    assert accepted.json()['feedback_at'] is not None
+    assert accepted.json()['recommendation'] == record['recommendation']
+    assert client.patch(path, headers=owner, json={'feedback':'accepted'}).json() == accepted.json()
+    assert client.patch(path, headers=owner, json={'feedback':'rejected'}).status_code == 409
+    assert client.get('/workouts', headers=owner).json()[0]['sets'][-1]['weight_kg'] == 60
+    second = client.post(base+'/recommendations', headers=other, json=payload)
+    assert second.status_code == 201, second.text
+    assert second.json()['recommendation']['decision'] == 'insufficient_data'
+    path2 = f"/intelligence/recommendations/{second.json()['id']}/feedback"
+    assert client.patch(path2, headers=other, json={'feedback':'rejected'}).json()['feedback'] == 'rejected'
+    assert client.get('/intelligence/recommendations', headers=owner, params={'before_id':record['id']}).json() == []
+    assert client.get('/intelligence/recommendations', headers=owner, params={'limit':101}).status_code == 422

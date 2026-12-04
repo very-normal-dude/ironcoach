@@ -22,6 +22,7 @@ import '../../settings/application/settings_provider.dart';
 import '../application/exercise_favorites_provider.dart';
 import '../application/workouts_providers.dart';
 import 'workout_widgets.dart';
+import 'ates_recommendations_screen.dart';
 
 /// Exercise Detail screen (`/workouts/exercise/:id`) showing image carousel,
 /// muscles/equipment metadata, 1RM progress chart, instructions, and log CTA.
@@ -53,6 +54,19 @@ class ExerciseDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(strings.exerciseDetailsTitle),
         actions: [
+          if (loadedDetail != null && !isGuest)
+            IconButton(
+              tooltip: strings.isArabic
+                  ? 'توصيات التدريب'
+                  : 'Training recommendations',
+              icon: const Icon(Icons.insights_rounded),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      AtesRecommendationsScreen(exercise: loadedDetail),
+                ),
+              ),
+            ),
           if (loadedDetail != null)
             IconButton(
               key: ValueKey<String>('exercise_detail_fav_btn_$exerciseId'),

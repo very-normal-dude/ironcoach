@@ -102,3 +102,35 @@ class ProgressionResponse {
     );
   }
 }
+
+/// Immutable ATES decision with the user's optional feedback.
+class RecommendationRecord {
+  const RecommendationRecord({
+    required this.id,
+    required this.createdAt,
+    required this.recommendation,
+    this.feedback,
+  });
+
+  final int id;
+  final DateTime createdAt;
+  final ProgressionResponse recommendation;
+  final RecommendationFeedback? feedback;
+
+  factory RecommendationRecord.fromJson(Map<String, dynamic> json) {
+    return RecommendationRecord(
+      id: (json['id'] as num).toInt(),
+      createdAt: DateTime.parse(json['created_at'] as String),
+      recommendation: ProgressionResponse.fromJson(
+        json['recommendation'] as Map<String, dynamic>,
+      ),
+      feedback: switch (json['feedback']) {
+        'accepted' => RecommendationFeedback.accepted,
+        'rejected' => RecommendationFeedback.rejected,
+        _ => null,
+      },
+    );
+  }
+}
+
+enum RecommendationFeedback { accepted, rejected }

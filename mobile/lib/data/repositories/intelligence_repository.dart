@@ -35,6 +35,48 @@ class IntelligenceRepository {
     return ProgressionResponse.fromJson(response.data!);
   }
 
+  Future<RecommendationRecord> saveRecommendation(
+    int exerciseId,
+    RecordedProgressionRequest request,
+  ) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      '/intelligence/training/$exerciseId/recommendations',
+      data: request.toJson(),
+    );
+    return RecommendationRecord.fromJson(response.data!);
+  }
+
+  Future<List<RecommendationRecord>> listRecommendations(
+    int exerciseId, {
+    int? beforeId,
+    int limit = 20,
+  }) async {
+    final response = await _client.get<List<dynamic>>(
+      '/intelligence/recommendations',
+      queryParameters: {
+        'exercise_id': exerciseId,
+        'limit': limit,
+        'before_id': ?beforeId,
+      },
+    );
+    return response.data!
+        .map(
+          (item) => RecommendationRecord.fromJson(item as Map<String, dynamic>),
+        )
+        .toList();
+  }
+
+  Future<RecommendationRecord> recordFeedback(
+    int recommendationId,
+    RecommendationFeedback feedback,
+  ) async {
+    final response = await _client.patch<Map<String, dynamic>>(
+      '/intelligence/recommendations/$recommendationId/feedback',
+      data: {'feedback': feedback.name},
+    );
+    return RecommendationRecord.fromJson(response.data!);
+  }
+
   /// Calls `GET /health` to verify backend reachability.
   Future<Map<String, dynamic>> healthCheck() async {
     final response = await _client.get<Map<String, dynamic>>('/health');

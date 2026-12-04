@@ -126,9 +126,11 @@ Rules the app can rely on:
 - [x] Helper commands: `scripts/check_setup.py` (checks the whole setup) and `scripts/check_ai.py` (tests the AI key)
 - [x] `scripts/eval_ai.py`: 14 fixed AI questions (advice, chat, safety) with a readable report; to be run once a provider key exists
 - [ ] Choose a free provider, get a key, put it in backend/.env, and try it for real
-- [ ] Flutter screens: [fill in]
+- [x] Flutter records per-set ATES observations and displays saved training recommendations and feedback.
+- [ ] Verify the full Android emulator journey and the Stage 4 provider-backed discussion flow. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+- 2026-12-04: Flutter uses the existing ATES save, history and feedback endpoints from exercise detail. Set feedback stays optional and persists in active workout drafts. Only an explicit recommendation request creates history. Feedback records the user's choice without applying a load change.
 - 2026-11-29: SQLite initialization recognizes both released layouts, snapshots existing files before versioning and preserves IDs. See backend/README.md for recovery.
 - 2026-11-29: Each backend environment supplies its own SECRET_KEY. Rotating it requires users to sign in again. The Flutter bearer-token contract stays the same.
 - 2026-11-29: Added scripts/eval_ai.py so the AI coach can be evaluated (and the safety rules in the prompt actually tested) with a real provider. Its checks are rough keyword checks; a human must read the answers.
@@ -160,3 +162,11 @@ Workout sets accept and return optional `rir` (0–10), `set_type` (`working` or
 
 ## ATES v1.1 Stage 2
 POST /intelligence/training/{exercise_id}/recorded uses saved metadata, up to six sessions in 42 days, and the same response contract as v1.0. Request: weight_kg, increment_kg, target_min, target_max, working_sets. No manual confirmations. Unknown metadata blocks progression. Trend thresholds are provisional. No automatic changes.
+
+## ATES v1.1 Stage 3 — recommendation history
+- SQLite schema v3 adds training_recommendations. Older databases are backed up and upgraded; all workout records are retained.
+- POST /intelligence/training/{exercise_id}/recommendations (201) computes and saves a decision using the Stage 2 request. The existing /recorded endpoint remains a preview and does not save anything. Call the save endpoint once per explicit request, not on screen refresh. Repeated POSTs create separate records.
+- GET /intelligence/recommendations?exercise_id=&limit=20&before_id= returns only the authenticated user's records, newest first. limit 1–100; before_id is an optional cursor.
+- PATCH /intelligence/recommendations/{recommendation_id}/feedback accepts {"feedback":"accepted"} or {"feedback":"rejected"}. First feedback is final; repeated identical feedback is idempotent, conflicting feedback is 409. Unknown or other user's ID returns 404. Feedback is intention, not proof of adherence or training success.
+- Each record contains id, exercise_id, request, recommendation (same decision contract including rule_version), created_at (UTC), feedback and feedback_at (nullable). Decisions and parameters are immutable snapshots. No automatic workout changes. No provider calls. No raw session evidence snapshot yet; a decision cannot necessarily be reproduced if workout history later changes.
+- Stage 3 tests: authenticated recorded progression, metadata round trip, snapshot, user isolation, feedback, pagination and migration preservation. Regenerate docs/openapi.json after tests.
