@@ -8,7 +8,6 @@ import '../models/user.dart';
 /// Repository for `/auth/*` endpoints.
 class AuthRepository {
   /// Verified OpenAPI (`docs/openapi.json`) capability flags.
-  static const bool supportsPasswordReset = false;
   static const bool supportsRemoteAccountDeletion = false;
 
   AuthRepository({
@@ -56,6 +55,24 @@ class AuthRepository {
     final token = AuthToken.fromJson(data);
     await _tokenStorage.writeToken(token.accessToken);
     return token;
+  }
+
+  Future<void> requestPasswordReset(String email) async {
+    await _client.post<void>(
+      '/auth/password-reset/request',
+      data: {'email': email.trim()},
+    );
+  }
+
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _client.post<void>(
+      '/auth/password-reset/confirm',
+      data: {'email': email.trim(), 'code': code, 'new_password': newPassword},
+    );
   }
 
   /// Fetches the currently authenticated user's profile (`GET /auth/me`).

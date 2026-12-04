@@ -2,7 +2,7 @@ from datetime import date as date_type
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, computed_field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, StringConstraints, computed_field, model_validator
 
 from app.config import settings
 
@@ -15,6 +15,22 @@ def image_url(relative_path: str) -> str:
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=64)
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetConfirm(PasswordResetRequest):
+    code: SecretStr = Field(json_schema_extra={"pattern": "^[0-9]{6}$"})
+    new_password: SecretStr = Field(
+        json_schema_extra={"minLength": 8, "maxLength": 64},
+        description="8 to 64 characters and at most 72 UTF-8 bytes.",
+    )
+
+
+class PasswordResetAccepted(BaseModel):
+    message: str
 
 
 class UserOut(BaseModel):

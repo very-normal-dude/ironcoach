@@ -178,7 +178,7 @@ void main() {
   );
 
   testWidgets(
-    'Forgot Password validates email and honestly explains backend reset is unavailable in EN and AR',
+    'Forgot Password sends a code, handles rejection and returns to sign-in',
     (WidgetTester tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'iron_coach_locale': 'en',
@@ -186,9 +186,18 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final storage = InMemoryTokenStorage();
       final dio = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000'));
-      final adapter = _FakeAdapter(
-        (options) async => _json(<String, dynamic>{}),
-      );
+      final adapter = _FakeAdapter((options) async {
+        if (options.path == '/auth/password-reset/request') {
+          expect(options.data, {'email': 'user@ironcoach.app'});
+          return _json({'message': 'Accepted'}, statusCode: 202);
+        }
+        expect(options.path, '/auth/password-reset/confirm');
+        final data = options.data as Map<String, dynamic>;
+        expect(data['email'], 'user@ironcoach.app');
+        expect(data['new_password'], 'new-password');
+        if (data['code'] == '012345') return ResponseBody.fromString('', 204);
+        return _json({'detail': 'Invalid or expired reset code'}, statusCode: 400);
+      });
       dio.httpClientAdapter = adapter;
       final client = ApiClient(tokenStorage: storage, dio: dio);
 
@@ -220,7 +229,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Please enter your email'), findsOneWidget);
 
-      // Valid email -> honest unavailable notice, zero fake API calls
       final sheetEmailField = find.descendant(
         of: find.byType(BottomSheet),
         matching: find.byType(TextFormField),
@@ -230,19 +238,43 @@ void main() {
         find.byKey(const ValueKey<String>('forgot_password_submit_btn')),
       );
       await tester.pumpAndSettle();
+      expect(find.text('Resend in 60s'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 60));
+      await tester.tap(find.text('Resend code'));
+      await tester.pumpAndSettle();
 
+      final fields = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(TextFormField),
+      );
+      await tester.enterText(fields.at(0), '999999');
+      await tester.enterText(fields.at(1), 'new-password');
+      await tester.enterText(fields.at(2), 'new-password');
+      final resetButton = find.widgetWithText(ElevatedButton, 'Reset Password');
+      await tester.ensureVisible(resetButton);
+      await tester.tap(resetButton);
+      await tester.pumpAndSettle();
       expect(
-        find.byKey(
-          const ValueKey<String>('forgot_password_unavailable_notice'),
-        ),
+        find.text('The code is invalid or expired. Check it or request a new one.'),
         findsOneWidget,
       );
-      expect(find.text('Password Reset Unavailable'), findsOneWidget);
-      expect(adapter.paths, isEmpty);
-
-      // Close sheet and switch to Arabic to verify Arabic Forgot Password localization
-      await tester.tap(find.text('Close'));
+      await tester.enterText(fields.at(0), '٠١٢٣٤٥');
+      await tester.ensureVisible(resetButton);
+      await tester.tap(resetButton);
       await tester.pumpAndSettle();
+      expect(find.text('Password changed. Sign in with your new password.'), findsOneWidget);
+      expect(adapter.paths, [
+        'POST /auth/password-reset/request',
+        'POST /auth/password-reset/request',
+        'POST /auth/password-reset/confirm',
+        'POST /auth/password-reset/confirm',
+      ]);
+      await tester.tap(find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.widgetWithText(ElevatedButton, 'Sign In'),
+      ));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byIcon(Icons.translate_rounded));
       await tester.pumpAndSettle();
 

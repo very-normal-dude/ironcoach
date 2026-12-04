@@ -23,7 +23,26 @@ class User(Base):
     goal: Mapped[str | None] = mapped_column(String(100), nullable=True)  # e.g. "build_muscle"
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
+    auth_version: Mapped[int] = mapped_column(server_default="0")
+
     sessions: Mapped[list["WorkoutSession"]] = relationship(back_populates="user")
+
+
+class PasswordResetCode(Base):
+    __tablename__ = "password_reset_codes"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    digest: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[int]
+    attempts: Mapped[int]
+
+
+class PasswordResetLimit(Base):
+    __tablename__ = "password_reset_limits"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[int] = mapped_column(index=True)
+    count: Mapped[int]
 
 
 class Exercise(Base):

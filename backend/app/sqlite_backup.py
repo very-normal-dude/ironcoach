@@ -21,4 +21,8 @@ def copy_database(source: Path, destination: Path) -> None:
                     raise ValueError("SQLite integrity check failed.")
         # Publish only a finished snapshot. A competing creator cannot be overwritten.
         staged.chmod(0o600)
-        os.link(staged, destination)
+        if os.name == "nt":
+            # Windows rename is atomic within this directory and fails if the destination exists.
+            os.rename(staged, destination)
+        else:
+            os.link(staged, destination)

@@ -1561,19 +1561,42 @@ class AppStrings {
   String get forgotPasswordTitle =>
       _pick(ar: 'نسيت كلمة المرور', en: 'Forgot Password');
   String get forgotPasswordSubtitle => _pick(
-    ar: 'أدخل بريدك الإلكتروني للتحقق من إتاحة استعادة كلمة المرور.',
-    en: 'Enter your account email to check password recovery availability.',
+    ar: 'أدخل بريد حسابك لطلب رمز إعادة التعيين.',
+    en: 'Enter your account email to request a reset code.',
   );
-  String get forgotPasswordSubmit =>
-      _pick(ar: 'طلب استعادة كلمة المرور', en: 'Request Password Reset');
-  String get forgotPasswordUnavailableTitle => _pick(
-    ar: 'استعادة كلمة المرور غير متاحة',
-    en: 'Password Reset Unavailable',
+  String get forgotPasswordSubmit => _pick(ar: 'إرسال الرمز', en: 'Send code');
+  String get resetPasswordTitle =>
+      _pick(ar: 'إعادة تعيين كلمة المرور', en: 'Reset Password');
+  String get resetPasswordInstructions => _pick(
+    ar: 'إذا كان البريد مرتبطاً بحساب، فسيصلك رمز من 6 أرقام صالح لمدة 10 دقائق.',
+    en: 'If this email belongs to an account, you’ll receive a six-digit code valid for 10 minutes.',
   );
-  String get forgotPasswordUnavailableBody => _pick(
-    ar: 'استعادة كلمة المرور غير متوفرة حالياً لأن الخادم لا يوفّر خدمة إعادة تعيين كلمة المرور بعد. لم يتم إرسال أي بريد استعادة.',
-    en: 'Automated password reset is currently unavailable because the backend API does not provide a password-recovery endpoint yet. No reset email was sent.',
+  String get resetCodeLabel => _pick(ar: 'رمز التحقق', en: 'Verification code');
+  String get resetCodeInvalid =>
+      _pick(ar: 'أدخل رمزاً من 6 أرقام.', en: 'Enter a six-digit code.');
+  String get resetCodeRejected => _pick(
+    ar: 'الرمز غير صالح أو انتهت صلاحيته. تحقق منه أو اطلب رمزاً جديداً.',
+    en: 'The code is invalid or expired. Check it or request a new one.',
   );
+  String get resetResend => _pick(ar: 'إعادة إرسال الرمز', en: 'Resend code');
+  String resetResendWait(int seconds) =>
+      _pick(ar: 'إعادة الإرسال بعد $seconds ث', en: 'Resend in ${seconds}s');
+  String get resetNewPassword =>
+      _pick(ar: 'كلمة المرور الجديدة', en: 'New password');
+  String get resetConfirmPassword =>
+      _pick(ar: 'تأكيد كلمة المرور', en: 'Confirm password');
+  String get resetPasswordMismatch =>
+      _pick(ar: 'كلمتا المرور غير متطابقتين.', en: 'Passwords do not match.');
+  String get resetPasswordLength => _pick(
+    ar: 'استخدم من 8 إلى 64 حرفاً وبحد أقصى 72 بايت بترميز UTF-8.',
+    en: 'Use 8–64 characters and at most 72 UTF-8 bytes.',
+  );
+  String get resetPasswordSuccess => _pick(
+    ar: 'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.',
+    en: 'Password changed. Sign in with your new password.',
+  );
+  String get resetChangeEmail =>
+      _pick(ar: 'تغيير البريد الإلكتروني', en: 'Change email');
   String get settingsLegalSection =>
       _pick(ar: 'الشروط والخصوصية', en: 'Legal & Policies');
   String get privacyPolicyTitle =>

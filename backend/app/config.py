@@ -1,3 +1,7 @@
+from typing import Literal
+
+from pydantic import SecretStr
+
 from app.jwt_settings import JWTSettings
 
 
@@ -6,6 +10,12 @@ class Settings(JWTSettings):
     # DATABASE_URL in your .env, e.g. postgresql+psycopg://user:pass@localhost/ironcoach
     database_url: str = "sqlite:///./ironcoach.db"
     access_token_expire_minutes: int = 60 * 24  # 1 day
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_security: Literal["starttls", "ssl", "local"] = "starttls"
+    smtp_sender: str = ""
+    smtp_username: str = ""
+    smtp_password: SecretStr = SecretStr("")
     # --- AI provider (any OpenAI-compatible chat API: Gemini, Groq, OpenRouter, ...) ---
     # The AI features need ALL of: llm_api_key, llm_model, llm_base_url. Without them /advice and /chat
     # answer with clearly marked demo text (is_mock = true) and cost nothing.

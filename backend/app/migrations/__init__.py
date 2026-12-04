@@ -7,7 +7,7 @@ from pathlib import Path
 
 from app.sqlite_backup import copy_database
 
-VERSION = 3
+VERSION = 4
 
 
 def catalog(db):
@@ -26,11 +26,13 @@ def reference_schema(name):
 
 def database_state(db):
     version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version not in (0, 1, 2, VERSION):
+    if version not in (0, 1, 2, 3, VERSION):
         raise ValueError(f"Unsupported SQLite schema version {version}.")
     layout = catalog(db)
-    if layout == reference_schema("v3") and version in (0, VERSION):
+    if layout == reference_schema("v4") and version in (0, VERSION):
         return "current" if version == VERSION else "unversioned"
+    if layout == reference_schema("v3") and version in (0, 3):
+        return "v3" if version == 3 else "unversioned_v3"
     if layout == reference_schema("v2") and version in (0, 2):
         return "v2" if version == 2 else "unversioned_v2"
     if layout == reference_schema("v1") and version in (0, 1):
@@ -79,10 +81,24 @@ def upgrade_v2(db):
     db.execute(schema["ix_training_recommendations_user_id"])
 
 
+AUTH_VERSION_COLUMN = "auth_version INTEGER DEFAULT '0' NOT NULL"
+
+
+def upgrade_v3(db):
+    schema = reference_schema("v4")
+    db.execute(f"ALTER TABLE users ADD COLUMN {AUTH_VERSION_COLUMN}")
+    for name in ("password_reset_codes", "password_reset_limits", "ix_password_reset_limits_expires_at"):
+        db.execute(schema[name])
+
+
 def initialize_database(engine):
     if engine.dialect.name != "sqlite":
         from app import models
-        models.Base.metadata.create_all(engine)
+        from sqlalchemy import text
+
+        with engine.begin() as connection:
+            connection.execute(text(f"ALTER TABLE IF EXISTS users ADD COLUMN IF NOT EXISTS {AUTH_VERSION_COLUMN}"))
+            models.Base.metadata.create_all(connection)
         return
 
     with closing(engine.raw_connection()) as connection:
@@ -93,15 +109,16 @@ def initialize_database(engine):
             # Explicit transaction keeps SQLite DDL and the version stamp atomic.
             db.execute("BEGIN IMMEDIATE")
             state = database_state(db)
-            if state in ("legacy", "unversioned", "v1", "unversioned_v1", "v2", "unversioned_v2"):
+            if state not in ("empty", "current", "unversioned"):
                 path = db.execute("PRAGMA database_list").fetchone()[2]
                 if path:
                     source = Path(path)
                     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-                    target = 1 if state == "legacy" else 2 if state in ("v1", "unversioned_v1") else 3
+                    old_version = state.removeprefix("unversioned_")
+                    target = {"legacy": 1, "v1": 2, "v2": 3}.get(old_version, 4)
                     copy_database(source, source.with_name(f"{source.name}.pre-v{target}-{timestamp}.db"))
             if state == "empty":
-                schema = reference_schema("v3")
+                schema = reference_schema("v4")
                 for sql in sorted(schema.values(), key=lambda s: not s.startswith("CREATE TABLE")):
                     db.execute(sql)
             elif state == "legacy":
@@ -110,8 +127,10 @@ def initialize_database(engine):
                 upgrade_v1(db)
             if state in ("legacy", "v1", "unversioned_v1", "v2", "unversioned_v2"):
                 upgrade_v2(db)
+            if state not in ("empty", "current", "unversioned"):
+                upgrade_v3(db)
             if state != "current":
-                if catalog(db) != reference_schema("v3"):
+                if catalog(db) != reference_schema("v4"):
                     raise ValueError("Unexpected upgraded schema")
                 if db.execute("PRAGMA foreign_key_check").fetchone():
                     raise ValueError("Broken database relationships. Inspect a backup before upgrading.")
