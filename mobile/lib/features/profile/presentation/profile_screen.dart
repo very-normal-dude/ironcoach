@@ -18,8 +18,10 @@ import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_profile_avatar.dart';
 import '../../../core/widgets/iron_tactile.dart';
 import '../../../core/widgets/iron_text_field.dart';
+import '../../../data/repositories/local_settings_repository.dart';
 import '../../auth/application/auth_provider.dart';
 import '../../home/application/home_tour_provider.dart';
+import '../../settings/application/settings_provider.dart';
 import '../application/profile_avatar_provider.dart';
 import 'avatar_crop_dialog.dart';
 
@@ -41,6 +43,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   late final TextEditingController _serverUrlController;
 
   late String _selectedGoal;
+  late TrainingExperienceLevel _selectedExperience;
   bool _isSavingProfile = false;
   bool _isLoggingOut = false;
   bool _isSwitchingAccount = false;
@@ -58,6 +61,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _selectedGoal = (user?.goal != null && user!.goal!.trim().isNotEmpty)
         ? user.goal!
         : GoalOption.values.first.apiValue;
+    _selectedExperience = ref.read(settingsProvider).experienceLevel;
     _ageController = TextEditingController(text: (user?.age ?? 25).toString());
     _heightController = TextEditingController(
       text: _formatDouble(user?.heightCm ?? 175),
@@ -94,6 +98,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     });
 
     try {
+      await ref
+          .read(settingsProvider.notifier)
+          .setExperienceLevel(_selectedExperience);
       await ref
           .read(authProvider.notifier)
           .updateProfile(
@@ -499,6 +506,41 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                             () =>
                                                 _selectedGoal = option.apiValue,
                                           ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              strings.experienceLevelLabel,
+                              style: textTheme.labelLarge?.copyWith(
+                                color: AppColors.secondaryGray,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final level
+                                    in TrainingExperienceLevel.values)
+                                  _GoalChip(
+                                    label: switch (level) {
+                                      TrainingExperienceLevel.beginner =>
+                                        strings.experienceBeginnerTitle,
+                                      TrainingExperienceLevel.intermediate =>
+                                        strings.experienceIntermediateTitle,
+                                      TrainingExperienceLevel.advanced =>
+                                        strings.experienceAdvancedTitle,
+                                    },
+                                    selected: _selectedExperience == level,
+                                    onTap: _isSavingProfile
+                                        ? null
+                                        : () {
+                                            SoundService.instance.playTap();
+                                            setState(
+                                              () => _selectedExperience = level,
+                                            );
+                                          },
                                   ),
                               ],
                             ),

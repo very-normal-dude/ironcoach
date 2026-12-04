@@ -95,7 +95,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       showGuestAuthGateModal(context, ref);
       return;
     }
-    context.push(AppRoutes.logWorkout, extra: template);
+    if (template != null) {
+      final strings = AppStrings.forLocale(ref.read(localeProvider));
+      showStarterTemplateDetailSheet(
+        context,
+        template: template,
+        strings: strings,
+      );
+      return;
+    }
+    context.push(AppRoutes.logWorkout);
   }
 
   @override

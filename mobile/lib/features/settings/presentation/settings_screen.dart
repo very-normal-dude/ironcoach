@@ -390,6 +390,62 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 16),
+                        Text(
+                          strings.experienceLevelLabel,
+                          style: textTheme.labelLarge?.copyWith(
+                            color: AppColors.secondaryGray,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _SettingsChoiceChip(
+                                label: strings.experienceBeginnerTitle,
+                                selected:
+                                    settings.experienceLevel ==
+                                    TrainingExperienceLevel.beginner,
+                                onTap: () {
+                                  SoundService.instance.playTap();
+                                  notifier.setExperienceLevel(
+                                    TrainingExperienceLevel.beginner,
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _SettingsChoiceChip(
+                                label: strings.experienceIntermediateTitle,
+                                selected:
+                                    settings.experienceLevel ==
+                                    TrainingExperienceLevel.intermediate,
+                                onTap: () {
+                                  SoundService.instance.playTap();
+                                  notifier.setExperienceLevel(
+                                    TrainingExperienceLevel.intermediate,
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _SettingsChoiceChip(
+                                label: strings.experienceAdvancedTitle,
+                                selected:
+                                    settings.experienceLevel ==
+                                    TrainingExperienceLevel.advanced,
+                                onTap: () {
+                                  SoundService.instance.playTap();
+                                  notifier.setExperienceLevel(
+                                    TrainingExperienceLevel.advanced,
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),

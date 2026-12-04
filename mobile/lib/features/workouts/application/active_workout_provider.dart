@@ -62,24 +62,32 @@ class ActiveWorkoutSessionNotifier extends Notifier<ActiveWorkoutSession?> {
     required String dateIso,
     String notes = '',
     List<ActiveExerciseBlock> exercises = const <ActiveExerciseBlock>[],
+    bool autoStart = false,
   }) async {
     final session = ActiveWorkoutSession.startNew(
       dateIso: dateIso,
       notes: notes,
       exercises: exercises,
+      autoStart: autoStart,
     );
     await _persist(session);
   }
 
   Future<void> pauseSession() async {
     final current = state;
-    if (current == null || current.isPaused) return;
+    if (current == null || !current.isRunning) return;
     await _persist(current.pauseAt(DateTime.now().toUtc()));
   }
 
   Future<void> resumeSession() async {
     final current = state;
-    if (current == null || !current.isPaused) return;
+    if (current == null || current.isRunning) return;
+    await _persist(current.resumeAt(DateTime.now().toUtc()));
+  }
+
+  Future<void> startIfIdle() async {
+    final current = state;
+    if (current == null || !current.isIdle) return;
     await _persist(current.resumeAt(DateTime.now().toUtc()));
   }
 

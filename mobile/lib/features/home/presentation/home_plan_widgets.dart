@@ -1052,9 +1052,13 @@ class StarterTemplatePickerSheet extends StatelessWidget {
                   const SizedBox(height: 12),
                   for (final template in StarterWorkoutTemplates.all) ...[
                     IronCard(
-                      onTap: () {
+                      onTap: () async {
                         Navigator.of(context).pop();
-                        context.push(AppRoutes.logWorkout, extra: template);
+                        await showStarterTemplateDetailSheet(
+                          context,
+                          template: template,
+                          strings: strings,
+                        );
                       },
                       borderRadius: 20,
                       padding: const EdgeInsets.all(14),
@@ -1095,6 +1099,277 @@ class StarterTemplatePickerSheet extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Opens a modal bottom sheet displaying [template]'s EN/AR description and
+/// planned exercise list, with a primary button to start logging it.
+Future<void> showStarterTemplateDetailSheet(
+  BuildContext context, {
+  required WorkoutTemplate template,
+  required AppStrings strings,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: AppColors.charcoal,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      side: BorderSide(color: AppColors.subtleBorder),
+    ),
+    builder: (_) =>
+        StarterTemplateDetailSheet(template: template, strings: strings),
+  );
+}
+
+class StarterTemplateDetailSheet extends StatelessWidget {
+  const StarterTemplateDetailSheet({
+    super.key,
+    required this.template,
+    required this.strings,
+  });
+
+  final WorkoutTemplate template;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final isArabic = strings.isArabic;
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.72,
+      minChildSize: 0.45,
+      maxChildSize: 0.92,
+      expand: false,
+      builder: (context, scrollController) {
+        return Column(
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.subtleBorder,
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          template.title(isArabic: isArabic),
+                          style: textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          template.subtitle(isArabic: isArabic),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.kiwiLime,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: strings.close,
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                    color: AppColors.secondaryGray,
+                  ),
+                ],
+              ),
+            ),
+            const Divider(),
+            Expanded(
+              child: ListView(
+                controller: scrollController,
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                children: [
+                  IronCard(
+                    backgroundColor: AppColors.nearBlack,
+                    padding: const EdgeInsets.all(14),
+                    child: Text(
+                      template.description(isArabic: isArabic),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.offWhite,
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          strings.templateExercisesTitle,
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        strings.exercisesCountShort(template.exercises.length),
+                        style: textTheme.labelMedium?.copyWith(
+                          color: AppColors.kiwiLime,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  for (var i = 0; i < template.exercises.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 8),
+                    _TemplateExercisePreviewRow(
+                      index: i + 1,
+                      spec: template.exercises[i],
+                      strings: strings,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Container(
+              decoration: const BoxDecoration(
+                color: AppColors.charcoal,
+                border: Border(
+                  top: BorderSide(color: AppColors.subtleBorder, width: 1),
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                  child: IronButton(
+                    label: strings.startTemplateWorkoutButton,
+                    icon: Icons.play_arrow_rounded,
+                    expanded: true,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      context.push(AppRoutes.logWorkout, extra: template);
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _TemplateExercisePreviewRow extends StatelessWidget {
+  const _TemplateExercisePreviewRow({
+    required this.index,
+    required this.spec,
+    required this.strings,
+  });
+
+  final int index;
+  final TemplateExerciseSpec spec;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return IronCard(
+      backgroundColor: AppColors.nearBlack,
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.kiwiLime.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppColors.kiwiLime.withValues(alpha: 0.4),
+              ),
+            ),
+            child: Text(
+              '$index',
+              style: textTheme.labelMedium?.copyWith(
+                color: AppColors.kiwiLime,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  spec.displayName(isArabic: strings.isArabic),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      strings.translateMuscle(spec.muscleGroup),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.kiwiLime,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (spec.equipment != null &&
+                        spec.equipment!.trim().isNotEmpty) ...[
+                      Text(
+                        '•',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: AppColors.secondaryGray,
+                        ),
+                      ),
+                      Text(
+                        strings.translateEquipment(spec.equipment),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: AppColors.secondaryGray,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.charcoal,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: AppColors.subtleBorder),
+            ),
+            child: Text(
+              strings.templateSetsRepsLabel(spec.defaultSets, spec.defaultReps),
+              style: textTheme.labelSmall?.copyWith(
+                color: AppColors.offWhite,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -177,6 +177,7 @@ class ActiveWorkoutSession {
     String notes = '',
     List<ActiveExerciseBlock> exercises = const <ActiveExerciseBlock>[],
     DateTime? nowUtc,
+    bool autoStart = false,
   }) {
     final start = (nowUtc ?? DateTime.now()).toUtc();
     return ActiveWorkoutSession(
@@ -185,7 +186,7 @@ class ActiveWorkoutSession {
       notes: notes,
       startedAtUtc: start,
       accumulatedActiveMs: 0,
-      lastResumedAtUtc: start,
+      lastResumedAtUtc: autoStart ? start : null,
       totalPausedMs: 0,
       lastPausedAtUtc: null,
       exercises: exercises,
@@ -202,7 +203,15 @@ class ActiveWorkoutSession {
   final DateTime? lastPausedAtUtc;
   final List<ActiveExerciseBlock> exercises;
 
-  bool get isPaused => lastResumedAtUtc == null;
+  bool get isIdle =>
+      lastResumedAtUtc == null &&
+      accumulatedActiveMs == 0 &&
+      lastPausedAtUtc == null &&
+      totalPausedMs == 0;
+
+  bool get isRunning => lastResumedAtUtc != null;
+
+  bool get isPaused => !isIdle && lastResumedAtUtc == null;
 
   int get exerciseCount => exercises.length;
 
@@ -246,7 +255,7 @@ class ActiveWorkoutSession {
 
   /// Transitions from running to paused at [nowUtc], freezing active elapsed time.
   ActiveWorkoutSession pauseAt(DateTime nowUtc) {
-    if (isPaused) return this;
+    if (!isRunning) return this;
     final now = nowUtc.toUtc();
     final activeDelta = math.max(
       0,
@@ -259,10 +268,10 @@ class ActiveWorkoutSession {
     );
   }
 
-  /// Transitions from paused to running at [nowUtc], preserving accumulated
-  /// active time and adding the completed pause interval to [totalPausedMs].
+  /// Transitions from idle or paused to running at [nowUtc], preserving
+  /// accumulated active time and adding any completed pause interval to [totalPausedMs].
   ActiveWorkoutSession resumeAt(DateTime nowUtc) {
-    if (!isPaused) return this;
+    if (isRunning) return this;
     final now = nowUtc.toUtc();
     final pauseDelta = lastPausedAtUtc == null
         ? 0

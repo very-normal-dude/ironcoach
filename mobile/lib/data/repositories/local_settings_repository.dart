@@ -3,15 +3,54 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/locale_provider.dart';
 
 /// How English-only dataset exercise names are presented in the UI.
 enum ExerciseDisplayMode { englishOnly, englishWithArabic }
 
+/// Preferred display weight unit for workout summaries and targets.
+enum PreferredWeightUnit {
+  kg('kg'),
+  lbs('lbs');
+
+  const PreferredWeightUnit(this.apiValue);
+  final String apiValue;
+
+  static PreferredWeightUnit fromString(String? raw) {
+    final normalized = (raw ?? '').trim().toLowerCase();
+    return normalized == 'lbs'
+        ? PreferredWeightUnit.lbs
+        : PreferredWeightUnit.kg;
+  }
+}
+
+/// User's training experience level selected during onboarding or in profile/settings.
+enum TrainingExperienceLevel {
+  beginner('beginner'),
+  intermediate('intermediate'),
+  advanced('advanced');
+
+  const TrainingExperienceLevel(this.apiValue);
+  final String apiValue;
+
+  static TrainingExperienceLevel fromString(String? raw) {
+    final normalized = (raw ?? '').trim().toLowerCase();
+    for (final level in TrainingExperienceLevel.values) {
+      if (level.apiValue == normalized || level.name == normalized) {
+        return level;
+      }
+    }
+    return TrainingExperienceLevel.beginner;
+  }
+}
+
 /// Immutable user preferences stored locally and swappable with a backend API.
 class AppSettings {
   const AppSettings({
     this.exerciseDisplayMode = ExerciseDisplayMode.englishWithArabic,
+    this.experienceLevel = TrainingExperienceLevel.beginner,
+    this.preferredWeightUnit = PreferredWeightUnit.kg,
     this.weightPrecisionKg = 0.5,
     this.weightStepKg = 2.5,
     this.restVibrationEnabled = true,
@@ -23,6 +62,8 @@ class AppSettings {
   });
 
   final ExerciseDisplayMode exerciseDisplayMode;
+  final TrainingExperienceLevel experienceLevel;
+  final PreferredWeightUnit preferredWeightUnit;
   final double weightPrecisionKg;
   final double weightStepKg;
   final bool restVibrationEnabled;
@@ -32,8 +73,12 @@ class AppSettings {
   final bool streakFreezeEnabled;
   final int streakFreezeWeeks;
 
+  static const double _kgToLbsFactor = 2.20462262185;
+
   AppSettings copyWith({
     ExerciseDisplayMode? exerciseDisplayMode,
+    TrainingExperienceLevel? experienceLevel,
+    PreferredWeightUnit? preferredWeightUnit,
     double? weightPrecisionKg,
     double? weightStepKg,
     bool? restVibrationEnabled,
@@ -45,6 +90,8 @@ class AppSettings {
   }) {
     return AppSettings(
       exerciseDisplayMode: exerciseDisplayMode ?? this.exerciseDisplayMode,
+      experienceLevel: experienceLevel ?? this.experienceLevel,
+      preferredWeightUnit: preferredWeightUnit ?? this.preferredWeightUnit,
       weightPrecisionKg: weightPrecisionKg ?? this.weightPrecisionKg,
       weightStepKg: weightStepKg ?? this.weightStepKg,
       restVibrationEnabled: restVibrationEnabled ?? this.restVibrationEnabled,
@@ -55,6 +102,35 @@ class AppSettings {
       streakFreezeWeeks: streakFreezeWeeks ?? this.streakFreezeWeeks,
     );
   }
+
+  /// Converts a weight in kilograms to [preferredWeightUnit].
+  double toPreferredWeight(double weightKg) {
+    if (preferredWeightUnit == PreferredWeightUnit.lbs) {
+      return weightKg * _kgToLbsFactor;
+    }
+    return weightKg;
+  }
+
+  /// Returns a clean plate increment in [preferredWeightUnit] (`+2.5 kg` / `+5 lbs`).
+  double preferredWeightStep() {
+    if (preferredWeightUnit == PreferredWeightUnit.lbs) {
+      if (weightStepKg <= 1.25) return 2.5;
+      if (weightStepKg >= 5.0) return 10.0;
+      return 5.0;
+    }
+    return weightStepKg;
+  }
+
+  /// Localized unit label (`kg`/`كغ` or `lbs`/`رطل`).
+  String preferredUnitLabel(AppStrings strings) {
+    return preferredWeightUnit == PreferredWeightUnit.lbs
+        ? strings.unitLbs
+        : strings.unitKg;
+  }
+
+  /// Converts [weightKg] into [preferredWeightUnit] and formats cleanly.
+  String formatPreferredWeight(double weightKg) =>
+      formatWeight(toPreferredWeight(weightKg));
 
   /// Rounds a raw weight to the configured [weightPrecisionKg] (`0.5` or `0.25`).
   double roundWeight(double value) {
@@ -94,6 +170,12 @@ class AppSettings {
 
     return AppSettings(
       exerciseDisplayMode: mode,
+      experienceLevel: TrainingExperienceLevel.fromString(
+        json['experience_level'] as String?,
+      ),
+      preferredWeightUnit: PreferredWeightUnit.fromString(
+        json['preferred_weight_unit'] as String?,
+      ),
       weightPrecisionKg: precision,
       weightStepKg: step,
       restVibrationEnabled: (json['rest_vibration_enabled'] as bool?) ?? true,
@@ -108,6 +190,8 @@ class AppSettings {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'exercise_display_mode': exerciseDisplayMode.name,
+      'experience_level': experienceLevel.apiValue,
+      'preferred_weight_unit': preferredWeightUnit.apiValue,
       'weight_precision_kg': weightPrecisionKg,
       'weight_step_kg': weightStepKg,
       'rest_vibration_enabled': restVibrationEnabled,

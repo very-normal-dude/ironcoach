@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/iron_glow.dart';
+import '../../../core/widgets/iron_tactile.dart';
 
 /// Formats numeric weights/volumes cleanly (`80.0` -> `80`, `82.5` -> `82.5`).
 String formatWeightValue(double value) {
@@ -29,6 +30,8 @@ class ExerciseThumbnail extends StatelessWidget {
   Widget build(BuildContext context) {
     final trimmed = url?.trim();
     final hasUrl = trimmed != null && trimmed.isNotEmpty;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final cachePx = (size * dpr).round().clamp(32, 512);
 
     return Container(
       width: size,
@@ -42,7 +45,13 @@ class ExerciseThumbnail extends StatelessWidget {
       child: hasUrl
           ? Image.network(
               trimmed,
+              width: size,
+              height: size,
               fit: BoxFit.cover,
+              cacheWidth: cachePx,
+              cacheHeight: cachePx,
+              filterQuality: FilterQuality.low,
+              gaplessPlayback: true,
               errorBuilder: (_, _, _) => const _ThumbnailFallback(),
               loadingBuilder: (context, child, loadingProgress) {
                 if (loadingProgress == null) return child;
@@ -61,21 +70,91 @@ class _ThumbnailFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: isLoading
-          ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(AppColors.kiwiLime),
+    return ColoredBox(
+      color: AppColors.charcoal,
+      child: Center(
+        child: Icon(
+          Icons.fitness_center_rounded,
+          color: isLoading
+              ? AppColors.secondaryGray.withValues(alpha: 0.45)
+              : AppColors.secondaryGray,
+          size: 22,
+        ),
+      ),
+    );
+  }
+}
+
+/// Horizontal scrollable filter chip strip shared by Exercise Library and Picker.
+class ExerciseFilterChipStrip extends StatelessWidget {
+  const ExerciseFilterChipStrip({
+    super.key,
+    required this.items,
+    required this.selectedKey,
+    required this.onSelect,
+    this.padding = const EdgeInsets.symmetric(horizontal: 20),
+  });
+
+  final List<({String? key, String label})> items;
+  final String? selectedKey;
+  final ValueChanged<String?> onSelect;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 38,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: padding,
+        itemCount: items.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          final isSelected = selectedKey == item.key;
+
+          return IronTactile(
+            pressedScale: 0.95,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => onSelect(item.key),
+                borderRadius: BorderRadius.circular(999),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColors.kiwiLime.withValues(alpha: 0.16)
+                        : AppColors.charcoal,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: isSelected
+                          ? AppColors.kiwiLime
+                          : AppColors.subtleBorder,
+                    ),
+                  ),
+                  child: Text(
+                    item.label,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: isSelected
+                          ? AppColors.kiwiLime
+                          : AppColors.offWhite,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
+                  ),
+                ),
               ),
-            )
-          : const Icon(
-              Icons.fitness_center_rounded,
-              color: AppColors.secondaryGray,
-              size: 24,
             ),
+          );
+        },
+      ),
     );
   }
 }

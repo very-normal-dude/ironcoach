@@ -39,6 +39,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setExerciseDisplayMode(ExerciseDisplayMode mode) =>
       _persist(state.copyWith(exerciseDisplayMode: mode));
 
+  Future<void> setExperienceLevel(TrainingExperienceLevel level) =>
+      _persist(state.copyWith(experienceLevel: level));
+
   Future<void> setWeightPrecision(double precisionKg) => _persist(
     state.copyWith(weightPrecisionKg: precisionKg == 0.25 ? 0.25 : 0.5),
   );

@@ -21,6 +21,7 @@ import '../../../data/models/exercise.dart';
 import '../../../data/models/training_plan.dart';
 import '../../../data/models/workout.dart';
 import '../../../data/repositories/exercise_repository.dart';
+import '../../../data/repositories/guest_catalog_data.dart';
 import '../../../data/repositories/local_settings_repository.dart';
 import '../../../data/repositories/workout_repository.dart';
 import '../../home/application/home_dashboard_provider.dart';
@@ -31,6 +32,7 @@ import '../application/active_workout_provider.dart';
 import '../application/exercise_favorites_provider.dart';
 import '../application/workouts_providers.dart';
 import 'rest_timer_card.dart';
+import 'workout_summary_screen.dart';
 import 'workout_widgets.dart';
 
 class _SetRowDraft {
@@ -52,6 +54,7 @@ class _SetRowDraft {
   int? plannedReps;
   bool isCompleted;
   DateTime? completedAtUtc;
+  String? validationError;
 
   bool get hasRecordedData =>
       weightController.text.trim().isNotEmpty ||
@@ -183,19 +186,36 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     _sessionTickTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       final session = ref.read(activeWorkoutSessionProvider);
-      if (session != null && !session.isPaused) {
+      if (session != null && session.isRunning) {
         setState(() => _nowUtc = DateTime.now().toUtc());
       }
     });
+  }
+
+  Exercise? _syncInitialExercise() {
+    if (widget.initialExercise != null) {
+      return widget.initialExercise;
+    }
+    if (widget.initialExerciseDetail != null) {
+      final d = widget.initialExerciseDetail!;
+      return Exercise(
+        id: d.id,
+        name: d.name,
+        muscleGroup: d.muscleGroup,
+        equipment: d.equipment,
+        level: d.level,
+        category: d.category,
+        thumbnailUrl: d.thumbnailUrl,
+      );
+    }
+    return null;
   }
 
   Future<void> _initializeSession() async {
     final existing = ref.read(activeWorkoutSessionProvider);
     final hasMeaningfulExisting =
         existing != null &&
-        (existing.exercises.isNotEmpty ||
-            existing.hasRecordedProgress ||
-            existing.isPaused);
+        (existing.exercises.isNotEmpty || existing.hasRecordedProgress);
 
     if (hasMeaningfulExisting) {
       _hydrateFromSession(existing);
@@ -206,6 +226,31 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
           }
         });
       }
+      return;
+    }
+
+    final immediateExercise = _syncInitialExercise();
+    if (immediateExercise != null) {
+      ref.read(exerciseNameCacheProvider.notifier).seedExercises([
+        immediateExercise,
+      ]);
+      final block = _ExerciseBlockDraft(
+        blockId: _nextId('blk'),
+        exercise: immediateExercise,
+        sets: <_SetRowDraft>[_SetRowDraft(setId: _nextId('set'))],
+        isLoadingLastSession: true,
+      );
+      setState(() {
+        _exercises.add(block);
+        _errorMessage = null;
+      });
+      await ref
+          .read(activeWorkoutSessionProvider.notifier)
+          .startNewSession(
+            dateIso: _formatDateIso(_selectedDate),
+            exercises: <ActiveExerciseBlock>[block.toModel()],
+          );
+      _fetchLastSessionForBlock(block);
       return;
     }
 
@@ -480,6 +525,23 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     TemplateExerciseSpec spec,
   ) async {
     try {
+      if (spec.exerciseId != null && spec.exerciseId! > 0) {
+        try {
+          final detail = await repo.getExercise(spec.exerciseId!);
+          return Exercise(
+            id: detail.id,
+            name: detail.name,
+            muscleGroup: detail.muscleGroup,
+            equipment: detail.equipment,
+            level: detail.level,
+            category: detail.category,
+            thumbnailUrl: detail.thumbnailUrl,
+          );
+        } catch (_) {
+          // Fall through to query/muscle lookup.
+        }
+      }
+
       final primary = await repo.listExercises(
         q: spec.searchQuery,
         muscle: spec.muscleGroup,
@@ -501,9 +563,34 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
         limit: 5,
       );
       if (fallback.isNotEmpty) return fallback.first;
+
+      final byMuscleOnly = await repo.listExercises(
+        muscle: spec.muscleGroup,
+        limit: 5,
+      );
+      if (byMuscleOnly.isNotEmpty) return byMuscleOnly.first;
+
+      final byQueryOnly = await repo.listExercises(
+        q: spec.searchQuery,
+        limit: 5,
+      );
+      if (byQueryOnly.isNotEmpty) return byQueryOnly.first;
     } catch (_) {
-      // Ignore individual spec resolution failure.
+      // Ignore individual spec resolution failure and check local catalog fallback.
     }
+
+    final byQueryAndMuscle = GuestCatalogData.searchExercises(
+      q: spec.searchQuery,
+      muscle: spec.muscleGroup,
+      limit: 1,
+    );
+    if (byQueryAndMuscle.isNotEmpty) return byQueryAndMuscle.first;
+
+    final byMuscleFallback = GuestCatalogData.searchExercises(
+      muscle: spec.muscleGroup,
+      limit: 1,
+    );
+    if (byMuscleFallback.isNotEmpty) return byMuscleFallback.first;
     return null;
   }
 
@@ -895,14 +982,14 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
 
     final weight = double.tryParse(set.weightController.text.trim());
     final reps = int.tryParse(set.repsController.text.trim());
-    if (weight == null ||
-        weight <= 0 ||
-        weight > 1000 ||
-        reps == null ||
-        reps < 1 ||
-        reps > 30) {
+    final rowError = _setRowValidationError(weight, reps, strings);
+    if (rowError != null) {
       _formKey.currentState?.validate();
-      setState(() => _errorMessage = strings.fixSetValidationErrors);
+      setState(() {
+        set.validationError = rowError;
+        _errorMessage = strings.fixSetValidationErrors;
+      });
+      _showValidationSnackBar(rowError);
       return;
     }
 
@@ -911,9 +998,61 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     setState(() {
       set.isCompleted = true;
       set.completedAtUtc = DateTime.now().toUtc();
+      set.validationError = null;
       _errorMessage = null;
     });
+    await ref.read(activeWorkoutSessionProvider.notifier).startIfIdle();
+    if (mounted) {
+      setState(() => _nowUtc = DateTime.now().toUtc());
+    }
     await _syncSessionExercises();
+  }
+
+  String? _setRowValidationError(
+    double? weight,
+    int? reps,
+    AppStrings strings,
+  ) {
+    if (weight == null || weight <= 0 || weight > 1000) {
+      return strings.weightRangeError;
+    }
+    if (reps == null || reps < 1 || reps > 30) {
+      return strings.repsRangeError;
+    }
+    return null;
+  }
+
+  void _showValidationSnackBar(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(message),
+        ),
+      );
+  }
+
+  void _validateRowOnBlur(_SetRowDraft set, AppStrings strings) {
+    final weightRaw = set.weightController.text.trim();
+    final repsRaw = set.repsController.text.trim();
+    String? error;
+    if (weightRaw.isNotEmpty) {
+      final w = double.tryParse(weightRaw);
+      if (w == null || w <= 0 || w > 1000) {
+        error = strings.weightRangeError;
+      }
+    }
+    if (error == null && repsRaw.isNotEmpty) {
+      final r = int.tryParse(repsRaw);
+      if (r == null || r < 1 || r > 30) {
+        error = strings.repsRangeError;
+      }
+    }
+    if (set.validationError != error) {
+      setState(() => set.validationError = error);
+    }
   }
 
   Future<void> _editSetTarget(
@@ -1071,7 +1210,18 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
       if (confirmed != true || !mounted) return;
     } else {
       if (!(_formKey.currentState?.validate() ?? false)) {
+        String? firstError;
+        for (final block in _exercises) {
+          for (final row in setsToSubmit(block)) {
+            final w = double.tryParse(row.weightController.text.trim());
+            final r = int.tryParse(row.repsController.text.trim());
+            final err = _setRowValidationError(w, r, strings);
+            row.validationError = err;
+            firstError ??= err;
+          }
+        }
         setState(() => _errorMessage = strings.fixSetValidationErrors);
+        _showValidationSnackBar(firstError ?? strings.fixSetValidationErrors);
         return;
       }
     }
@@ -1081,20 +1231,21 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
       for (final row in setsToSubmit(block)) {
         final weight = double.tryParse(row.weightController.text.trim());
         final reps = int.tryParse(row.repsController.text.trim());
-        if (weight == null ||
-            weight <= 0 ||
-            weight > 1000 ||
-            reps == null ||
-            reps < 1 ||
-            reps > 30) {
-          setState(() => _errorMessage = strings.fixSetValidationErrors);
+        final err = _setRowValidationError(weight, reps, strings);
+        if (err != null) {
+          setState(() {
+            row.validationError = err;
+            _errorMessage = strings.fixSetValidationErrors;
+          });
+          _showValidationSnackBar(err);
           return;
         }
+        row.validationError = null;
         setsPayload.add(
           WorkoutSetCreate(
             exerciseId: block.exercise.id,
-            weightKg: weight,
-            reps: reps,
+            weightKg: weight!,
+            reps: reps!,
           ),
         );
       }
@@ -1118,6 +1269,26 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     );
 
     try {
+      final previousWorkouts =
+          ref.read(workoutHistoryProvider).valueOrNull ?? const <Workout>[];
+      final activeSession = ref.read(activeWorkoutSessionProvider);
+      final elapsedDuration =
+          activeSession?.activeElapsedAt(DateTime.now().toUtc()) ??
+          Duration.zero;
+      final summaryExercises = _exercises
+          .map(
+            (b) => WorkoutSummaryExerciseInput(
+              exercise: b.exercise,
+              lastSession: b.lastSession,
+              detail:
+                  widget.initialExerciseDetail != null &&
+                      widget.initialExerciseDetail!.id == b.exercise.id
+                  ? widget.initialExerciseDetail
+                  : null,
+            ),
+          )
+          .toList(growable: false);
+
       final created = await ref
           .read(workoutRepositoryProvider)
           .createWorkout(payload);
@@ -1135,15 +1306,19 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
 
-      SoundService.instance.playSuccess();
-      final prSets = created.sets.where((s) => s.isPr).toList(growable: false);
-      if (prSets.isNotEmpty) {
-        await _showPrCelebrationDialog(prSets, strings);
-      } else {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(strings.workoutSavedMessage)));
-      }
+      await Navigator.of(context, rootNavigator: true).push<void>(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (_) => WorkoutSummaryScreen(
+            input: WorkoutSummaryInput(
+              workout: created,
+              elapsedDuration: elapsedDuration,
+              exercises: summaryExercises,
+              previousWorkouts: previousWorkouts,
+            ),
+          ),
+        ),
+      );
 
       if (mounted) {
         context.pop(created);
@@ -1161,94 +1336,6 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
         setState(() => _isSubmitting = false);
       }
     }
-  }
-
-  Future<void> _showPrCelebrationDialog(
-    List<WorkoutSet> prSets,
-    AppStrings strings,
-  ) async {
-    final nameCache = ref.read(exerciseNameCacheProvider);
-    final exerciseNamesById = <int, String>{
-      ...nameCache,
-      for (final block in _exercises) block.exercise.id: block.exercise.name,
-    };
-
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        final textTheme = Theme.of(dialogContext).textTheme;
-        return AlertDialog(
-          backgroundColor: AppColors.charcoal,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(
-              color: AppColors.kiwiLime.withValues(alpha: 0.7),
-              width: 1.5,
-            ),
-          ),
-          title: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.kiwiLime.withValues(alpha: 0.16),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.emoji_events_rounded,
-                  color: AppColors.kiwiLime,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  strings.newPrCelebrationTitle,
-                  style: textTheme.titleLarge?.copyWith(
-                    color: AppColors.kiwiLime,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  strings.newPrCelebrationSubtitle,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.secondaryGray,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                for (var i = 0; i < prSets.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 8),
-                  _PrSummaryItem(
-                    set: prSets[i],
-                    exerciseName:
-                        exerciseNamesById[prSets[i].exerciseId] ??
-                        strings.exerciseFallbackName(prSets[i].exerciseId),
-                    strings: strings,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          actions: [
-            IronButton(
-              label: strings.prContinueButton,
-              expanded: true,
-              onPressed: () => Navigator.of(dialogContext).pop(),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   @override
@@ -1308,10 +1395,10 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
                           final notifier = ref.read(
                             activeWorkoutSessionProvider.notifier,
                           );
-                          if (session.isPaused) {
-                            await notifier.resumeSession();
-                          } else {
+                          if (session.isRunning) {
                             await notifier.pauseSession();
+                          } else {
+                            await notifier.resumeSession();
                           }
                           if (mounted) {
                             setState(() => _nowUtc = DateTime.now().toUtc());
@@ -1481,7 +1568,15 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
                         _editSetTarget(_exercises[i], setIdx, strings),
                     onSetFieldsChanged: () {
                       setState(() {});
+                      ref
+                          .read(activeWorkoutSessionProvider.notifier)
+                          .startIfIdle();
                       _syncSessionExercises();
+                    },
+                    onSetFieldBlur: (setIdx) {
+                      if (setIdx >= 0 && setIdx < _exercises[i].sets.length) {
+                        _validateRowOnBlur(_exercises[i].sets[setIdx], strings);
+                      }
                     },
                     onPrefillLastSession: () =>
                         _handlePrefillLastSession(_exercises[i], strings),
@@ -1554,10 +1649,11 @@ class _ActiveSessionControlCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final isRunning = session.isRunning;
     final isPaused = session.isPaused;
     final activeElapsed = session.activeElapsedAt(nowUtc);
     final pausedElapsed = session.pausedElapsedAt(nowUtc);
-    final accent = isPaused ? AppColors.electricBlue : AppColors.kiwiLime;
+    final accent = isRunning ? AppColors.kiwiLime : AppColors.electricBlue;
 
     return IronCard(
       padding: const EdgeInsets.all(14),
@@ -1587,9 +1683,11 @@ class _ActiveSessionControlCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      isPaused
-                          ? strings.sessionStatusPaused
-                          : strings.sessionStatusRunning,
+                      isRunning
+                          ? strings.sessionStatusRunning
+                          : (isPaused
+                                ? strings.sessionStatusPaused
+                                : strings.sessionStatusReady),
                       style: textTheme.labelSmall?.copyWith(
                         color: accent,
                         fontWeight: FontWeight.w700,
@@ -1630,13 +1728,17 @@ class _ActiveSessionControlCard extends StatelessWidget {
               ),
               IronButton(
                 key: const ValueKey<String>('session_pause_resume_btn'),
-                label: isPaused
-                    ? strings.resumeSessionButton
-                    : strings.pauseSessionButton,
-                icon: isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-                variant: isPaused
-                    ? IronButtonVariant.primary
-                    : IronButtonVariant.secondary,
+                label: isRunning
+                    ? strings.pauseSessionButton
+                    : (isPaused
+                          ? strings.resumeSessionButton
+                          : strings.startSessionButton),
+                icon: isRunning
+                    ? Icons.pause_rounded
+                    : Icons.play_arrow_rounded,
+                variant: isRunning
+                    ? IronButtonVariant.secondary
+                    : IronButtonVariant.primary,
                 height: 38,
                 onPressed: onTogglePause,
               ),
@@ -1746,6 +1848,7 @@ class _ExerciseLogCard extends StatelessWidget {
     required this.onToggleSetCompleted,
     required this.onEditSetTarget,
     required this.onSetFieldsChanged,
+    required this.onSetFieldBlur,
     required this.onPrefillLastSession,
   });
 
@@ -1762,6 +1865,7 @@ class _ExerciseLogCard extends StatelessWidget {
   final ValueChanged<int> onToggleSetCompleted;
   final ValueChanged<int> onEditSetTarget;
   final VoidCallback onSetFieldsChanged;
+  final ValueChanged<int> onSetFieldBlur;
   final VoidCallback onPrefillLastSession;
 
   void _nudgeWeight(TextEditingController controller, double delta) {
@@ -2069,42 +2173,59 @@ class _ExerciseLogCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
-                                child: TextFormField(
-                                  key: ValueKey<String>(
-                                    'weight_${block.exercise.id}_$i',
-                                  ),
-                                  controller: block.sets[i].weightController,
-                                  enabled: enabled,
-                                  onChanged: (_) => onSetFieldsChanged(),
-                                  textDirection: TextDirection.ltr,
-                                  textAlign: TextAlign.center,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'[0-9.]'),
+                                child: Focus(
+                                  onFocusChange: (hasFocus) {
+                                    if (!hasFocus) onSetFieldBlur(i);
+                                  },
+                                  child: TextFormField(
+                                    key: ValueKey<String>(
+                                      'weight_${block.exercise.id}_$i',
                                     ),
-                                  ],
-                                  validator: _validateWeight,
-                                  decoration: InputDecoration(
-                                    label: Directionality(
-                                      textDirection: Directionality.of(context),
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          strings.weightKgInputLabel,
-                                          maxLines: 1,
+                                    controller: block.sets[i].weightController,
+                                    enabled: enabled,
+                                    onChanged: (_) {
+                                      if (block.sets[i].validationError !=
+                                          null) {
+                                        block.sets[i].validationError = null;
+                                      }
+                                      onSetFieldsChanged();
+                                    },
+                                    textDirection: TextDirection.ltr,
+                                    textAlign: TextAlign.center,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.allow(
+                                        RegExp(r'[0-9.]'),
+                                      ),
+                                    ],
+                                    validator: _validateWeight,
+                                    decoration: InputDecoration(
+                                      errorStyle: const TextStyle(
+                                        fontSize: 0,
+                                        height: 0.01,
+                                      ),
+                                      errorMaxLines: 1,
+                                      label: Directionality(
+                                        textDirection:
+                                            Directionality.of(context),
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            strings.weightKgInputLabel,
+                                            maxLines: 1,
+                                          ),
                                         ),
                                       ),
+                                      hintText:
+                                          block.sets[i].plannedWeightKg != null
+                                          ? settings.formatWeight(
+                                              block.sets[i].plannedWeightKg!,
+                                            )
+                                          : '60',
                                     ),
-                                    hintText:
-                                        block.sets[i].plannedWeightKg != null
-                                        ? settings.formatWeight(
-                                            block.sets[i].plannedWeightKg!,
-                                          )
-                                        : '60',
                                   ),
                                 ),
                               ),
@@ -2123,34 +2244,52 @@ class _ExerciseLogCard extends StatelessWidget {
                                 ),
                               ),
                               Expanded(
-                                child: TextFormField(
-                                  key: ValueKey<String>(
-                                    'reps_${block.exercise.id}_$i',
-                                  ),
-                                  controller: block.sets[i].repsController,
-                                  enabled: enabled,
-                                  onChanged: (_) => onSetFieldsChanged(),
-                                  textDirection: TextDirection.ltr,
-                                  textAlign: TextAlign.center,
-                                  keyboardType: TextInputType.number,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly,
-                                  ],
-                                  validator: _validateReps,
-                                  decoration: InputDecoration(
-                                    label: Directionality(
-                                      textDirection: Directionality.of(context),
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          strings.repsInputLabel,
-                                          maxLines: 1,
+                                child: Focus(
+                                  onFocusChange: (hasFocus) {
+                                    if (!hasFocus) onSetFieldBlur(i);
+                                  },
+                                  child: TextFormField(
+                                    key: ValueKey<String>(
+                                      'reps_${block.exercise.id}_$i',
+                                    ),
+                                    controller: block.sets[i].repsController,
+                                    enabled: enabled,
+                                    onChanged: (_) {
+                                      if (block.sets[i].validationError !=
+                                          null) {
+                                        block.sets[i].validationError = null;
+                                      }
+                                      onSetFieldsChanged();
+                                    },
+                                    textDirection: TextDirection.ltr,
+                                    textAlign: TextAlign.center,
+                                    keyboardType: TextInputType.number,
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                    validator: _validateReps,
+                                    decoration: InputDecoration(
+                                      errorStyle: const TextStyle(
+                                        fontSize: 0,
+                                        height: 0.01,
+                                      ),
+                                      errorMaxLines: 1,
+                                      label: Directionality(
+                                        textDirection:
+                                            Directionality.of(context),
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            strings.repsInputLabel,
+                                            maxLines: 1,
+                                          ),
                                         ),
                                       ),
+                                      hintText:
+                                          block.sets[i].plannedReps != null
+                                          ? '${block.sets[i].plannedReps}'
+                                          : '10',
                                     ),
-                                    hintText: block.sets[i].plannedReps != null
-                                        ? '${block.sets[i].plannedReps}'
-                                        : '10',
                                   ),
                                 ),
                               ),
@@ -2190,6 +2329,43 @@ class _ExerciseLogCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (block.sets[i].validationError != null) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.errorRed.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: AppColors.errorRed.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            color: AppColors.errorRed,
+                            size: 15,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              block.sets[i].validationError!,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: AppColors.errorRed,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 6),
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 38),
@@ -2283,70 +2459,6 @@ class _WeightStepButton extends StatelessWidget {
   }
 }
 
-class _PrSummaryItem extends StatelessWidget {
-  const _PrSummaryItem({
-    required this.set,
-    required this.exerciseName,
-    required this.strings,
-  });
-
-  final WorkoutSet set;
-  final String exerciseName;
-  final AppStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.nearBlack,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.kiwiLime.withValues(alpha: 0.45)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Text(
-              exerciseName,
-              style: textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(
-                  '${formatWeightValue(set.weightKg)} ${strings.unitKg} × ${set.reps}',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.offWhite,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(
-                  '1RM: ${set.estimated1rmKg.toStringAsFixed(1)} ${strings.unitKg}',
-                  style: textTheme.labelMedium?.copyWith(
-                    color: AppColors.kiwiLime,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ExercisePickerSheet extends ConsumerStatefulWidget {
   const _ExercisePickerSheet({required this.strings});
 
@@ -2361,9 +2473,16 @@ class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
   final _searchController = TextEditingController();
   Timer? _debounce;
   List<Exercise> _items = const <Exercise>[];
+  String? _selectedMuscle;
+  String? _selectedEquipment;
   bool _favoritesOnly = false;
   bool _isLoading = true;
   Object? _error;
+
+  bool get _hasActiveFilters =>
+      _searchController.text.trim().isNotEmpty ||
+      _selectedMuscle != null ||
+      _selectedEquipment != null;
 
   @override
   void initState() {
@@ -2383,8 +2502,39 @@ class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
       setState(() {});
       return;
     }
+    setState(() {});
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), _loadExercises);
+  }
+
+  void _toggleMuscle(String? muscle) {
+    final next = _selectedMuscle == muscle ? null : muscle;
+    setState(() => _selectedMuscle = next);
+    if (!_favoritesOnly) {
+      _debounce?.cancel();
+      _loadExercises();
+    }
+  }
+
+  void _toggleEquipment(String? equipment) {
+    final next = _selectedEquipment == equipment ? null : equipment;
+    setState(() => _selectedEquipment = next);
+    if (!_favoritesOnly) {
+      _debounce?.cancel();
+      _loadExercises();
+    }
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() {
+      _selectedMuscle = null;
+      _selectedEquipment = null;
+    });
+    if (!_favoritesOnly) {
+      _debounce?.cancel();
+      _loadExercises();
+    }
   }
 
   Future<void> _loadExercises() async {
@@ -2395,7 +2545,13 @@ class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
     try {
       final results = await ref
           .read(exerciseRepositoryProvider)
-          .listExercises(q: _searchController.text, limit: 50, offset: 0);
+          .listExercises(
+            q: _searchController.text,
+            muscle: _selectedMuscle,
+            equipment: _selectedEquipment,
+            limit: 50,
+            offset: 0,
+          );
       if (!mounted) return;
       ref.read(exerciseNameCacheProvider.notifier).seedExercises(results);
       setState(() {
@@ -2411,17 +2567,35 @@ class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
     }
   }
 
+  List<Exercise> _filterFavorites(List<Exercise> favorites) {
+    final q = _searchController.text.trim().toLowerCase();
+    return favorites
+        .where((e) {
+          if (q.isNotEmpty && !e.name.toLowerCase().contains(q)) {
+            return false;
+          }
+          if (_selectedMuscle != null &&
+              e.muscleGroup.toLowerCase() != _selectedMuscle!.toLowerCase()) {
+            return false;
+          }
+          if (_selectedEquipment != null &&
+              (e.equipment ?? '').toLowerCase() !=
+                  _selectedEquipment!.toLowerCase()) {
+            return false;
+          }
+          return true;
+        })
+        .toList(growable: false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = widget.strings;
     final textTheme = Theme.of(context).textTheme;
     final favorites = ref.watch(exerciseFavoritesProvider);
     final favoriteIds = ref.watch(favoriteExerciseIdsProvider);
-    final q = _searchController.text.trim().toLowerCase();
     final displayedItems = _favoritesOnly
-        ? favorites
-              .where((e) => q.isEmpty || e.name.toLowerCase().contains(q))
-              .toList(growable: false)
+        ? _filterFavorites(favorites)
         : _items;
 
     return DraggableScrollableSheet(
@@ -2476,6 +2650,18 @@ class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
                           Icons.search_rounded,
                           color: AppColors.secondaryGray,
                         ),
+                        suffixIcon: _searchController.text.isNotEmpty
+                            ? IconButton(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  _onSearchChanged('');
+                                },
+                                icon: const Icon(
+                                  Icons.close_rounded,
+                                  color: AppColors.secondaryGray,
+                                ),
+                              )
+                            : null,
                       ),
                     ),
                   ),
@@ -2528,6 +2714,29 @@ class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
                 ],
               ),
             ),
+            ExerciseFilterChipStrip(
+              items: <({String? key, String label})>[
+                (key: null, label: strings.allMusclesFilter),
+                for (final muscle in kExerciseMuscleFilters)
+                  (key: muscle, label: strings.translateMuscle(muscle)),
+              ],
+              selectedKey: _selectedMuscle,
+              onSelect: _toggleMuscle,
+            ),
+            const SizedBox(height: 8),
+            ExerciseFilterChipStrip(
+              items: <({String? key, String label})>[
+                (key: null, label: strings.allEquipmentFilter),
+                for (final equipment in kExerciseEquipmentFilters)
+                  (
+                    key: equipment,
+                    label: strings.translateEquipment(equipment),
+                  ),
+              ],
+              selectedKey: _selectedEquipment,
+              onSelect: _toggleEquipment,
+            ),
+            const SizedBox(height: 10),
             Expanded(
               child: !_favoritesOnly && _isLoading
                   ? IronLoader(message: strings.loading)
@@ -2554,17 +2763,35 @@ class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
                     )
                   : displayedItems.isEmpty
                   ? Center(
-                      child: Text(
-                        _favoritesOnly && favorites.isEmpty
-                            ? strings.favoritesEmptyTitle
-                            : strings.noExercisesFoundTitle,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.secondaryGray,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _favoritesOnly && favorites.isEmpty
+                                  ? strings.favoritesEmptyTitle
+                                  : strings.noExercisesFoundTitle,
+                              textAlign: TextAlign.center,
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: AppColors.secondaryGray,
+                              ),
+                            ),
+                            if (_hasActiveFilters) ...[
+                              const SizedBox(height: 12),
+                              IronButton(
+                                label: strings.clearFilters,
+                                variant: IronButtonVariant.secondary,
+                                onPressed: _clearFilters,
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     )
                   : ListView.separated(
                       controller: scrollController,
+                      cacheExtent: 320,
                       padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                       itemCount: displayedItems.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 8),

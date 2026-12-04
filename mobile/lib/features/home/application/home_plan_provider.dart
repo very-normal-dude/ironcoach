@@ -19,18 +19,16 @@ class WeeklyScheduleNotifier extends Notifier<WeeklySchedule> {
   @override
   WeeklySchedule build() {
     final email = ref.watch(authProvider.select((s) => s.user?.email));
-    _loadedScope = email;
-    if (email == null) {
-      return const WeeklySchedule();
-    }
+    final scope = email ?? '_guest';
+    _loadedScope = scope;
 
     final repo = ref.watch(localPlanRepositoryProvider);
-    final sync = repo.loadSync(userScope: email);
+    final sync = repo.loadSync(userScope: scope);
     if (sync != null) {
       return sync;
     }
 
-    Future<void>.microtask(() => _hydrate(email));
+    Future<void>.microtask(() => _hydrate(scope));
     return const WeeklySchedule();
   }
 
@@ -42,14 +40,51 @@ class WeeklyScheduleNotifier extends Notifier<WeeklySchedule> {
     state = loaded;
   }
 
-  /// Assigns a starter [templateId] (or `null` for Rest Day) to [weekday] (`1`..`7`).
-  Future<void> assignDay(int weekday, String? templateId) async {
-    final updated = state.copyWithDay(weekday, templateId);
+  Future<void> _persist(WeeklySchedule updated) async {
     state = updated;
     await ref
         .read(localPlanRepositoryProvider)
         .saveSchedule(updated, userScope: _loadedScope);
   }
+
+  /// Assigns a starter or custom [templateId] (or `null` for Rest Day) to [weekday] (`1`..`7`).
+  Future<void> assignDay(int weekday, String? templateId) =>
+      _persist(state.copyWithDay(weekday, templateId));
+
+  /// Switches between [ScheduleMode.fixedWeek] and [ScheduleMode.rotation].
+  Future<void> setMode(ScheduleMode mode) {
+    if (state.mode == mode) return Future<void>.value();
+    return _persist(state.copyWith(mode: mode));
+  }
+
+  /// Swaps the assignments of [weekdayA] and [weekdayB].
+  Future<void> swapDays(int weekdayA, int weekdayB) {
+    if (weekdayA == weekdayB) return Future<void>.value();
+    return _persist(state.swapDays(weekdayA, weekdayB));
+  }
+
+  /// Auto-fills the 7-day schedule from a ready-made [WeeklyProgramPreset].
+  Future<void> applyProgram(WeeklyProgramPreset program) =>
+      _persist(state.applyProgram(program));
+
+  /// Saves a custom routine and optionally assigns it to [assignToWeekday].
+  Future<void> saveCustomTemplate(
+    WorkoutTemplate template, {
+    int? assignToWeekday,
+  }) {
+    var next = state.addCustomTemplate(template);
+    if (assignToWeekday != null) {
+      next = next.copyWithDay(assignToWeekday, template.id);
+    }
+    return _persist(next);
+  }
+
+  /// Deletes a custom routine and clears any day referencing it.
+  Future<void> deleteCustomTemplate(String templateId) =>
+      _persist(state.removeCustomTemplate(templateId));
+
+  /// Replaces the entire schedule (e.g., after importing a validated JSON plan).
+  Future<void> replaceSchedule(WeeklySchedule next) => _persist(next);
 }
 
 /// 365-day activity summary used for Home workout streak calculation.

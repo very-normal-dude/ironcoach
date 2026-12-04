@@ -12,8 +12,11 @@ import '../../../core/widgets/iron_button.dart';
 import '../../../core/widgets/iron_card.dart';
 import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_language_pill.dart';
+import '../../../core/widgets/iron_tactile.dart';
 import '../../../core/widgets/iron_text_field.dart';
+import '../../../data/repositories/local_settings_repository.dart';
 import '../../auth/application/auth_provider.dart';
+import '../../settings/application/settings_provider.dart';
 
 enum _WeightUnit { kg, lbs }
 
@@ -31,7 +34,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  static const int _totalSteps = 3;
+  static const int _totalSteps = 4;
   static const double _lbsPerKg = 2.20462262185;
   static const double _cmPerInch = 2.54;
 
@@ -50,6 +53,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   int _step = 0;
   String? _selectedGoal;
+  late TrainingExperienceLevel _selectedExperience;
   String? _stepError;
   bool _isSubmitting = false;
 
@@ -60,6 +64,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final user = auth.user;
     _nameController = TextEditingController(text: auth.displayName ?? '');
     _selectedGoal = user?.goal;
+    _selectedExperience = ref.read(settingsProvider).experienceLevel;
 
     _age = (user?.age ?? 25).clamp(10, 100);
     _heightCm = ((user?.heightCm ?? 175.0).clamp(100.0, 240.0)).toDouble();
@@ -101,8 +106,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       return;
     }
 
+    if (_step == 2) {
+      await ref
+          .read(settingsProvider.notifier)
+          .setExperienceLevel(_selectedExperience);
+      if (mounted) {
+        setState(() => _step = 3);
+      }
+      return;
+    }
+
     setState(() => _isSubmitting = true);
     try {
+      await ref
+          .read(settingsProvider.notifier)
+          .setExperienceLevel(_selectedExperience);
       await ref
           .read(authProvider.notifier)
           .completeOnboarding(
@@ -234,6 +252,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       child: switch (_step) {
                         0 => _buildStepOne(strings, textTheme),
                         1 => _buildStepTwo(strings, textTheme),
+                        2 => _buildStepExperience(strings, textTheme),
                         _ => _buildStepThree(strings, textTheme),
                       },
                     ),
@@ -358,6 +377,60 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
+  Widget _buildStepExperience(AppStrings strings, TextTheme textTheme) {
+    final options =
+        <({TrainingExperienceLevel level, String title, String subtitle, IconData icon})>[
+          (
+            level: TrainingExperienceLevel.beginner,
+            title: strings.experienceBeginnerTitle,
+            subtitle: strings.experienceBeginnerSubtitle,
+            icon: Icons.directions_walk_rounded,
+          ),
+          (
+            level: TrainingExperienceLevel.intermediate,
+            title: strings.experienceIntermediateTitle,
+            subtitle: strings.experienceIntermediateSubtitle,
+            icon: Icons.fitness_center_rounded,
+          ),
+          (
+            level: TrainingExperienceLevel.advanced,
+            title: strings.experienceAdvancedTitle,
+            subtitle: strings.experienceAdvancedSubtitle,
+            icon: Icons.local_fire_department_rounded,
+          ),
+        ];
+
+    return Column(
+      key: const ValueKey<int>(2),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(strings.stepExperienceTitle, style: textTheme.headlineMedium),
+        const SizedBox(height: 8),
+        Text(
+          strings.stepExperienceSubtitle,
+          style: textTheme.bodyMedium?.copyWith(color: AppColors.secondaryGray),
+        ),
+        const SizedBox(height: 20),
+        for (final item in options) ...[
+          _ExperienceLevelCard(
+            title: item.title,
+            subtitle: item.subtitle,
+            icon: item.icon,
+            selected: _selectedExperience == item.level,
+            onTap: () {
+              SoundService.instance.playTap();
+              setState(() {
+                _selectedExperience = item.level;
+                _stepError = null;
+              });
+            },
+          ),
+          const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+
   Widget _buildStepThree(AppStrings strings, TextTheme textTheme) {
     final weightDisplayValue = _weightUnit == _WeightUnit.kg
         ? _formatCleanNumber(_weightKg)
@@ -374,7 +447,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         : strings.unitFt;
 
     return Column(
-      key: const ValueKey<int>(2),
+      key: const ValueKey<int>(3),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(strings.stepMetricsTitle, style: textTheme.headlineMedium),
@@ -503,6 +576,90 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ExperienceLevelCard extends StatelessWidget {
+  const _ExperienceLevelCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return IronTactile(
+      pressedScale: 0.98,
+      child: IronCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(16),
+        borderColor: selected ? AppColors.kiwiLime : AppColors.subtleBorder,
+        backgroundColor: selected
+            ? AppColors.kiwiLime.withValues(alpha: 0.08)
+            : AppColors.charcoal,
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: selected
+                    ? AppColors.kiwiLime.withValues(alpha: 0.18)
+                    : AppColors.nearBlack,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: selected ? AppColors.kiwiLime : AppColors.subtleBorder,
+                ),
+              ),
+              child: Icon(
+                icon,
+                color: selected ? AppColors.kiwiLime : AppColors.secondaryGray,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: textTheme.titleSmall?.copyWith(
+                      color: selected ? AppColors.kiwiLime : AppColors.offWhite,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.secondaryGray,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              selected
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              color: selected ? AppColors.kiwiLime : AppColors.subtleBorder,
+              size: 22,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

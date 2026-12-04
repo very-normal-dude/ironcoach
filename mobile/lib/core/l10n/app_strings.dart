@@ -1931,6 +1931,253 @@ class AppStrings {
   );
   String get scheduleUpdatedMessage =>
       _pick(ar: 'تم تحديث جدول الأسبوع', en: 'Weekly schedule updated');
+  String get sessionStatusReady => _pick(ar: 'جاهز', en: 'Ready');
+  String get startSessionButton => _pick(ar: 'بدء', en: 'Start');
+  String get activeSessionReadyBannerTitle =>
+      _pick(ar: 'جلسة تمرين جاهزة', en: 'Workout Session Ready');
+  String get templateExercisesTitle =>
+      _pick(ar: 'تمارين القالب', en: 'Template Exercises');
+  String get startTemplateWorkoutButton =>
+      _pick(ar: 'ابدأ التمرين', en: 'Start Workout');
+  String templateSetsRepsLabel(int sets, int reps) =>
+      _pick(ar: '$sets مجموعات × $reps تكرار', en: '$sets sets × $reps reps');
+  String get foodCategoryAll => _pick(ar: 'الكل', en: 'All');
+  String get foodCategoryHighProtein =>
+      _pick(ar: 'عالي البروتين', en: 'High Protein');
+  String get foodCategoryHighCarb =>
+      _pick(ar: 'عالي الكربوهيدرات', en: 'High Carb');
+  String get foodCategoryHealthyFats =>
+      _pick(ar: 'دهون صحية', en: 'Healthy Fats');
+  String get foodCategoryLowCalorie =>
+      _pick(ar: 'قليل السعرات', en: 'Low Calorie');
+
+  // Experience Level (Onboarding, Profile & Settings)
+  String get stepExperienceTitle =>
+      _pick(ar: 'مستوى الخبرة التدريبية', en: 'Training Experience');
+  String get stepExperienceSubtitle => _pick(
+    ar: 'اختر مستواك الحالي لنخصّص لك الشدة والتوصيات التدريبية.',
+    en: 'Select your current level so we can tailor training volume and guidance.',
+  );
+  String get experienceLevelLabel =>
+      _pick(ar: 'مستوى الخبرة', en: 'Experience Level');
+  String get experienceBeginnerTitle => _pick(ar: 'مبتدئ', en: 'Beginner');
+  String get experienceBeginnerSubtitle => _pick(
+    ar: 'جديد على تمارين القوة أو عائد بعد انقطاع.',
+    en: 'New to strength training or returning after a break.',
+  );
+  String get experienceIntermediateTitle =>
+      _pick(ar: 'متوسط', en: 'Intermediate');
+  String get experienceIntermediateSubtitle => _pick(
+    ar: 'تدريب منتظم لأكثر من 6 أشهر مع أداء صحيح.',
+    en: 'Consistent training for 6+ months with solid form.',
+  );
+  String get experienceAdvancedTitle =>
+      _pick(ar: 'محترف', en: 'Advanced / Pro');
+  String get experienceAdvancedSubtitle => _pick(
+    ar: 'متمرس يركّز على تحسين الحجم التدريبي والشدة.',
+    en: 'Experienced lifter optimizing volume and intensity.',
+  );
+
+  // Interactive 3D Muscle Map
+  String get workoutsTabMuscleMap => _pick(ar: 'العضلات', en: 'Muscles');
+  String get muscleMapFrontLabel => _pick(ar: 'أمام', en: 'Front');
+  String get muscleMapBackLabel => _pick(ar: 'خلف', en: 'Back');
+  String get showJointsLabel =>
+      _pick(ar: 'إظهار المفاصل', en: 'Show Joints');
+  String get muscleMapRotateHint => _pick(
+    ar: 'اضغط على أي عضلة على الجسم • بدّل بين أمام وخلف',
+    en: 'Tap any muscle on the diagram • Flip Front / Back',
+  );
+  String get involvedJointsLabel =>
+      _pick(ar: 'المفاصل المشاركة', en: 'Involved Joints');
+  String get muscleHistoryTitle =>
+      _pick(ar: 'سجل تدريب هذه العضلة', en: 'Training History');
+  String get notTrainedYetLabel =>
+      _pick(ar: 'لم يتم تدريبه بعد', en: 'Not trained yet');
+  String get matchingExercisesTitle =>
+      _pick(ar: 'تمارين تستهدف هذه العضلة', en: 'Matching Exercises');
+  String get trainNowShort => _pick(ar: 'تمرّن', en: 'Train');
+  String muscleLastTrainedLabel(String date) =>
+      _pick(ar: 'آخر تمرين: $date', en: 'Last trained: $date');
+  String muscleSessionsSetsSummary(int sessions, int sets) => _pick(
+    ar: '$sessions جلسات • $sets مجموعات',
+    en: '$sessions sessions • $sets sets',
+  );
+
+  // Workout Completed Summary Screen
+  String get workoutCompletedTitle =>
+      _pick(ar: 'اكتمل التمرين!', en: 'Workout Completed!');
+  String get workoutSummaryCloseTooltip =>
+      _pick(ar: 'إغلاق الملخص', en: 'Close summary');
+  String get workoutSummaryDurationLabel =>
+      _pick(ar: 'المدة', en: 'Duration');
+  String get workoutSummaryTotalVolumeLabel =>
+      _pick(ar: 'حجم التدريب', en: 'Total Volume');
+  String get workoutSummarySetsLabel =>
+      _pick(ar: 'المجموعات', en: 'Sets');
+  String get workoutSummaryPrsLabel =>
+      _pick(ar: 'الأرقام القياسية', en: 'Personal Records');
+  String newPrItemPrefix(String exerciseName) => _pick(
+    ar: 'رقم قياسي جديد: $exerciseName',
+    en: 'New PR: $exerciseName',
+  );
+  String get workoutSummaryAwesomeButton =>
+      _pick(ar: 'رائع!', en: 'Awesome!');
+  String get shareButtonLabel => _pick(ar: 'مشاركة', en: 'Share');
+  String get workoutSummaryCopiedMessage => _pick(
+    ar: 'تم نسخ ملخص التمرين إلى الحافظة',
+    en: 'Workout summary copied to clipboard',
+  );
+  String get musclesWorkedTitle =>
+      _pick(ar: 'العضلات التي مرنتها', en: 'Muscles Worked');
+  String get musclesWorkedPrimaryLegend =>
+      _pick(ar: 'أساسية', en: 'Primary');
+  String get musclesWorkedSecondaryLegend =>
+      _pick(ar: 'مساعدة', en: 'Secondary');
+  String get noMusclesMappedLabel => _pick(
+    ar: 'لم يتم تحديد مجموعات عضلية لهذه الجلسة',
+    en: 'No muscle groups mapped for this session',
+  );
+  String get lastTimeNextTimeTitle =>
+      _pick(ar: 'المرة السابقة والمرة القادمة', en: 'Last Time & Next Time');
+  String get firstTimeBadge => _pick(ar: 'أول مرة', en: 'First Time');
+  String get improvedBadge => _pick(ar: 'تقدّم', en: 'Improved');
+  String get matchedBadge => _pick(ar: 'مطابق', en: 'Matched');
+  String get lighterBadge => _pick(ar: 'أخف', en: 'Lighter');
+  String get lastTimeRowLabel =>
+      _pick(ar: 'المرة السابقة', en: 'Last Time');
+  String get todayRowLabel => _pick(ar: 'اليوم', en: 'Today');
+  String get nextTimeRowLabel =>
+      _pick(ar: 'في المرة القادمة', en: 'Next Time');
+  String get increaseTargetBadge => _pick(ar: 'زيادة', en: 'Increase');
+  String repsShortCount(int count) =>
+      _pick(ar: '$count تكرار', en: '$count reps');
+  String repsDeltaShort(int minDelta, int maxDelta) => _pick(
+    ar: '+$minDelta–$maxDelta تكرار',
+    en: '+$minDelta–$maxDelta reps',
+  );
+  String get workoutSummaryShareHeader => _pick(
+    ar: 'IRON COACH — اكتمل التمرين!',
+    en: 'IRON COACH — Workout Completed!',
+  );
+  String get workoutSummaryShareNotesLabel =>
+      _pick(ar: 'ملاحظات', en: 'Notes');
+  String get workoutSummarySharePrsHeader =>
+      _pick(ar: 'الأرقام القياسية الجديدة', en: 'New Personal Records');
+  String get workoutSummaryShareExercisesHeader =>
+      _pick(ar: 'التمارين', en: 'Exercises');
+
+  // Weekly Workout Plan & Schedule Manager
+  String get workoutsTabPlan => _pick(ar: 'الخطة', en: 'Plan');
+  String get scheduleModeFixedWeek =>
+      _pick(ar: 'الأسبوع الثابت', en: 'Fixed Week');
+  String get scheduleModeRotation => _pick(ar: 'التناوب', en: 'Rotation');
+  String get scheduleModeFixedHelper => _pick(
+    ar: 'كل تمرين مرتبط بيوم محدد من الأسبوع (الاثنين–الأحد).',
+    en: 'Each routine stays anchored to its fixed weekday (Mon–Sun).',
+  );
+  String get scheduleModeRotationHelper => _pick(
+    ar: 'تدور الحصص بالترتيب يوماً بعد يوم بغض النظر عن اسم اليوم.',
+    en: 'Workouts cycle in order session-by-session regardless of weekday.',
+  );
+  String get tapToPlanLabel =>
+      _pick(ar: 'اضغط لتخطيط شيء', en: 'Tap to plan');
+  String get startWorkoutShort =>
+      _pick(ar: 'ابدأ التمرين', en: 'Start Workout');
+  String planExercisesCount(int count) => _pick(
+    ar: count == 1 ? 'تمرين واحد' : '$count تمارين',
+    en: count == 1 ? '1 exercise' : '$count exercises',
+  );
+  String get programsButtonLabel => _pick(ar: 'البرامج', en: 'Programs');
+  String get planOptionsButtonLabel =>
+      _pick(ar: 'خيارات الخطة', en: 'Plan Options');
+  String get programsSheetTitle =>
+      _pick(ar: 'برامج أسبوعية جاهزة', en: 'Ready-Made Weekly Programs');
+  String get programsSheetSubtitle => _pick(
+    ar: 'اختر برنامجاً لتعبئة جدول الأسبوع بضغطة واحدة، ويمكنك تعديله بحرية بعدها.',
+    en: 'Pick a program to auto-fill all 7 days in one tap. Every day stays editable.',
+  );
+  String programDaysPerWeekBadge(int days) =>
+      _pick(ar: '$days أيام/أسبوع', en: '$days days/wk');
+  String programAppliedMessage(String title) =>
+      _pick(ar: 'تم تطبيق برنامج "$title"', en: 'Applied "$title"');
+  String get assignRoutineTitle =>
+      _pick(ar: 'تعيين روتين لليوم', en: 'Assign Routine');
+  String get customRoutinesSectionTitle =>
+      _pick(ar: 'روتيناتي المخصصة', en: 'My Custom Routines');
+  String get starterRoutinesSectionTitle =>
+      _pick(ar: 'روتينات جاهزة', en: 'Starter Routines');
+  String get swapWithDayAction =>
+      _pick(ar: 'تبديل مع يوم آخر', en: 'Swap with another day');
+  String get swapDayPickerTitle =>
+      _pick(ar: 'اختر اليوم للتبديل معه', en: 'Swap with which day?');
+  String daysSwappedMessage(String dayA, String dayB) =>
+      _pick(ar: 'تم تبديل $dayA مع $dayB', en: 'Swapped $dayA & $dayB');
+  String get markAsRestDayAction =>
+      _pick(ar: 'تعيين كيوم راحة', en: 'Mark as Rest Day');
+  String get exportPlanOptionTitle =>
+      _pick(ar: 'تصدير ملف الخطة', en: 'Export Plan File');
+  String get exportPlanOptionSubtitle => _pick(
+    ar: 'نسخ هيكل الخطة والروتينات بصيغة JSON بدون بيانات شخصية',
+    en: 'Copy plan structure & routines as clean JSON (no personal logs)',
+  );
+  String get exportPlanCopiedMessage => _pick(
+    ar: 'تم نسخ ملف الخطة (JSON) إلى الحافظة',
+    en: 'Plan JSON copied to clipboard',
+  );
+  String get importPlanOptionTitle =>
+      _pick(ar: 'استيراد ملف خطة', en: 'Import Plan File');
+  String get importPlanOptionSubtitle => _pick(
+    ar: 'لصق ملف خطة JSON لتحميل جدول جاهز أو نسخة احتياطية',
+    en: 'Paste an Iron Coach plan JSON to load a shared or backup schedule',
+  );
+  String get importPlanDialogTitle =>
+      _pick(ar: 'استيراد خطة (JSON)', en: 'Import Plan (JSON)');
+  String get importPlanInputHint => _pick(
+    ar: 'الصق محتوى JSON للخطة هنا...',
+    en: 'Paste exported Iron Coach plan JSON here...',
+  );
+  String get importPlanAction => _pick(ar: 'استيراد', en: 'Import');
+  String get importPlanInvalidError => _pick(
+    ar: 'صيغة JSON غير صالحة أو لا تطابق هيكل خطة Iron Coach.',
+    en: 'Invalid JSON format or unrecognized Iron Coach plan structure.',
+  );
+  String get importPlanSuccessMessage =>
+      _pick(ar: 'تم استيراد الخطة وتطبيقها بنجاح', en: 'Plan imported successfully');
+  String get printPdfOptionTitle =>
+      _pick(ar: 'طباعة / حفظ كملف PDF', en: 'Print / Save as PDF');
+  String get printPdfOptionSubtitle => _pick(
+    ar: 'توليد ملخص PDF منسق للجدول الأسبوعي والتمارين',
+    en: 'Generate a formatted PDF of your weekly schedule & exercises',
+  );
+  String get pdfExportErrorMessage => _pick(
+    ar: 'تعذّر إنشاء ملف PDF حالياً. حاول مرة أخرى.',
+    en: 'Could not generate PDF right now. Please try again.',
+  );
+  String get routineFromWorkoutOptionTitle =>
+      _pick(ar: 'روتين من تمرين سابق', en: 'Routine from Previous Workout');
+  String get routineFromWorkoutOptionSubtitle => _pick(
+    ar: 'حوّل أي جلسة من سجلك إلى روتين قابل للتعيين في الأسبوع',
+    en: 'Turn any past session from your history into a reusable routine',
+  );
+  String get pickPastWorkoutTitle =>
+      _pick(ar: 'اختر تمريناً سابقاً', en: 'Select a Past Workout');
+  String get noPastWorkoutsForRoutine => _pick(
+    ar: 'لا توجد تمارين مسجلة في السجل بعد لتحويلها إلى روتين.',
+    en: 'No past workouts found in your history yet.',
+  );
+  String get routineNameInputLabel =>
+      _pick(ar: 'اسم الروتين الجديد', en: 'New Routine Name');
+  String get routineNameInputHint =>
+      _pick(ar: 'مثال: يوم الصدر والذراعين', en: 'e.g. Heavy Push Custom');
+  String get routineNameRequiredError =>
+      _pick(ar: 'يرجى إدخال اسم الروتين.', en: 'Please enter a routine name.');
+  String get saveRoutineAction => _pick(ar: 'حفظ الروتين', en: 'Save Routine');
+  String routineSavedMessage(String name) =>
+      _pick(ar: 'تم حفظ الروتين "$name"', en: 'Saved routine "$name"');
+  String get customBadgeLabel => _pick(ar: 'مخصص', en: 'Custom');
+  String get deleteCustomRoutineTooltip =>
+      _pick(ar: 'حذف الروتين المخصص', en: 'Delete custom routine');
 
   static String _titleCase(String value) {
     return value

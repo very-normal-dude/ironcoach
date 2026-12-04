@@ -119,7 +119,7 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
             ],
           ),
         ),
-        _FilterChipStrip(
+        ExerciseFilterChipStrip(
           items: <({String? key, String label})>[
             (key: null, label: strings.allMusclesFilter),
             for (final muscle in kExerciseMuscleFilters)
@@ -129,7 +129,7 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
           onSelect: notifier.toggleMuscle,
         ),
         const SizedBox(height: 8),
-        _FilterChipStrip(
+        ExerciseFilterChipStrip(
           items: <({String? key, String label})>[
             (key: null, label: strings.allEquipmentFilter),
             for (final equipment in kExerciseEquipmentFilters)
@@ -398,6 +398,7 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
       onRefresh: notifier.refresh,
       child: ListView.separated(
         controller: _scrollController,
+        cacheExtent: 320,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         itemCount: state.items.length + (state.isLoadingMore ? 1 : 0),
@@ -419,76 +420,6 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
             onToggleFavorite: () => _toggleFavorite(exercise, strings),
             onTap: () =>
                 context.push(AppRoutes.exerciseDetailPath(exercise.id)),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _FilterChipStrip extends StatelessWidget {
-  const _FilterChipStrip({
-    required this.items,
-    required this.selectedKey,
-    required this.onSelect,
-  });
-
-  final List<({String? key, String label})> items;
-  final String? selectedKey;
-  final ValueChanged<String?> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 38,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: items.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final item = items[index];
-          final isSelected = selectedKey == item.key;
-
-          return IronTactile(
-            pressedScale: 0.95,
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () => onSelect(item.key),
-                borderRadius: BorderRadius.circular(999),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.kiwiLime.withValues(alpha: 0.16)
-                        : AppColors.charcoal,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: isSelected
-                          ? AppColors.kiwiLime
-                          : AppColors.subtleBorder,
-                    ),
-                  ),
-                  child: Text(
-                    item.label,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: isSelected
-                          ? AppColors.kiwiLime
-                          : AppColors.offWhite,
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ),
-            ),
           );
         },
       ),

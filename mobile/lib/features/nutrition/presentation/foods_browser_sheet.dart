@@ -97,6 +97,9 @@ class FoodPickerSheet extends ConsumerWidget {
   }
 }
 
+/// Client-side macro/calorie category filters for [FoodsBrowserContent].
+enum FoodCategoryFilter { all, highProtein, highCarb, healthyFats, lowCalorie }
+
 /// Shared searchable, filterable, paginated food browser body (`GET /foods`).
 class FoodsBrowserContent extends ConsumerStatefulWidget {
   const FoodsBrowserContent({super.key, required this.onSelectFood});
@@ -111,6 +114,7 @@ class FoodsBrowserContent extends ConsumerStatefulWidget {
 class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
   late final TextEditingController _searchController;
   late final ScrollController _scrollController;
+  FoodCategoryFilter _selectedCategory = FoodCategoryFilter.all;
 
   @override
   void initState() {
@@ -135,6 +139,34 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
     if (position.pixels >= position.maxScrollExtent - 240) {
       ref.read(foodsBrowserProvider.notifier).loadMore();
     }
+  }
+
+  bool _matchesCategory(Food food, FoodCategoryFilter category) {
+    return switch (category) {
+      FoodCategoryFilter.all => true,
+      FoodCategoryFilter.highProtein =>
+        food.proteinG >= 15 ||
+            (food.calories > 0 &&
+                (food.proteinG * 4) / food.calories >= 0.28 &&
+                food.proteinG >= 8),
+      FoodCategoryFilter.highCarb =>
+        food.carbsG >= 20 &&
+            (food.calories <= 0 || (food.carbsG * 4) / food.calories >= 0.45),
+      FoodCategoryFilter.healthyFats =>
+        food.fatG >= 10 &&
+            (food.calories <= 0 || (food.fatG * 9) / food.calories >= 0.40),
+      FoodCategoryFilter.lowCalorie => food.calories <= 100,
+    };
+  }
+
+  String _categoryLabel(FoodCategoryFilter category, AppStrings strings) {
+    return switch (category) {
+      FoodCategoryFilter.all => strings.foodCategoryAll,
+      FoodCategoryFilter.highProtein => strings.foodCategoryHighProtein,
+      FoodCategoryFilter.highCarb => strings.foodCategoryHighCarb,
+      FoodCategoryFilter.healthyFats => strings.foodCategoryHealthyFats,
+      FoodCategoryFilter.lowCalorie => strings.foodCategoryLowCalorie,
+    };
   }
 
   @override
@@ -210,6 +242,59 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
             ],
           ),
         ),
+        SizedBox(
+          height: 36,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: FoodCategoryFilter.values.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final category = FoodCategoryFilter.values[index];
+              final selected = _selectedCategory == category;
+              return IronTactile(
+                pressedScale: 0.95,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => setState(() => _selectedCategory = category),
+                    borderRadius: BorderRadius.circular(999),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 13,
+                        vertical: 7,
+                      ),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? AppColors.kiwiLime.withValues(alpha: 0.16)
+                            : AppColors.charcoal,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: selected
+                              ? AppColors.kiwiLime
+                              : AppColors.subtleBorder,
+                        ),
+                      ),
+                      child: Text(
+                        _categoryLabel(category, strings),
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: selected
+                              ? AppColors.kiwiLime
+                              : AppColors.offWhite,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 10),
         Expanded(child: _buildBody(context, strings, browserState, notifier)),
       ],
     );
@@ -253,7 +338,16 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
       );
     }
 
-    if (state.items.isEmpty) {
+    final filteredItems = _selectedCategory == FoodCategoryFilter.all
+        ? state.items
+        : state.items
+              .where((food) => _matchesCategory(food, _selectedCategory))
+              .toList(growable: false);
+
+    if (filteredItems.isEmpty) {
+      final hasAnyFilter =
+          state.hasActiveFilters ||
+          _selectedCategory != FoodCategoryFilter.all;
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
@@ -282,13 +376,14 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
                     color: AppColors.secondaryGray,
                   ),
                 ),
-                if (state.hasActiveFilters) ...[
+                if (hasAnyFilter) ...[
                   const SizedBox(height: 16),
                   IronButton(
                     label: strings.clearFilters,
                     variant: IronButtonVariant.secondary,
                     onPressed: () {
                       _searchController.clear();
+                      setState(() => _selectedCategory = FoodCategoryFilter.all);
                       notifier.clearFilters();
                     },
                   ),
@@ -309,10 +404,11 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         itemCount:
-            state.items.length + (state.isLoadingMore || state.hasMore ? 1 : 0),
+            filteredItems.length +
+            (state.isLoadingMore || state.hasMore ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
-          if (index >= state.items.length) {
+          if (index >= filteredItems.length) {
             if (state.isLoadingMore) {
               return const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
@@ -327,7 +423,7 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
             );
           }
 
-          final food = state.items[index];
+          final food = filteredItems[index];
           return FoodListTileCard(
             food: food,
             strings: strings,

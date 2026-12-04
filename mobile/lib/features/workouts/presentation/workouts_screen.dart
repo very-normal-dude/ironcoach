@@ -18,10 +18,12 @@ import '../../auth/application/auth_provider.dart';
 import '../../home/application/home_tour_provider.dart';
 import '../application/active_workout_provider.dart';
 import 'exercise_library_tab.dart';
+import 'muscle_map_tab.dart';
 import 'one_rm_calculator_tab.dart';
+import 'weekly_plan_tab.dart';
 import 'workout_history_tab.dart';
 
-enum _WorkoutsHubTab { history, exercises, oneRm }
+enum _WorkoutsHubTab { history, plan, exercises, muscleMap, oneRm }
 
 /// Phase 3 Workouts Hub: History, Exercise Library, 1RM Tool, and Log Workout CTA.
 class WorkoutsScreen extends ConsumerStatefulWidget {
@@ -133,10 +135,27 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                     ),
                     Expanded(
                       child: _SegmentedTabButton(
+                        label: strings.workoutsTabPlan,
+                        selected: _activeTab == _WorkoutsHubTab.plan,
+                        onTap: () =>
+                            setState(() => _activeTab = _WorkoutsHubTab.plan),
+                      ),
+                    ),
+                    Expanded(
+                      child: _SegmentedTabButton(
                         label: strings.workoutsTabExercises,
                         selected: _activeTab == _WorkoutsHubTab.exercises,
                         onTap: () => setState(
                           () => _activeTab = _WorkoutsHubTab.exercises,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: _SegmentedTabButton(
+                        label: strings.workoutsTabMuscleMap,
+                        selected: _activeTab == _WorkoutsHubTab.muscleMap,
+                        onTap: () => setState(
+                          () => _activeTab = _WorkoutsHubTab.muscleMap,
                         ),
                       ),
                     ),
@@ -165,7 +184,9 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                         () => _activeTab = _WorkoutsHubTab.exercises,
                       ),
                     ),
+                    _WorkoutsHubTab.plan => const WeeklyPlanTab(),
                     _WorkoutsHubTab.exercises => const ExerciseLibraryTab(),
+                    _WorkoutsHubTab.muscleMap => const MuscleMapTab(),
                     _WorkoutsHubTab.oneRm => const OneRmCalculatorTab(),
                   },
                 ),
@@ -261,7 +282,7 @@ class _ActiveSessionResumeBannerState
   @override
   void didUpdateWidget(covariant _ActiveSessionResumeBanner oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.session.isPaused != widget.session.isPaused) {
+    if (oldWidget.session.isRunning != widget.session.isRunning) {
       _syncTicker();
     }
   }
@@ -269,7 +290,7 @@ class _ActiveSessionResumeBannerState
   void _syncTicker() {
     _ticker?.cancel();
     _ticker = null;
-    if (!widget.session.isPaused) {
+    if (widget.session.isRunning) {
       _nowUtc = DateTime.now().toUtc();
       _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!mounted) return;
@@ -299,9 +320,10 @@ class _ActiveSessionResumeBannerState
   Widget build(BuildContext context) {
     final session = widget.session;
     final strings = widget.strings;
+    final isRunning = session.isRunning;
     final isPaused = session.isPaused;
     final elapsed = _formatDuration(session.activeElapsedAt(_nowUtc));
-    final accent = isPaused ? AppColors.electricBlue : AppColors.kiwiLime;
+    final accent = isRunning ? AppColors.kiwiLime : AppColors.electricBlue;
     final textTheme = Theme.of(context).textTheme;
 
     return IronCard(
@@ -330,9 +352,11 @@ class _ActiveSessionResumeBannerState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isPaused
-                      ? strings.activeSessionPausedBannerTitle
-                      : strings.activeSessionBannerTitle,
+                  isRunning
+                      ? strings.activeSessionBannerTitle
+                      : (isPaused
+                            ? strings.activeSessionPausedBannerTitle
+                            : strings.activeSessionReadyBannerTitle),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.labelLarge?.copyWith(
