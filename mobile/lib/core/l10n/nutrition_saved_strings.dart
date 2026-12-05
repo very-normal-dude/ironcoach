@@ -6,6 +6,33 @@ import 'nutrition_preview_strings.dart';
 
 extension NutritionSavedStrings on AppStrings {
   String _s(String en, String ar) => isArabic ? ar : en;
+  String get discussNutrition =>
+      _s('Discuss with AI', 'ناقش مع الذكاء الاصطناعي');
+  String get authoritativeNutrition =>
+      _s('Saved ANES result', 'نتيجة نظام التغذية المحفوظة');
+  String get explanationLabel => _s('AI explanation', 'تفسير الذكاء الاصطناعي');
+  String get explanationHelp => _s(
+    'Use the saved ANES result as your reference. AI explanations can be wrong.',
+    'ارجع إلى نتيجة نظام التغذية المحفوظة. قد يخطئ الذكاء الاصطناعي في تفسيرها.',
+  );
+  String get discussionDisclosure => _s(
+    'Sending shares this saved estimate, applicable ranges, rules, versions, uncertainty and dates with the configured external AI provider, along with your question and the last exchange here. Keep identifying or medical details out of your question. The provider may retain messages after you delete the local recommendation.',
+    'عند الإرسال تُشارَك مع مزوّد الذكاء الاصطناعي الخارجي بيانات هذا التقدير المحفوظ ونطاقاته وقواعده وإصداراته ودرجة الثقة والتواريخ، إضافةً إلى سؤالك وآخر سؤال وجواب هنا. تجنّب إدخال معلومات طبية أو تفاصيل تكشف هويتك. قد يحتفظ المزوّد بالرسائل بعد حذف التوصية محلياً.',
+  );
+  String get consentToShare => _s(
+    'I agree to share for this question',
+    'أوافق على المشاركة لهذا السؤال',
+  );
+  String get shareAndSend => _s('Share and send', 'مشاركة وإرسال');
+  String get discussionQuestion => _s('Your question', 'سؤالك');
+  String get discussionOffline => _s(
+    'The AI explanation service is unavailable.',
+    'خدمة التفسير بالذكاء الاصطناعي غير متاحة.',
+  );
+  String get discussionUnavailable => _s(
+    'This saved recommendation is unavailable for this account.',
+    'هذه التوصية المحفوظة غير متاحة لهذا الحساب.',
+  );
   String get historyTitle =>
       _s('Saved nutrition previews', 'تقديرات التغذية المحفوظة');
   String get savePreview => _s('Save this preview', 'حفظ هذا التقدير');

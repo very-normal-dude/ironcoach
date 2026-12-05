@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -118,7 +120,40 @@ class AiCoachRepository {
       queryParameters: <String, dynamic>{'lang': normalizedLang},
       data: payload,
     );
-    final data = response.data;
+    return _parseReply(response.data);
+  }
+
+  Future<ChatReply> discussNutrition({
+    required int accountId,
+    required int recordId,
+    required bool consent,
+    required String message,
+    required List<ChatTurn> history,
+    required String lang,
+  }) async {
+    if (!consent || message.trim().isEmpty) {
+      throw const ApiException(
+        message: 'Consent and a question are required',
+        statusCode: 422,
+      );
+    }
+    final lastExchange = history.length <= 2
+        ? history
+        : history.sublist(history.length - 2);
+    final response = await _client.post<Map<String, dynamic>>(
+      '/chat/nutrition/$recordId',
+      options: Options(headers: {'X-IronCoach-Account': accountId}),
+      queryParameters: {'lang': lang},
+      data: {
+        'message': _clampContent(message.trim()),
+        'consent': consent,
+        'history': _sanitizeTurns(lastExchange).map((t) => t.toJson()).toList(),
+      },
+    );
+    return _parseReply(response.data);
+  }
+
+  ChatReply _parseReply(Map<String, dynamic>? data) {
     if (data == null) {
       throw const ApiException(
         message: 'Empty AI response',

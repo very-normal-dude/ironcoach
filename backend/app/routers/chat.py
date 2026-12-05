@@ -2,7 +2,8 @@ import re
 from typing import Literal
 from unicodedata import category
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
@@ -10,6 +11,9 @@ from app import models, schemas
 from app.database import get_db
 from app.deps import get_current_user
 from app.services import ai_limits, coach, llm
+from app.routers.nutrition_history import Account, Database
+from app.routers.nutrition_recommendations import owned_record
+from app.services.intelligence.nutrition_explanation import explanation_prompt
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -194,7 +198,6 @@ def complete_chat(
     user: models.User,
     db: Session,
 ) -> str:
-    ai_limits.count_request(user.id)
     if summary is None:
         prompt = coach.system_prompt(lang, coach.build_user_summary(user, db))
     else:
@@ -208,7 +211,37 @@ def complete_chat(
     messages = [{"role": "system", "content": prompt}]
     messages += history
     messages.append({"role": "user", "content": message})
+    return provider_reply(user.id, messages)
+
+
+def provider_reply(user_id, messages):
+    ai_limits.count_request(user_id)
     try:
         return llm.complete(messages, max_tokens=700)
     except llm.LLMError as error:
         raise HTTPException(status_code=error.status_code, detail=error.message)
+
+
+class NutritionDiscussionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    consent: StrictBool
+    message: schemas.ChatText
+    history: list[schemas.ChatTurn] = Field(default_factory=list, max_length=2)
+
+
+@router.post("/nutrition/{record_id}", response_model=schemas.ChatOut, response_model_exclude_unset=True)
+def discuss_nutrition(record_id: int, data: NutritionDiscussionRequest, user: Account,
+                      db: Database, response: Response, lang: ChatLanguage = Query(default="auto")):
+    """Explain one owned saved ANES result after consent. This discussion is transient."""
+    response.headers["Cache-Control"] = "no-store"
+    if not data.consent:
+        raise HTTPException(422, "Consent required for external explanation")
+    row = owned_record(db, user.id, record_id)
+    if not llm.is_configured():
+        arabic = lang == "ar" or (lang == "auto" and re.search(r"[\u0621-\u064A]", data.message))
+        reply = coach.MOCK_CHAT_REPLY_AR if arabic else coach.MOCK_CHAT_REPLY
+        return schemas.ChatOut(reply=reply, is_mock=True)
+    messages = [{"role": "system", "content": explanation_prompt(row, lang)}]
+    messages.extend(turn.model_dump() for turn in data.history)
+    messages.append({"role": "user", "content": data.message})
+    return schemas.ChatOut(reply=provider_reply(user.id, messages), is_mock=False)

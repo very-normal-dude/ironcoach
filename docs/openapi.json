@@ -1841,6 +1841,95 @@
         }
       }
     },
+    "/chat/nutrition/{record_id}": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Discuss Nutrition",
+        "description": "Explain one owned saved ANES result after consent. This discussion is transient.",
+        "operationId": "discuss_nutrition_chat_nutrition__record_id__post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Record Id"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en",
+                "ar",
+                "auto"
+              ],
+              "type": "string",
+              "default": "auto",
+              "title": "Lang"
+            }
+          },
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NutritionDiscussionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/intelligence/training/{exercise_id}": {
       "post": {
         "tags": [
@@ -5206,6 +5295,35 @@
           "meals"
         ],
         "title": "NutritionDay"
+      },
+      "NutritionDiscussionRequest": {
+        "properties": {
+          "consent": {
+            "type": "boolean",
+            "title": "Consent"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ChatTurn"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "title": "History"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "consent",
+          "message"
+        ],
+        "title": "NutritionDiscussionRequest"
       },
       "NutritionFeedback": {
         "properties": {

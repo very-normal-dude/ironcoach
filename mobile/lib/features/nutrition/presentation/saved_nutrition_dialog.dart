@@ -7,6 +7,7 @@ import '../../../core/l10n/nutrition_saved_strings.dart';
 import '../../../data/models/nutrition_preview.dart';
 import '../../../data/repositories/nutrition_preview_repository.dart';
 import '../../auth/application/auth_provider.dart';
+import 'nutrition_discussion_dialog.dart';
 
 class SavedNutritionDialog extends ConsumerStatefulWidget {
   const SavedNutritionDialog({super.key, required this.userId});
@@ -151,6 +152,20 @@ class _SavedNutritionState extends ConsumerState<SavedNutritionDialog> {
                                         ),
                                       ),
                                     ),
+                                TextButton.icon(
+                                  icon: const Icon(Icons.chat_outlined),
+                                  label: Text(strings.discussNutrition),
+                                  onPressed: _busy
+                                      ? null
+                                      : () => showDialog<void>(
+                                          context: context,
+                                          builder: (_) =>
+                                              NutritionDiscussionDialog(
+                                                record: row,
+                                                accountId: widget.userId,
+                                              ),
+                                        ),
+                                ),
                                 IconButton(
                                   tooltip: strings.delete,
                                   icon: const Icon(Icons.delete_outline),

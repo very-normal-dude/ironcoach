@@ -28,6 +28,7 @@ Future<void> _pumpNutrition(
   required List<RequestOptions> previews,
   required Map<String, Object?> result,
   Object? Function(RequestOptions)? onHistory,
+  void Function(RequestOptions, RequestInterceptorHandler)? onDiscussion,
   String? receipt,
 }) async {
   tester.view.physicalSize = const Size(800, 1200);
@@ -44,6 +45,11 @@ Future<void> _pumpNutrition(
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) {
+        if (options.path.startsWith('/chat/nutrition/') &&
+            onDiscussion != null) {
+          onDiscussion(options, handler);
+          return;
+        }
         final date = options.queryParameters['date'];
         if (options.path == _endpoint ||
             options.path.endsWith('/adaptive-estimate') ||
@@ -119,6 +125,121 @@ Future<void> _select(WidgetTester tester, int index, String option) async {
 
 void main() {
   for (final language in ['en', 'ar']) {
+    testWidgets('consented nutrition explanation in $language', (tester) async {
+      final ar = language == 'ar';
+      final requests = <RequestOptions>[];
+      final record = {
+        'id': 7,
+        'created_at': '2026-12-05T10:00:00Z',
+        'previewed_at': '2026-12-05T09:59:00Z',
+        'feedback': null,
+        'snapshot': {
+          'kind': 'initial',
+          'source': 'initial',
+          'initial_kcal': 2167,
+          'initial_model_rmse_kcal': 246,
+          'rule_codes': {'initial': 'NASEM_2023_ADULT_EER'},
+        },
+      };
+      await _pumpNutrition(
+        tester,
+        language: language,
+        previews: [],
+        result: {},
+        onHistory: (_) => [record],
+        onDiscussion: (request, handler) {
+          requests.add(request);
+          if (requests.length == 1) {
+            handler.resolve(
+              Response(
+                requestOptions: request,
+                statusCode: 200,
+                data: {'reply': 'Explanation text', 'is_mock': ar},
+              ),
+            );
+          } else {
+            handler.reject(
+              DioException(
+                requestOptions: request,
+                type: DioExceptionType.badResponse,
+                response: Response(
+                  requestOptions: request,
+                  statusCode: requests.length == 2 ? 429 : 404,
+                ),
+              ),
+            );
+          }
+        },
+      );
+      Future<void> tap(Finder finder) async {
+        await tester.ensureVisible(finder);
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(
+        find
+            .text(ar ? 'تقديرات التغذية المحفوظة' : 'Saved nutrition previews')
+            .last,
+      );
+      await tap(
+        find.text(ar ? 'ناقش مع الذكاء الاصطناعي' : 'Discuss with AI').last,
+      );
+      expect(
+        find.text(ar ? 'نتيجة نظام التغذية المحفوظة' : 'Saved ANES result'),
+        findsOneWidget,
+      );
+      final send = find.widgetWithText(
+        FilledButton,
+        ar ? 'مشاركة وإرسال' : 'Share and send',
+      );
+      final field = find.byType(TextField).last;
+      await tester.enterText(field, 'Why?');
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
+      expect(requests, isEmpty);
+      final consent = find.byType(CheckboxListTile).last;
+      await tap(consent);
+      await tap(send);
+      expect(requests.single.path, '/chat/nutrition/7');
+      expect(requests.single.headers['X-IronCoach-Account'], 42);
+      expect(requests.single.data, {
+        'consent': true,
+        'message': 'Why?',
+        'history': [],
+      });
+      expect(
+        find.text(
+          ar ? 'خدمة التفسير بالذكاء الاصطناعي غير متاحة.' : 'Explanation text',
+        ),
+        findsOneWidget,
+      );
+      await tester.enterText(field, 'Explain further');
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
+      await tap(consent);
+      await tap(send);
+      expect(requests.last.data['history'], ar ? isEmpty : hasLength(2));
+      expect(
+        find.textContaining(
+          ar ? 'تم بلوغ الحد اليومي' : 'Daily AI allowance reached',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
+      await tap(consent);
+      await tap(send);
+      expect(
+        find.text(
+          ar
+              ? 'هذه التوصية المحفوظة غير متاحة لهذا الحساب.'
+              : 'This saved recommendation is unavailable for this account.',
+        ),
+        findsOneWidget,
+      );
+      expect(send, findsNothing);
+    });
+
     testWidgets('save, review, give feedback and delete in $language', (
       tester,
     ) async {

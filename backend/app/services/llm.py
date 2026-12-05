@@ -55,7 +55,7 @@ def complete(messages: list[dict], temperature: float = 0.4, max_tokens: int = 7
 
     status = response.status_code
     if status >= 400:
-        logger.warning("AI provider returned HTTP %s: %s", status, response.text[:300])
+        logger.warning("AI provider returned HTTP %s", status)
     if status in (401, 403):
         raise LLMError("The AI provider rejected the request. Check LLM_API_KEY and LLM_MODEL.", 502)
     if status == 404:
