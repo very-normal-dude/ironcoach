@@ -1,7 +1,141 @@
+import 'package:intl/intl.dart';
+
+import '../../data/models/nutrition_preview.dart';
 import 'app_strings.dart';
 
 extension NutritionPreviewStrings on AppStrings {
   String _preview(String en, String ar) => isArabic ? ar : en;
+
+  String get macroOption => _preview(
+    'Preview daily macronutrient ranges',
+    'عرض نطاقات المغذيات الكبرى اليومية',
+  );
+  String get macroGoal => _preview('Current goal', 'الهدف الحالي');
+  String get trainingQuestion => _preview(
+    'Do you regularly do resistance training?',
+    'هل تمارس تمارين المقاومة بانتظام؟',
+  );
+
+  String macroFeedback(MacroPreview result) {
+    if (result.readings.isEmpty) {
+      return switch (result.code) {
+        'CONTEXT_REQUIRED' => _preview(
+          'Select your goal and confirm your resistance training to see ranges.',
+          'حدّد هدفك وأجب عن سؤال تمارين المقاومة لعرض النطاقات.',
+        ),
+        'NO_FEASIBLE_SPLIT' => _preview(
+          'The weight-based ranges do not fit your maintenance energy estimate.',
+          'لا تتوافق النطاقات المحسوبة حسب وزنك مع تقدير طاقة الحفاظ على الوزن.',
+        ),
+        _ => previewUnavailable,
+      };
+    }
+    final format = NumberFormat.decimalPattern(langCode);
+    final energy = format.format(result.energy);
+    final count = format.format(result.days);
+    final labels = {
+      'protein_g': proteinLabel,
+      'carbs_g': carbsLabel,
+      'fat_g': fatLabel,
+    };
+    final source = result.source == 'adaptive'
+        ? _preview('the history-based estimate', 'التقدير المستند إلى سجلاتك')
+        : _preview('the initial equation', 'المعادلة الأولية');
+    final lines = [
+      _preview(
+        'Daily ranges at $energy kcal from $source. Individual needs and reported portions can vary.',
+        'نطاقات يومية على أساس $energy سعرة من $source. قد تختلف الاحتياجات الفردية ودقّة الحصص المسجّلة.',
+      ),
+      switch (result.code) {
+        'STRENGTH_GOAL_RANGE' => _preview(
+          'The protein range accounts for your resistance training and muscle or strength goal.',
+          'يراعي نطاق البروتين تمارين المقاومة وهدفك في بناء العضلات أو زيادة القوة.',
+        ),
+        'TRAINING_RANGE' => _preview(
+          'The protein range accounts for your regular resistance training.',
+          'يراعي نطاق البروتين ممارستك المنتظمة لتمارين المقاومة.',
+        ),
+        _ => _preview(
+          'The protein range uses the adult reference intake and your bodyweight.',
+          'يعتمد نطاق البروتين على المدخول المرجعي للبالغين ووزن جسمك.',
+        ),
+      },
+      _preview(
+        'The example amounts together match maintenance energy.',
+        'تتوافق كميات المثال مجتمعةً مع طاقة الحفاظ على الوزن.',
+      ),
+      if (result.days == 0)
+        _preview(
+          'No usable confirmed days in the past 14 finished days.',
+          'لا توجد أيام مؤكدة وصالحة للمقارنة خلال الأيام الأربعة عشر الماضية.',
+        )
+      else
+        _preview(
+          'Recorded medians use $count complete, usable days from the last 14 finished days.',
+          'حُسب وسيط المدخول المسجّل من $count يوم مكتمل وصالح من آخر ١٤ يوماً منتهياً.',
+        ),
+    ];
+    for (final entry in result.readings.entries) {
+      final r = entry.value;
+      final range = '${format.format(r.low)}–${format.format(r.high)}';
+      final example = format.format(r.example);
+      final label = labels[entry.key]!;
+      lines.add(
+        _preview(
+          '$label $range g/day (example $example g)',
+          '$label $range غ/يوم (مثال $example غ)',
+        ),
+      );
+      if (r.median != null) {
+        final recorded = format.format(r.median);
+        final pattern = switch (r.pattern) {
+          'below' => _preview(
+            'consistently below range',
+            'أقل من النطاق باستمرار',
+          ),
+          'above' => _preview(
+            'consistently above range',
+            'أعلى من النطاق باستمرار',
+          ),
+          'within' => _preview(
+            'consistently within range',
+            'ضمن النطاق باستمرار',
+          ),
+          'mixed' => _preview('mixed pattern', 'نمط متباين'),
+          _ => _preview('pattern unavailable', 'النمط غير متاح'),
+        };
+        lines.add(
+          _preview(
+            'Recorded $recorded g/day · $pattern',
+            'المسجّل $recorded غ/يوم · $pattern',
+          ),
+        );
+      }
+    }
+    if (result.historyCode == 'HISTORY_SPARSE') {
+      lines.add(
+        _preview(
+          'A pattern needs at least five complete days in each week.',
+          'لتقييم النمط يلزم تسجيل خمسة أيام مكتملة على الأقل في كل أسبوع.',
+        ),
+      );
+    } else if (result.historyCode == 'INTAKE_REVIEW') {
+      lines.add(
+        _preview(
+          'Some confirmed days differ substantially from estimated maintenance. Review the portions before interpreting a pattern.',
+          'يختلف المدخول في بعض الأيام المؤكدة كثيراً عن طاقة الحفاظ المقدّرة. راجع الحصص قبل تفسير النمط.',
+        ),
+      );
+    } else if (result.historyCode == 'LABEL_ENERGY_MISMATCH') {
+      lines.add(
+        _preview(
+          'Some confirmed food totals have inconsistent energy and nutrient values. A pattern is unavailable.',
+          'تتعارض قيم الطاقة والمغذيات في بعض الأيام المؤكدة، لذلك يتعذّر تقييم النمط.',
+        ),
+      );
+    }
+    return lines.join('\n');
+  }
 
   String get initialLabel =>
       _preview('Initial equation estimate', 'التقدير الأولي بالمعادلة');

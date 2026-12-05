@@ -44,11 +44,13 @@ Future<void> _pumpNutrition(
       onRequest: (options, handler) {
         final date = options.queryParameters['date'];
         if (options.path == _endpoint ||
-            options.path.endsWith('/adaptive-estimate')) {
+            options.path.endsWith('/adaptive-estimate') ||
+            options.path.endsWith('/macronutrients')) {
           previews.add(options);
         }
         final data = switch (options.path) {
           '/intelligence/nutrition/adaptive-estimate' => result,
+          '/intelligence/nutrition/macronutrients' => result,
           _endpoint => result,
           '/water' => {
             'date': date,
@@ -97,6 +99,83 @@ Future<void> _select(WidgetTester tester, int index, String option) async {
 }
 
 void main() {
+  for (final language in ['en', 'ar']) {
+    testWidgets('macro preview compares confirmed intake in $language', (
+      tester,
+    ) async {
+      final ar = language == 'ar';
+      final requests = <RequestOptions>[];
+      await _pumpNutrition(
+        tester,
+        language: language,
+        previews: requests,
+        result: {
+          'rule_version': '0.4.0',
+          'rule_code': 'ADULT_RANGE',
+          'source': 'initial',
+          'energy_kcal': 2167,
+          'uncertainty': 'limited',
+          'maintenance': {
+            'initial': {
+              'status': 'initial_estimate',
+              'rule_code': 'NASEM_2023_ADULT_EER',
+              'estimated_maintenance_kcal_per_day': 2167,
+              'model_rmse_kcal_per_day': 246,
+            },
+            'window_start': '2026-10-12',
+            'window_end': '2026-11-08',
+            'rule_version': '0.3.0',
+            'rule_code': 'WEIGHT_COVERAGE',
+            'uncertainty': 'unavailable',
+            'adaptive_maintenance_kcal_per_day': null,
+          },
+          'ranges': {
+            'protein_g': {'low': 56, 'high': 112, 'example': 84},
+            'carbs_g': {'low': 244, 'high': 352, 'example': 298},
+            'fat_g': {'low': 49, 'high': 84, 'example': 71},
+          },
+          'balance': {
+            'rule_code': 'HISTORY_SPARSE',
+            'usable_days': 1,
+            'nutrients': {
+              for (final k in ['protein_g', 'carbs_g', 'fat_g'])
+                k: {'median_g': 65, 'pattern': 'insufficient'},
+            },
+          },
+        },
+      );
+      await tester.tap(
+        find.text(
+          ar ? 'تقدير سعرات الحفاظ على الوزن' : 'Maintenance calorie preview',
+        ),
+      );
+      await tester.pumpAndSettle();
+      final toggle = find.byType(CheckboxListTile);
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      await _select(tester, 6, ar ? 'الحفاظ على الوزن' : 'Maintain');
+      await _select(tester, 7, ar ? 'لا' : 'No');
+      await tester.tap(find.text(ar ? 'احسب التقدير' : 'Get estimate'));
+      await tester.pumpAndSettle();
+      expect(requests.single.path, endsWith('/macronutrients'));
+      expect(requests.single.headers['X-IronCoach-Account'], 42);
+      expect(requests.single.data['goal'], 'maintain');
+      expect(requests.single.data['resistance_training'], false);
+      expect(
+        find.textContaining(ar ? 'المعادلة الأولية' : 'the initial equation'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(ar ? 'المسجّل' : 'Recorded 65'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(ar ? 'لتقييم النمط' : 'five complete days'),
+        findsOneWidget,
+      );
+    });
+  }
   testWidgets(
     'Arabic history preview explains an incomplete observation period',
     (tester) async {

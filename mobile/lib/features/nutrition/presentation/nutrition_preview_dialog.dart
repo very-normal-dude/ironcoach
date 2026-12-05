@@ -42,6 +42,9 @@ class _NutritionPreviewDialogState
   _Answer? _eatingDisorder;
   _Answer? _other;
   bool _adaptive = false;
+  bool _macros = false;
+  String? _goal;
+  _Answer? _training;
   _Answer? _stable;
   bool _loading = false;
   NutritionPreview? _result;
@@ -94,7 +97,10 @@ class _NutritionPreviewDialogState
       final result = await ref
           .read(nutritionPreviewRepositoryProvider)
           .estimate(
-            adaptiveAccount: _adaptive ? widget.userId : null,
+            includeMacros: _macros,
+            goal: _goal,
+            resistanceTraining: _training?.value,
+            adaptiveAccount: _adaptive || _macros ? widget.userId : null,
             activityStable: _stable?.value,
             age: int.tryParse(_numericText(_age)),
             heightCm: double.tryParse(_numericText(_height)),
@@ -203,7 +209,7 @@ class _NutritionPreviewDialogState
         uncertainty != null) {
       final format = NumberFormat.decimalPattern(strings.langCode);
       return [
-        if (_adaptive) strings.initialLabel,
+        if (_adaptive || _macros) strings.initialLabel,
         strings.previewResult(format.format(estimate)),
         strings.previewUncertainty(format.format(uncertainty)),
         if (_adaptive && result.period != null) result.period!,
@@ -214,6 +220,7 @@ class _NutritionPreviewDialogState
                 ? null
                 : format.format(result.adaptiveKcal),
           ),
+        if (result.macros != null) strings.macroFeedback(result.macros!),
       ].join('\n\n');
     }
     return strings.previewDecline(result.ruleCode);
@@ -318,16 +325,46 @@ class _NutritionPreviewDialogState
                     ? null
                     : (value) => _edit(() {
                         _adaptive = value;
-                        _stable = null;
+                        if (!_macros) _stable = null;
                       }),
               ),
-              if (_adaptive)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(strings.macroOption),
+                value: _macros,
+                onChanged: _loading
+                    ? null
+                    : (value) => _edit(() {
+                        _macros = value == true;
+                        _goal = null;
+                        _training = null;
+                        if (!_adaptive) _stable = null;
+                      }),
+              ),
+              if (_adaptive || _macros)
                 _question(
                   strings.stableActivityQuestion,
                   answers,
                   strings.previewAnswer,
                   (value) => _stable = value,
                 ),
+              if (_macros) ...[
+                _choice(strings.macroGoal, {
+                  for (final goal in [
+                    'maintain',
+                    'gain_strength',
+                    'build_muscle',
+                    'lose_fat',
+                  ])
+                    goal: strings.translateGoal(goal),
+                }, (value) => _goal = value),
+                _question(
+                  strings.trainingQuestion,
+                  answers,
+                  strings.previewAnswer,
+                  (value) => _training = value,
+                ),
+              ],
               if (feedback != null)
                 Semantics(liveRegion: true, child: Text(feedback)),
               if (_loading) const LinearProgressIndicator(),

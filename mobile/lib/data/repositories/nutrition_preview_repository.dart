@@ -12,6 +12,9 @@ class NutritionPreviewRepository {
   Future<NutritionPreview> estimate({
     int? adaptiveAccount,
     bool? activityStable,
+    bool includeMacros = false,
+    String? goal,
+    bool? resistanceTraining,
     required int? age,
     required double? heightCm,
     required double? weightKg,
@@ -24,6 +27,8 @@ class NutritionPreviewRepository {
     final response = await _client.post<Map<String, dynamic>>(
       adaptiveAccount == null
           ? '/intelligence/nutrition/initial-estimate'
+          : includeMacros
+          ? '/intelligence/nutrition/macronutrients'
           : '/intelligence/nutrition/adaptive-estimate',
       options: adaptiveAccount == null
           ? null
@@ -32,6 +37,10 @@ class NutritionPreviewRepository {
         if (adaptiveAccount != null) ...{
           'activity_stable': activityStable,
           'today': DateTime.now().toIso8601String().substring(0, 10),
+        },
+        if (includeMacros) ...{
+          'goal': goal,
+          'resistance_training': resistanceTraining,
         },
         'age': age,
         'height_cm': heightCm,
@@ -48,13 +57,18 @@ class NutritionPreviewRepository {
       throw const ApiException(message: 'Empty nutrition preview response');
     }
     if (adaptiveAccount != null) {
+      final maintenance = includeMacros
+          ? data['maintenance'] as Map<String, dynamic>
+          : data;
       return NutritionPreview.fromJson(
-        data['initial'] as Map<String, dynamic>,
-        period: "${data['window_start']} – ${data['window_end']}",
-        adaptiveCode: data['rule_code'] as String,
+        maintenance['initial'] as Map<String, dynamic>,
+        macros: includeMacros ? MacroPreview.fromJson(data) : null,
+        period: "${maintenance['window_start']} – ${maintenance['window_end']}",
+        adaptiveCode: maintenance['rule_code'] as String,
         adaptiveKcal:
-            data['uncertainty'] == 'limited' && data['rule_version'] == '0.3.0'
-            ? data['adaptive_maintenance_kcal_per_day'] as int?
+            maintenance['uncertainty'] == 'limited' &&
+                maintenance['rule_version'] == '0.3.0'
+            ? maintenance['adaptive_maintenance_kcal_per_day'] as int?
             : null,
       );
     }

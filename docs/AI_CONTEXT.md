@@ -122,6 +122,8 @@ Rules the app can rely on:
 
 ## 8. Status
 
+ANES Stage 4 adds an optional bilingual macronutrient preview with maintenance source, energy-matched ranges and recorded intake comparisons. [Stage 4 rules and mobile contract](ANES_STAGE4.md)
+
 ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing English and Arabic maintenance dialog. See [Stage 3](ANES_STAGE3.md) for the evidence window, abstentions, evaluation and mobile contract.
 
 - [x] ANES Stage 2 collects dated bodyweight and explicit daily food log completeness. The bilingual UI shows historical coverage. See [Stage 2 data collection](ANES_STAGE2.md).
@@ -148,6 +150,8 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-05 — Macro ranges use screened maintenance energy and explicit current training and goal inputs. Persistent patterns require usable confirmed food logs in each of two weeks. Previewing a range performs no target update.
 
 - 2026-12-05 — Only stable-weight, fully confirmed historical blocks can inform an adaptive maintenance preview. Recompute from the initial equation on each request. The result is never persisted or applied to targets.
 

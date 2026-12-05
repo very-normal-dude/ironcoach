@@ -2265,6 +2265,71 @@
         }
       }
     },
+    "/intelligence/nutrition/macronutrients": {
+      "post": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Macronutrient Preview",
+        "description": "Preview maintenance-based macro ranges and compare confirmed intake days.",
+        "operationId": "macronutrient_preview_intelligence_nutrition_macronutrients_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MacroRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MacroPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/bodyweights": {
       "get": {
         "tags": [
@@ -3049,6 +3114,62 @@
           "is_mock"
         ],
         "title": "AdviceOut"
+      },
+      "Balance": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "confirmed_days": {
+            "type": "integer",
+            "title": "Confirmed Days"
+          },
+          "usable_days": {
+            "type": "integer",
+            "title": "Usable Days"
+          },
+          "rule_code": {
+            "type": "string",
+            "enum": [
+              "HISTORY_SPARSE",
+              "LABEL_ENERGY_MISMATCH",
+              "INTAKE_REVIEW",
+              "HISTORY_ASSESSED"
+            ],
+            "title": "Rule Code"
+          },
+          "nutrients": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/IntakeComparison"
+            },
+            "propertyNames": {
+              "enum": [
+                "protein_g",
+                "carbs_g",
+                "fat_g"
+              ]
+            },
+            "type": "object",
+            "title": "Nutrients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "confirmed_days",
+          "usable_days",
+          "rule_code",
+          "nutrients"
+        ],
+        "title": "Balance"
       },
       "Body_login_auth_login_post": {
         "properties": {
@@ -3924,6 +4045,29 @@
         "title": "FoodOut",
         "description": "Nutrition values are per 100 g."
       },
+      "GramRange": {
+        "properties": {
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "example": {
+            "type": "number",
+            "title": "Example"
+          }
+        },
+        "type": "object",
+        "required": [
+          "low",
+          "high",
+          "example"
+        ],
+        "title": "GramRange"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -4107,6 +4251,31 @@
         ],
         "title": "InitialNutritionResult"
       },
+      "IntakeComparison": {
+        "properties": {
+          "median_g": {
+            "type": "number",
+            "title": "Median G"
+          },
+          "pattern": {
+            "type": "string",
+            "enum": [
+              "below",
+              "above",
+              "within",
+              "mixed",
+              "insufficient"
+            ],
+            "title": "Pattern"
+          }
+        },
+        "type": "object",
+        "required": [
+          "median_g",
+          "pattern"
+        ],
+        "title": "IntakeComparison"
+      },
       "LastSessionOut": {
         "properties": {
           "date": {
@@ -4153,6 +4322,261 @@
           "reps"
         ],
         "title": "LastSessionSet"
+      },
+      "MacroPreview": {
+        "properties": {
+          "rule_version": {
+            "type": "string",
+            "const": "0.4.0",
+            "title": "Rule Version",
+            "default": "0.4.0"
+          },
+          "maintenance": {
+            "$ref": "#/components/schemas/AdaptivePreview"
+          },
+          "rule_code": {
+            "type": "string",
+            "enum": [
+              "SCREEN_DECLINED",
+              "CONTEXT_REQUIRED",
+              "NO_FEASIBLE_SPLIT",
+              "ADULT_RANGE",
+              "TRAINING_RANGE",
+              "STRENGTH_GOAL_RANGE"
+            ],
+            "title": "Rule Code"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "adaptive",
+                  "initial"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "energy_kcal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Kcal"
+          },
+          "uncertainty": {
+            "type": "string",
+            "enum": [
+              "limited",
+              "unavailable"
+            ],
+            "title": "Uncertainty",
+            "default": "unavailable"
+          },
+          "ranges": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/GramRange"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "protein_g",
+                    "carbs_g",
+                    "fat_g"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ranges"
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Balance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "maintenance",
+          "rule_code"
+        ],
+        "title": "MacroPreview"
+      },
+      "MacroRequest": {
+        "properties": {
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 120.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 250.0,
+                "minimum": 100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 350.0,
+                "minimum": 25.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "equation_sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equation Sex"
+          },
+          "activity_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "inactive",
+                  "low_active",
+                  "active",
+                  "very_active"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Level"
+          },
+          "pregnant_or_lactating": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pregnant Or Lactating"
+          },
+          "eating_disorder_risk": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eating Disorder Risk"
+          },
+          "other_contraindication": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Contraindication"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "activity_stable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Stable"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "maintain",
+                  "gain_strength",
+                  "build_muscle",
+                  "lose_fat"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "resistance_training": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resistance Training"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "today"
+        ],
+        "title": "MacroRequest"
       },
       "Macros": {
         "properties": {
