@@ -195,6 +195,26 @@ class MealLog(Base):
 
 
 
+class NutritionRecommendation(Base):
+    __tablename__ = "nutrition_recommendations"
+    __table_args__ = (
+        Index("ix_nutrition_recommendations_user_id", "user_id", "id"),
+        UniqueConstraint("user_id", "receipt_id"),
+        CheckConstraint("feedback IN ('accepted', 'rejected')"),
+        {"sqlite_autoincrement": True},
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    receipt_id: Mapped[str] = mapped_column(String(32))
+    expires_at: Mapped[int]
+    previewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    snapshot: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    feedback: Mapped[str | None] = mapped_column(String(10))
+    feedback_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class TrainingRecommendation(Base):
     """Immutable decision snapshot; feedback never changes a workout."""
 

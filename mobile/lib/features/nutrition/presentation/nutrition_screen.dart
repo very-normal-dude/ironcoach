@@ -23,6 +23,8 @@ import '../application/nutrition_providers.dart';
 import '../application/water_providers.dart';
 import 'custom_meals_widgets.dart';
 import 'nutrition_preview_dialog.dart';
+import 'saved_nutrition_dialog.dart';
+import '../../../core/l10n/nutrition_saved_strings.dart';
 import 'nutrition_history_card.dart';
 import 'nutrition_widgets.dart';
 import 'water_card.dart';
@@ -289,6 +291,16 @@ class NutritionScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 14),
                           ],
+                          if (userId != null)
+                            TextButton.icon(
+                              onPressed: () => showDialog<void>(
+                                context: context,
+                                builder: (context) =>
+                                    SavedNutritionDialog(userId: userId),
+                              ),
+                              icon: const Icon(Icons.history),
+                              label: Text(strings.historyTitle),
+                            ),
                           AnimatedSwitcher(
                             duration: const Duration(milliseconds: 180),
                             switchInCurve: Curves.easeOutCubic,

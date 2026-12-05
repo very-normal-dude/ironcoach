@@ -65,7 +65,7 @@ def test_unversioned_current_schema_is_adopted(tmp_path):
     engine = create_engine(f"sqlite:///{path}")
     models.Base.metadata.create_all(engine)
     with closing(sqlite3.connect(path)) as db:
-        assert catalog(db) == reference_schema("v8")
+        assert catalog(db) == reference_schema(f"v{VERSION}")
         db.execute("INSERT INTO users(id,email,password_hash,created_at) VALUES (7,'x','hash','2025-01-01')")
         db.commit()
         before = records(db)
@@ -213,7 +213,7 @@ def test_v2_upgrade_preserves_user_and_training_metadata(tmp_path, version):
         assert db.execute('SELECT * FROM workout_sets').fetchone() == (4,3,2,60,8,76,0,2,'working',1,0)
         assert db.execute('SELECT count(*) FROM training_recommendations').fetchone() == (0,)
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
-        assert catalog(db) == reference_schema('v8')
+        assert catalog(db) == reference_schema(f"v{VERSION}")
     snapshot, = tmp_path.glob('*.pre-v3-*.db')
     with closing(sqlite3.connect(snapshot)) as db:
         assert records(db) == before
@@ -358,7 +358,7 @@ def test_v7_upgrade_preserves_nutrition_and_bodyweight_profile_and_backs_up(tmp_
         assert db.execute("PRAGMA user_version").fetchone() == (version,)
     with closing(sqlite3.connect(path)) as db:
         assert database_state(db) == "current"
-        assert db.execute("PRAGMA user_version").fetchone() == (8,)
+        assert db.execute("PRAGMA user_version").fetchone() == (VERSION,)
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
         for table in ("bodyweight_measurements", "bodyweight_imports", "nutrition_day_confirmations"):
             assert db.execute(f"SELECT COUNT(*) FROM {table}").fetchone() == (0,)
@@ -389,3 +389,41 @@ def test_failed_v8_upgrade_rolls_back_schema_and_keeps_v7_backup(tmp_path, monke
         with closing(sqlite3.connect(sqlite_path)) as db:
             assert catalog(db) == reference_schema("v7")
             assert db.execute("PRAGMA user_version").fetchone() == (7,)
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_v9_preserves_populated_v8_and_backup(tmp_path, monkeypatch, fail):
+    from app import migrations
+
+    path = tmp_path / "history.db"
+    with closing(sqlite3.connect(path)) as db:
+        for version in (6, 7, 8):
+            db.executescript((BACKEND / f"app/migrations/v{version}.sql").read_text())
+        db.executescript("""
+            INSERT INTO users(id,email,password_hash,created_at) VALUES (1,'test@example.org','hash','2025-01-01');
+            INSERT INTO bodyweight_measurements VALUES (1,1,'2025-01-01',72.5);
+            INSERT INTO nutrition_day_confirmations VALUES (1,'2025-01-01','incomplete','sample');
+            PRAGMA user_version=8;
+        """)
+        before = records(db)
+    engine = create_engine(f"sqlite:///{path}")
+    if fail:
+        def interrupted(db):
+            db.execute(reference_schema("v9")["nutrition_recommendations"])
+            raise RuntimeError("interrupted")
+        monkeypatch.setattr(migrations, "upgrade_v8", interrupted)
+        with pytest.raises(RuntimeError, match="interrupted"):
+            initialize_database(engine)
+    else:
+        initialize_database(engine)
+        initialize_database(engine)
+    backup, = tmp_path.glob("*.pre-v9-*.db")
+    with closing(sqlite3.connect(backup)) as db:
+        assert records(db) == before
+    with closing(sqlite3.connect(path)) as db:
+        if fail:
+            assert records(db) == before and database_state(db) == "v8"
+        else:
+            assert database_state(db) == "current"
+            assert db.execute("SELECT weight_kg FROM bodyweight_measurements").fetchone() == (72.5,)
+            assert db.execute("SELECT status FROM nutrition_day_confirmations").fetchone() == ("incomplete",)
+            assert db.execute("SELECT COUNT(*) FROM nutrition_recommendations").fetchone() == (0,)

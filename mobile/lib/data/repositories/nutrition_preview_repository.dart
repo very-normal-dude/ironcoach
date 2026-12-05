@@ -8,8 +8,46 @@ class NutritionPreviewRepository {
   const NutritionPreviewRepository(this._client);
 
   final ApiClient _client;
+  static const _history = '/intelligence/nutrition/recommendations';
+  Options _account(int id) => Options(headers: {'X-IronCoach-Account': id});
+
+  Future<void> save(int account, String receipt) async {
+    await _client.post<Map<String, dynamic>>(
+      _history,
+      data: {'receipt': receipt},
+      options: _account(account),
+    );
+  }
+
+  Future<List<SavedNutrition>> history(int account, {int? before}) async {
+    final response = await _client.get<List<dynamic>>(
+      _history,
+      options: _account(account),
+      queryParameters: {'limit': 20, 'before_id': ?before},
+    );
+    return (response.data ??
+            (throw const ApiException(message: 'Missing history')))
+        .map((item) => SavedNutrition.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<SavedNutrition> feedback(int account, int id, String choice) async {
+    final response = await _client.put<Map<String, dynamic>>(
+      '$_history/$id/feedback',
+      options: _account(account),
+      data: {'feedback': choice},
+    );
+    return SavedNutrition.fromJson(
+      response.data ?? (throw const ApiException(message: 'Missing feedback')),
+    );
+  }
+
+  Future<void> deleteSaved(int account, int id) async {
+    await _client.delete<void>('$_history/$id', options: _account(account));
+  }
 
   Future<NutritionPreview> estimate({
+    int? previewAccount,
     int? adaptiveAccount,
     bool? activityStable,
     bool includeMacros = false,
@@ -30,9 +68,13 @@ class NutritionPreviewRepository {
           : includeMacros
           ? '/intelligence/nutrition/macronutrients'
           : '/intelligence/nutrition/adaptive-estimate',
-      options: adaptiveAccount == null
+      options: (previewAccount ?? adaptiveAccount) == null
           ? null
-          : Options(headers: {'X-IronCoach-Account': adaptiveAccount}),
+          : Options(
+              headers: {
+                'X-IronCoach-Account': previewAccount ?? adaptiveAccount,
+              },
+            ),
       data: {
         if (adaptiveAccount != null) ...{
           'activity_stable': activityStable,
@@ -56,12 +98,14 @@ class NutritionPreviewRepository {
     if (data == null) {
       throw const ApiException(message: 'Empty nutrition preview response');
     }
+    final receipt = response.headers.value('X-IronCoach-Nutrition-Preview');
     if (adaptiveAccount != null) {
       final maintenance = includeMacros
           ? data['maintenance'] as Map<String, dynamic>
           : data;
       return NutritionPreview.fromJson(
         maintenance['initial'] as Map<String, dynamic>,
+        receipt: receipt,
         macros: includeMacros ? MacroPreview.fromJson(data) : null,
         period: "${maintenance['window_start']} – ${maintenance['window_end']}",
         adaptiveCode: maintenance['rule_code'] as String,
@@ -72,7 +116,7 @@ class NutritionPreviewRepository {
             : null,
       );
     }
-    return NutritionPreview.fromJson(data);
+    return NutritionPreview.fromJson(data, receipt: receipt);
   }
 }
 

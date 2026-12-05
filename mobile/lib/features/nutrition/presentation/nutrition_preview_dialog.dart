@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/l10n/nutrition_preview_strings.dart';
+import '../../../core/l10n/nutrition_saved_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../data/models/nutrition_preview.dart';
 import '../../../data/repositories/nutrition_preview_repository.dart';
@@ -49,6 +50,9 @@ class _NutritionPreviewDialogState
   bool _loading = false;
   NutritionPreview? _result;
   ApiException? _error;
+  bool _saved = false;
+  bool _saveFailed = false;
+  bool _expired = false;
 
   @override
   void dispose() {
@@ -77,8 +81,38 @@ class _NutritionPreviewDialogState
     setState(() {
       update();
       _result = null;
+      _saved = _saveFailed = _expired = false;
       _error = null;
     });
+  }
+
+  Future<void> _save() async {
+    final receipt = _result?.receipt;
+    if (receipt == null ||
+        _loading ||
+        _saved ||
+        _authenticatedUserId(ref.read(authProvider)) != widget.userId) {
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _saveFailed = false;
+    });
+    try {
+      await ref
+          .read(nutritionPreviewRepositoryProvider)
+          .save(widget.userId, receipt);
+      if (mounted) setState(() => _saved = true);
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(() {
+          _saveFailed = true;
+          _expired = error.statusCode == 410;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   Future<void> _submit() async {
@@ -90,6 +124,7 @@ class _NutritionPreviewDialogState
     setState(() {
       _loading = true;
       _result = null;
+      _saved = _saveFailed = _expired = false;
       _error = null;
     });
 
@@ -100,6 +135,7 @@ class _NutritionPreviewDialogState
             includeMacros: _macros,
             goal: _goal,
             resistanceTraining: _training?.value,
+            previewAccount: widget.userId,
             adaptiveAccount: _adaptive || _macros ? widget.userId : null,
             activityStable: _stable?.value,
             age: int.tryParse(_numericText(_age)),
@@ -367,6 +403,16 @@ class _NutritionPreviewDialogState
               ],
               if (feedback != null)
                 Semantics(liveRegion: true, child: Text(feedback)),
+              if (_result?.receipt != null && !_expired)
+                TextButton.icon(
+                  icon: const Icon(Icons.bookmark_outline),
+                  onPressed: _loading || _saved ? null : _save,
+                  label: Text(
+                    _saved ? strings.savedNotice : strings.savePreview,
+                  ),
+                ),
+              if (_saveFailed)
+                Text(_expired ? strings.previewExpired : strings.historyError),
               if (_loading) const LinearProgressIndicator(),
             ],
           ),

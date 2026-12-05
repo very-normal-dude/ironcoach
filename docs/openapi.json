@@ -2161,15 +2161,38 @@
         "summary": "Initial Nutrition Estimate",
         "description": "Preview an adult maintenance estimate from explicitly supplied inputs.",
         "operationId": "initial_nutrition_estimate_intelligence_nutrition_initial_estimate_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/InitialNutritionRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -2178,6 +2201,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InitialNutritionResult"
+                }
+              }
+            },
+            "headers": {
+              "X-IronCoach-Nutrition-Preview": {
+                "description": "Optional signed receipt for explicitly saving an eligible preview within 15 minutes.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2192,12 +2223,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ]
+        }
       }
     },
     "/intelligence/nutrition/adaptive-estimate": {
@@ -2248,6 +2274,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdaptivePreview"
+                }
+              }
+            },
+            "headers": {
+              "X-IronCoach-Nutrition-Preview": {
+                "description": "Optional signed receipt for explicitly saving an eligible preview within 15 minutes.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2313,6 +2347,353 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MacroPreview"
+                }
+              }
+            },
+            "headers": {
+              "X-IronCoach-Nutrition-Preview": {
+                "description": "Optional signed receipt for explicitly saving an eligible preview within 15 minutes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intelligence/nutrition/recommendations": {
+      "post": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "Save",
+        "operationId": "save_intelligence_nutrition_recommendations_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NutritionSave"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedNutrition"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "History",
+        "operationId": "history_intelligence_nutrition_recommendations_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "before_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before Id"
+            }
+          },
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedNutrition"
+                  },
+                  "title": "Response History Intelligence Nutrition Recommendations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intelligence/nutrition/recommendations/{record_id}": {
+      "get": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "Retrieve",
+        "operationId": "retrieve_intelligence_nutrition_recommendations__record_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Record Id"
+            }
+          },
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedNutrition"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "Remove",
+        "operationId": "remove_intelligence_nutrition_recommendations__record_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Record Id"
+            }
+          },
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intelligence/nutrition/recommendations/{record_id}/feedback": {
+      "put": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "Feedback",
+        "operationId": "feedback_intelligence_nutrition_recommendations__record_id__feedback_put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Record Id"
+            }
+          },
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NutritionFeedback"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedNutrition"
                 }
               }
             }
@@ -4826,6 +5207,24 @@
         ],
         "title": "NutritionDay"
       },
+      "NutritionFeedback": {
+        "properties": {
+          "feedback": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
+            "title": "Feedback"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feedback"
+        ],
+        "title": "NutritionFeedback"
+      },
       "NutritionReadinessOutput": {
         "properties": {
           "start_date": {
@@ -4923,6 +5322,154 @@
           "rule_version"
         ],
         "title": "NutritionReadinessOutput"
+      },
+      "NutritionSave": {
+        "properties": {
+          "receipt": {
+            "type": "string",
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Receipt"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "receipt"
+        ],
+        "title": "NutritionSave"
+      },
+      "NutritionSnapshot": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "adaptive",
+              "macros"
+            ],
+            "title": "Kind"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "adaptive"
+            ],
+            "title": "Source"
+          },
+          "initial_kcal": {
+            "type": "integer",
+            "title": "Initial Kcal"
+          },
+          "initial_model_rmse_kcal": {
+            "type": "integer",
+            "title": "Initial Model Rmse Kcal"
+          },
+          "adaptive_kcal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adaptive Kcal"
+          },
+          "uncertainty": {
+            "type": "string",
+            "const": "limited",
+            "title": "Uncertainty",
+            "default": "limited"
+          },
+          "rule_codes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Rule Codes"
+          },
+          "versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Versions"
+          },
+          "evidence_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Start"
+          },
+          "evidence_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence End"
+          },
+          "balance_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Start"
+          },
+          "balance_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance End"
+          },
+          "ranges": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/GramRange"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ranges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "source",
+          "initial_kcal",
+          "initial_model_rmse_kcal",
+          "rule_codes",
+          "versions"
+        ],
+        "title": "NutritionSnapshot"
       },
       "OneRMPoint": {
         "properties": {
@@ -5277,6 +5824,64 @@
           "working_sets"
         ],
         "title": "RecordedProgressionRequest"
+      },
+      "SavedNutrition": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "previewed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Previewed At"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/NutritionSnapshot"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "accepted",
+                  "rejected"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback"
+          },
+          "feedback_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "previewed_at",
+          "snapshot",
+          "feedback",
+          "feedback_at"
+        ],
+        "title": "SavedNutrition"
       },
       "SetCreate": {
         "properties": {

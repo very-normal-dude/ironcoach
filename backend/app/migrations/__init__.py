@@ -7,7 +7,7 @@ from pathlib import Path
 
 from app.sqlite_backup import copy_database
 
-VERSION = 8
+VERSION = 9
 
 NUTRITION_TABLES = ("bodyweight_measurements", "bodyweight_imports", "nutrition_day_confirmations")
 
@@ -27,7 +27,7 @@ def catalog(db):
 @lru_cache
 def reference_schema(name):
     with closing(sqlite3.connect(":memory:")) as db:
-        if name in ("v7", "v8"):
+        if name in ("v7", "v8", "v9"):
             for version in range(6, int(name[1:]) + 1):
                 db.executescript(Path(__file__).with_name(f"v{version}.sql").read_text(encoding="utf-8"))
         else:
@@ -37,25 +37,14 @@ def reference_schema(name):
 
 def database_state(db):
     version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version not in (0, 1, 2, 3, 4, 5, 6, 7, VERSION):
+    if version not in range(VERSION + 1):
         raise ValueError(f"Unsupported SQLite schema version {version}.")
     layout = catalog(db)
-    if layout == reference_schema("v8") and version in (0, VERSION):
-        return "current" if version == VERSION else "unversioned_v8"
-    if layout == reference_schema("v7") and version in (0, 7):
-        return "v7" if version == 7 else "unversioned_v7"
-    if layout == reference_schema("v6") and version in (0, 6):
-        return "v6" if version == 6 else "unversioned_v6"
-    if layout == reference_schema("v5") and version in (0, 5):
-        return "v5" if version == 5 else "unversioned_v5"
-    if layout == reference_schema("v4") and version in (0, 4):
-        return "v4" if version == 4 else "unversioned_v4"
-    if layout == reference_schema("v3") and version in (0, 3):
-        return "v3" if version == 3 else "unversioned_v3"
-    if layout == reference_schema("v2") and version in (0, 2):
-        return "v2" if version == 2 else "unversioned_v2"
-    if layout == reference_schema("v1") and version in (0, 1):
-        return "v1" if version == 1 else "unversioned_v1"
+    for number in range(VERSION, 0, -1):
+        if version in (0, number) and layout == reference_schema(f"v{number}"):
+            if version == VERSION:
+                return "current"
+            return f"v{number}" if version else f"unversioned_v{number}"
     if version == 0 and not layout:
         return "empty"
     if version == 0 and layout == reference_schema("legacy"):
@@ -139,6 +128,12 @@ def upgrade_v7(db):
         db.execute(schema[name])
 
 
+def upgrade_v8(db):
+    schema = reference_schema("v9")
+    for name in ("nutrition_recommendations", "ix_nutrition_recommendations_user_id"):
+        db.execute(schema[name])
+
+
 def initialize_database(engine):
     if engine.dialect.name != "sqlite":
         from app import models
@@ -165,30 +160,24 @@ def initialize_database(engine):
                     source = Path(path)
                     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
                     old_version = state.removeprefix("unversioned_")
-                    target = {"legacy": 1, "v1": 2, "v2": 3, "v3": 4, "v4": 5, "v5": 6, "v6": 7, "v7": 8, "v8": 8}[old_version]
+                    target = 1 if old_version == "legacy" else min(VERSION, int(old_version[1:]) + 1)
                     copy_database(source, source.with_name(f"{source.name}.pre-v{target}-{timestamp}.db"))
             if state == "empty":
-                schema = reference_schema("v8")
+                schema = reference_schema(f"v{VERSION}")
                 for sql in sorted(schema.values(), key=lambda s: not s.startswith("CREATE TABLE")):
                     db.execute(sql)
-            elif state == "legacy":
-                upgrade_legacy(db)
-            if state in ("legacy", "v1", "unversioned_v1"):
-                upgrade_v1(db)
-            if state in ("legacy", "v1", "unversioned_v1", "v2", "unversioned_v2"):
-                upgrade_v2(db)
-            if state in ("legacy", "v1", "unversioned_v1", "v2", "unversioned_v2", "v3", "unversioned_v3"):
-                upgrade_v3(db)
-            if state in ("legacy", "v1", "unversioned_v1", "v2", "unversioned_v2", "v3", "unversioned_v3", "v4", "unversioned_v4"):
-                upgrade_v4(db)
-            if state not in ("empty", "current", "v6", "unversioned_v6", "v7", "unversioned_v7", "unversioned_v8"):
-                upgrade_v5(db)
-            if state not in ("empty", "current", "v7", "unversioned_v7", "unversioned_v8"):
-                upgrade_v6(db)
-            if state not in ("empty", "current", "unversioned_v8"):
-                upgrade_v7(db)
+            elif state != "current":
+                if state == "legacy":
+                    upgrade_legacy(db)
+                    start = 1
+                else:
+                    start = int(state.removeprefix("unversioned_")[1:])
+                upgrades = (upgrade_v1, upgrade_v2, upgrade_v3, upgrade_v4, upgrade_v5,
+                            upgrade_v6, upgrade_v7, upgrade_v8)
+                for upgrade in upgrades[start - 1:]:
+                    upgrade(db)
             if state != "current":
-                if catalog(db) != reference_schema("v8"):
+                if catalog(db) != reference_schema(f"v{VERSION}"):
                     raise ValueError("Unexpected upgraded schema")
                 if db.execute("PRAGMA foreign_key_check").fetchone():
                     raise ValueError("Broken database relationships. Inspect a backup before upgrading.")

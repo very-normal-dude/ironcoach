@@ -45,9 +45,14 @@ def test_api_history_and_isolation(client):
         assert mark(client, owner, day, "complete").is_success
     result = client.post(path, headers=owner, json=body)
     assert result.is_success and result.json()["adaptive_maintenance_kcal_per_day"] == 2258
+    base = "/intelligence/nutrition/recommendations"
+    saved = client.post(base, headers=owner, json={"receipt": result.headers["X-IronCoach-Nutrition-Preview"]}).json()
+    assert saved["snapshot"]["kind"] == "adaptive"
+    assert saved["snapshot"]["adaptive_kcal"] == 2258
     assert client.post(path, headers=other, json=body).json()["rule_code"] == "WEIGHT_COVERAGE"
     add_meal(client, owner, food, start)
     assert client.post(path, headers=owner, json=body).json()["rule_code"] == "INTAKE_COVERAGE"
+    assert client.get(f"{base}/{saved['id']}", headers=owner).json() == saved
 
 @pytest.mark.parametrize(("daily_kcal", "current_weight", "activity", "value", "code"), [
     (1900, 70, True, 2067, "STABLE_WEIGHT_ESTIMATE"),

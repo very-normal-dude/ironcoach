@@ -56,8 +56,23 @@ class MacroPreview {
   }
 }
 
+class SavedNutrition {
+  SavedNutrition.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      savedAt = DateTime.parse(json['created_at'] as String).toLocal(),
+      previewedAt = DateTime.parse(json['previewed_at'] as String).toLocal(),
+      feedback = json['feedback'] as String?,
+      snapshot = json['snapshot'] as Map<String, dynamic>;
+
+  final int id;
+  final DateTime savedAt, previewedAt;
+  final String? feedback;
+  final Map<String, dynamic> snapshot;
+}
+
 class NutritionPreview {
   const NutritionPreview({
+    this.receipt,
     this.macros,
     this.period,
     this.adaptiveCode,
@@ -70,11 +85,13 @@ class NutritionPreview {
 
   factory NutritionPreview.fromJson(
     Map<String, dynamic> json, {
+    String? receipt,
     MacroPreview? macros,
     String? period,
     String? adaptiveCode,
     int? adaptiveKcal,
   }) => NutritionPreview(
+    receipt: receipt,
     macros: macros,
     period: period,
     adaptiveCode: adaptiveCode,
@@ -85,6 +102,7 @@ class NutritionPreview {
     modelRmseKcalPerDay: json['model_rmse_kcal_per_day'] as int?,
   );
 
+  final String? receipt;
   final MacroPreview? macros;
   final String? period;
   final String? adaptiveCode;

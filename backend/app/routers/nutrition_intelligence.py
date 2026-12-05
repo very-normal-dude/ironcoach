@@ -1,7 +1,7 @@
 from collections import defaultdict
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Response
 
 from pydantic import StrictBool
 from sqlalchemy import select
@@ -12,7 +12,7 @@ from app.services.nutrition_history import check_client_today, meals_in_window, 
 from app.services.intelligence.adaptive_energy import AdaptivePreview, closed_window, infer
 from app.services.intelligence.macronutrients import Goal, MacroPreview, recommend
 from app.services.nutrition import FIELDS, macros_for
-from app.deps import get_current_user
+from app.services.intelligence.nutrition_snapshot import PREVIEW_RESPONSES, attach_receipt
 from app.services.intelligence.nutrition_engine import (
     InitialNutritionRequest,
     InitialNutritionResult,
@@ -22,15 +22,15 @@ from app.services.intelligence.nutrition_engine import (
 router = APIRouter(prefix="/intelligence/nutrition", tags=["intelligence"])
 
 
-@router.post("/initial-estimate", response_model=InitialNutritionResult)
+@router.post("/initial-estimate", response_model=InitialNutritionResult, responses=PREVIEW_RESPONSES)
 def initial_nutrition_estimate(
     data: InitialNutritionRequest,
     response: Response,
-    user: models.User = Depends(get_current_user),
+    user: Account,
 ) -> InitialNutritionResult:
     """Preview an adult maintenance estimate from explicitly supplied inputs."""
     response.headers["Cache-Control"] = "no-store"
-    return estimate_initial(data, profile_age=user.age)
+    return attach_receipt(response, user.id, estimate_initial(data, profile_age=user.age))
 
 
 class AdaptiveRequest(InitialNutritionRequest):
@@ -51,12 +51,12 @@ def confirmed_meals(db, user_id, start, end):
             yield flag.date, entries
 
 
-@router.post("/adaptive-estimate", response_model=AdaptivePreview)
+@router.post("/adaptive-estimate", response_model=AdaptivePreview, responses=PREVIEW_RESPONSES)
 def adaptive_estimate(data: AdaptiveRequest, response: Response, user: Account, db: Database):
     """Preview maintenance using the latest finished, non-overlapping 28-day block."""
     response.headers["Cache-Control"] = "no-store"
     check_client_today(data.today)
-    return maintenance_preview(data, user, db)
+    return attach_receipt(response, user.id, maintenance_preview(data, user, db))
 
 
 def maintenance_preview(data, user, db):
@@ -79,7 +79,7 @@ class MacroRequest(AdaptiveRequest):
     resistance_training: StrictBool | None = None
 
 
-@router.post("/macronutrients", response_model=MacroPreview)
+@router.post("/macronutrients", response_model=MacroPreview, responses=PREVIEW_RESPONSES)
 def macronutrient_preview(data: MacroRequest, response: Response, user: Account, db: Database):
     """Preview maintenance-based macro ranges and compare confirmed intake days."""
     response.headers["Cache-Control"] = "no-store"
@@ -93,4 +93,5 @@ def macronutrient_preview(data: MacroRequest, response: Response, user: Account,
         for day, meals in confirmed_meals(db, user.id, start, end):
             portions = [macros_for(meal.food, meal.quantity_g) for meal in meals]
             days[day] = {key: round(sum(row[key] for row in portions), 1) for key in FIELDS}
-    return recommend(maintenance, data.today, data.weight_kg, data.goal, data.resistance_training, days)
+    result = recommend(maintenance, data.today, data.weight_kg, data.goal, data.resistance_training, days)
+    return attach_receipt(response, user.id, result)

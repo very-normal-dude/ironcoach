@@ -122,6 +122,8 @@ Rules the app can rely on:
 
 ## 8. Status
 
+ANES Stage 5 supports explicit saves, personal history, accept/reject feedback and deletion in the English and Arabic nutrition screen. [Stage 5 contract and privacy](ANES_STAGE5.md)
+
 ANES Stage 4 adds an optional bilingual macronutrient preview with maintenance source, energy-matched ranges and recorded intake comparisons. [Stage 4 rules and mobile contract](ANES_STAGE4.md)
 
 ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing English and Arabic maintenance dialog. See [Stage 3](ANES_STAGE3.md) for the evidence window, abstentions, evaluation and mobile contract.
@@ -150,6 +152,8 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-06 — SQLite v9 stores only selected derived nutrition outputs on explicit save. The client submits a signed account-bound preview receipt. Feedback records a preference and has no target-setting or model-training side effects.
 
 - 2026-12-05 — Macro ranges use screened maintenance energy and explicit current training and goal inputs. Persistent patterns require usable confirmed food logs in each of two weeks. Previewing a range performs no target update.
 

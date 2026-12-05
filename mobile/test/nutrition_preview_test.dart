@@ -27,6 +27,8 @@ Future<void> _pumpNutrition(
   required String language,
   required List<RequestOptions> previews,
   required Map<String, Object?> result,
+  Object? Function(RequestOptions)? onHistory,
+  String? receipt,
 }) async {
   tester.view.physicalSize = const Size(800, 1200);
   tester.view.devicePixelRatio = 1;
@@ -48,25 +50,42 @@ Future<void> _pumpNutrition(
             options.path.endsWith('/macronutrients')) {
           previews.add(options);
         }
-        final data = switch (options.path) {
-          '/intelligence/nutrition/adaptive-estimate' => result,
-          '/intelligence/nutrition/macronutrients' => result,
-          _endpoint => result,
-          '/water' => {
-            'date': date,
-            'goal_ml': 2000,
-            'total_ml': 0,
-            'entries': [],
-          },
-          '/meals' => {
-            'date': date,
-            'entries': [],
-            'totals': {'calories': 0, 'protein_g': 0, 'carbs_g': 0, 'fat_g': 0},
-          },
-          _ => [],
-        };
+        final data =
+            options.path.contains('/nutrition/recommendations') &&
+                onHistory != null
+            ? onHistory(options)
+            : switch (options.path) {
+                '/intelligence/nutrition/adaptive-estimate' => result,
+                '/intelligence/nutrition/macronutrients' => result,
+                _endpoint => result,
+                '/water' => {
+                  'date': date,
+                  'goal_ml': 2000,
+                  'total_ml': 0,
+                  'entries': [],
+                },
+                '/meals' => {
+                  'date': date,
+                  'entries': [],
+                  'totals': {
+                    'calories': 0,
+                    'protein_g': 0,
+                    'carbs_g': 0,
+                    'fat_g': 0,
+                  },
+                },
+                _ => [],
+              };
         handler.resolve(
-          Response(requestOptions: options, data: data, statusCode: 200),
+          Response(
+            requestOptions: options,
+            data: data,
+            statusCode: 200,
+            headers: Headers.fromMap({
+              if (options.path == _endpoint && receipt != null)
+                'X-IronCoach-Nutrition-Preview': [receipt],
+            }),
+          ),
         );
       },
     ),
@@ -100,6 +119,98 @@ Future<void> _select(WidgetTester tester, int index, String option) async {
 
 void main() {
   for (final language in ['en', 'ar']) {
+    testWidgets('save, review, give feedback and delete in $language', (
+      tester,
+    ) async {
+      final ar = language == 'ar';
+      final calls = <String>[];
+      Map<String, dynamic>? saved;
+      await _pumpNutrition(
+        tester,
+        language: language,
+        previews: [],
+        receipt: 'preview-receipt',
+        result: {
+          'status': 'initial_estimate',
+          'rule_code': 'NASEM_2023_ADULT_EER',
+          'estimated_maintenance_kcal_per_day': 2167,
+          'model_rmse_kcal_per_day': 246,
+        },
+        onHistory: (request) {
+          expect(request.headers['X-IronCoach-Account'], 42);
+          calls.add(request.method);
+          switch (request.method) {
+            case 'POST':
+              expect(request.data, {'receipt': 'preview-receipt'});
+              return saved = {
+                'id': 7,
+                'created_at': '2026-12-05T10:00:00Z',
+                'previewed_at': '2026-12-05T09:59:00Z',
+                'feedback': null,
+                'snapshot': {
+                  'kind': 'initial',
+                  'source': 'initial',
+                  'initial_kcal': 2167,
+                  'initial_model_rmse_kcal': 246,
+                  'rule_codes': {'initial': 'NASEM_2023_ADULT_EER'},
+                },
+              };
+            case 'PUT':
+              expect(request.data['feedback'], ar ? 'rejected' : 'accepted');
+              saved!['feedback'] = request.data['feedback'];
+              return saved;
+            case 'DELETE':
+              saved = null;
+              return null;
+            default:
+              return [?saved];
+          }
+        },
+      );
+      Future<void> tapText(String text) async {
+        final finder = find.text(text).last;
+        await tester.ensureVisible(finder);
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      await tapText(
+        ar ? 'تقدير سعرات الحفاظ على الوزن' : 'Maintenance calorie preview',
+      );
+      await tapText(ar ? 'احسب التقدير' : 'Get estimate');
+      expect(calls, isEmpty);
+      await tapText(ar ? 'حفظ هذا التقدير' : 'Save this preview');
+      expect(
+        find.text(ar ? 'تم حفظ التقدير' : 'Preview saved'),
+        findsOneWidget,
+      );
+      await tapText(ar ? 'إلغاء' : 'Cancel');
+      await tester.pumpAndSettle();
+      await tapText(
+        ar ? 'تقديرات التغذية المحفوظة' : 'Saved nutrition previews',
+      );
+      expect(
+        find.textContaining(ar ? 'تقدير سابق' : 'Historical preview'),
+        findsOneWidget,
+      );
+      await tapText(ar ? 'رفض' : 'Accept');
+      expect(find.text(ar ? 'مرفوض' : 'Accepted'), findsOneWidget);
+      final delete = find.byTooltip(ar ? 'حذف' : 'Delete').last;
+      await tester.ensureVisible(delete);
+      await tester.tap(delete);
+      await tester.pumpAndSettle();
+      await tapText(ar ? 'حذف' : 'Delete');
+      expect(
+        find.text(
+          ar
+              ? 'لا توجد تقديرات تغذية محفوظة بعد.'
+              : 'No saved nutrition previews yet.',
+        ),
+        findsOneWidget,
+      );
+      expect(calls, ['POST', 'GET', 'PUT', 'DELETE']);
+    });
+
     testWidgets('macro preview compares confirmed intake in $language', (
       tester,
     ) async {
