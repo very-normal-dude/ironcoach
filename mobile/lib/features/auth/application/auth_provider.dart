@@ -314,6 +314,8 @@ class AuthNotifier extends Notifier<AuthState> {
     final user = state.user;
     final email = user?.email;
     final userId = user?.id;
+    final server = ref.read(apiClientProvider).baseUrl;
+    state = const AuthState.unauthenticated();
 
     await _safeClearSession();
 
@@ -335,9 +337,11 @@ class AuthNotifier extends Notifier<AuthState> {
       await prefs.remove(_idKey(userId));
     }
 
-    await ref
-        .read(localBodyWeightRepositoryProvider)
-        .clearAll(userScope: email);
+    final weights = ref.read(localBodyWeightRepositoryProvider);
+    await weights.clearAll(userScope: email);
+    if (userId != null && email != null) {
+      await weights.clearSyncedHistory(server, userId, email);
+    }
     await ref
         .read(localCustomMealRepositoryProvider)
         .clearAll(userScope: email);

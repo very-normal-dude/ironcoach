@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from app import models
 from app.database import SessionLocal, engine
-from app.routers import intelligence, nutrition_intelligence
+from app.routers import intelligence, nutrition_history, nutrition_intelligence
 from app.routers import advice, auth, chat, foods, meals, stats, water, workouts
 from app.services.exercise_import import import_exercises
 from app.migrations import initialize_database
@@ -54,6 +54,7 @@ app.include_router(advice.router)
 app.include_router(chat.router)
 app.include_router(intelligence.router)
 app.include_router(nutrition_intelligence.router)
+app.include_router(nutrition_history.router)
 
 
 @app.get("/health", tags=["meta"])

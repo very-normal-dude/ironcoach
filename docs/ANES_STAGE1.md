@@ -1,5 +1,7 @@
 # Adaptive Nutrition Engine (ANES) — Stage 1
 
+The data audit below describes the Stage 1 baseline. See [Stage 2](ANES_STAGE2.md) for historical data collection and coverage.
+
 Stage 1 is an authenticated, read-only preview of adult maintenance energy needs. It uses local deterministic rules and has zero provider cost. It does not generate a deficit, surplus, macro prescription, or target update. It has no new tables, writes, background jobs, or migration. The existing calorie display and ATES remain on their current contracts.
 
 ## Data audit

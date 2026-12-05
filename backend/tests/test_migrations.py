@@ -65,7 +65,7 @@ def test_unversioned_current_schema_is_adopted(tmp_path):
     engine = create_engine(f"sqlite:///{path}")
     models.Base.metadata.create_all(engine)
     with closing(sqlite3.connect(path)) as db:
-        assert catalog(db) == reference_schema("v7")
+        assert catalog(db) == reference_schema("v8")
         db.execute("INSERT INTO users(id,email,password_hash,created_at) VALUES (7,'x','hash','2025-01-01')")
         db.commit()
         before = records(db)
@@ -213,7 +213,7 @@ def test_v2_upgrade_preserves_user_and_training_metadata(tmp_path, version):
         assert db.execute('SELECT * FROM workout_sets').fetchone() == (4,3,2,60,8,76,0,2,'working',1,0)
         assert db.execute('SELECT count(*) FROM training_recommendations').fetchone() == (0,)
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
-        assert catalog(db) == reference_schema('v7')
+        assert catalog(db) == reference_schema('v8')
     snapshot, = tmp_path.glob('*.pre-v3-*.db')
     with closing(sqlite3.connect(snapshot)) as db:
         assert records(db) == before
@@ -329,3 +329,63 @@ def test_v6_upgrade_preserves_existing_account_and_workout(tmp_path, version):
         assert db.execute("SELECT id,display_name,water_goal_ml FROM users").fetchone() == (1, "Nour", 2000)
         assert db.execute("SELECT id,user_id,notes FROM workout_sessions").fetchone() == (2, 1, "Workout")
         assert db.execute("SELECT COUNT(*) FROM water_entries").fetchone() == (0,)
+
+
+@pytest.mark.parametrize("version", [0, 7])
+def test_v7_upgrade_preserves_nutrition_and_bodyweight_profile_and_backs_up(tmp_path, version):
+    path = tmp_path / "v7.db"
+    with closing(sqlite3.connect(path)) as db:
+        db.executescript((BACKEND / "app/migrations/v6.sql").read_text())
+        db.executescript((BACKEND / "app/migrations/v7.sql").read_text())
+        db.executescript(f"""
+            INSERT INTO users (id,email,password_hash,weight_kg,created_at)
+            VALUES (1,'test@example.org','existing-hash',73.5,'2025-01-01');
+            INSERT INTO foods (id,name,source,calories,protein_g,carbs_g,fat_g)
+            VALUES (8,'Rice','custom',101,1,2,3);
+            INSERT INTO meal_logs (id,user_id,food_id,date,quantity_g)
+            VALUES (7,1,8,'2025-01-02',150);
+            INSERT INTO water_entries (id,user_id,date,amount_ml)
+            VALUES (9,1,'2025-01-02',250);
+            PRAGMA user_version={version};
+        """)
+        before = records(db)
+    engine = create_engine(f"sqlite:///{path}")
+    initialize_database(engine)
+    initialize_database(engine)
+    snapshot, = tmp_path.glob("*.pre-v8-*.db")
+    with closing(sqlite3.connect(snapshot)) as db:
+        assert records(db) == before
+        assert db.execute("PRAGMA user_version").fetchone() == (version,)
+    with closing(sqlite3.connect(path)) as db:
+        assert database_state(db) == "current"
+        assert db.execute("PRAGMA user_version").fetchone() == (8,)
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        for table in ("bodyweight_measurements", "bodyweight_imports", "nutrition_day_confirmations"):
+            assert db.execute(f"SELECT COUNT(*) FROM {table}").fetchone() == (0,)
+        assert db.execute("SELECT id,weight_kg FROM users").fetchone() == (1, 73.5)
+        assert db.execute("SELECT id,user_id,food_id,quantity_g FROM meal_logs").fetchone() == (7, 1, 8, 150)
+        assert db.execute("SELECT id,user_id,amount_ml FROM water_entries").fetchone() == (9, 1, 250)
+
+
+def test_failed_v8_upgrade_rolls_back_schema_and_keeps_v7_backup(tmp_path, monkeypatch):
+    from app import migrations
+
+    path = tmp_path / "v7-failed.db"
+    with closing(sqlite3.connect(path)) as db:
+        db.executescript((BACKEND / "app/migrations/v6.sql").read_text())
+        db.executescript((BACKEND / "app/migrations/v7.sql").read_text())
+        db.execute("PRAGMA user_version=7")
+
+    def fail_after_schema_creation(db):
+        db.execute(reference_schema("v8")["bodyweight_measurements"])
+        raise RuntimeError("simulated failure")
+
+    monkeypatch.setattr(migrations, "upgrade_v7", fail_after_schema_creation)
+    engine = create_engine(f"sqlite:///{path}")
+    with pytest.raises(RuntimeError, match="simulated failure"):
+        initialize_database(engine)
+    snapshot, = tmp_path.glob("*.pre-v8-*.db")
+    for sqlite_path in (path, snapshot):
+        with closing(sqlite3.connect(sqlite_path)) as db:
+            assert catalog(db) == reference_schema("v7")
+            assert db.execute("PRAGMA user_version").fetchone() == (7,)

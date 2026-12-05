@@ -121,6 +121,7 @@ Rules the app can rely on:
 - Exercise list returns a SHORT version; call `/exercises/{id}` for instructions and all images.
 
 ## 8. Status
+- [x] ANES Stage 2 collects dated bodyweight and explicit daily food log completeness. The bilingual UI shows historical coverage. See [Stage 2 data collection](ANES_STAGE2.md).
 - [x] ANES Stage 1 adds a read-only adult maintenance preview in the API and in Flutter Nutrition (English and Arabic). See [ANES Stage 1 and Flutter handoff](ANES_STAGE1.md).
 - [x] Nutrition includes authenticated water logging, goals, and daily history. See [Water API for Nour](WATER_API.md).
 - [x] Backend persists optional account display names across sign-ins.
@@ -144,6 +145,7 @@ Rules the app can rely on:
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+- 2026-12-05: SQLite v8 adds bodyweight, import receipts and day confirmations. Flutter imports legacy device weights after confirmation and preserves the existing calculator input. Readiness counts only finished days and explicitly confirmed usable intake. The coach provider summary excludes nutrition, bodyweight, age and profile goal.
 - 2026-12-05: ANES 0.1.0 uses the 2023 NASEM adult EER equations with explicit screening and inputs. Dated bodyweight is local to Flutter, and meal logs have no completeness signal. Adaptive estimation awaits both. No schema upgrade.
 - 2026-12-05: SQLite v7 adds water entries and an account-wide daily goal. The client sends the selected local calendar date.
 - 2026-12-04: SQLite v6 adds nullable `users.display_name`. Dart maps JSON `display_name` to `User.displayName`. The coach excludes account email and display name from its generated context.

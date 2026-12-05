@@ -211,99 +211,97 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     HomeMainSectionsGrid(strings: strings),
                     const SizedBox(height: 18),
                     HomeWeeklyStrip(
-                          schedule: schedule,
-                          weeklyActivity:
-                              summary?.data.weeklyActivity ?? const [],
-                          strings: strings,
-                          onOpenSchedule: (day) =>
-                              _openWeeklySchedule(strings, day),
-                        ),
-                        const SizedBox(height: 14),
-                        TodayPlanCard(
-                          todayTemplate: todayTemplate,
-                          completedToday: summary?.completedToday ?? false,
-                          todayWorkoutsCount: summary?.todayWorkoutsCount ?? 0,
-                          nextWorkout: summary?.nextWorkout,
-                          strings: strings,
-                          onStartQuickLog: () => _launchTemplate(todayTemplate),
-                          onChooseDifferent: () => _openTemplatePicker(strings),
-                        ),
-                        const SizedBox(height: 18),
-                        StarterTemplatesStrip(
-                          strings: strings,
-                          onSelectTemplate: _launchTemplate,
-                        ),
-                        const SizedBox(height: 16),
-                        WorkoutStreakCard(
-                          streak: streak,
-                          streakFreezeEnabled: settings.streakFreezeEnabled,
-                          strings: strings,
-                          onTapSettings: () => context.push(AppRoutes.settings),
-                        ),
-                        const SizedBox(height: 18),
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 180),
-                          switchInCurve: Curves.easeOutCubic,
-                          child: dashboardAsync.when(
-                            loading: () => Padding(
-                              key: const ValueKey<String>('home_loading'),
-                              padding: const EdgeInsets.symmetric(vertical: 48),
-                              child: IronLoader(message: strings.loading),
-                            ),
-                            error: (error, _) => _DashboardErrorCard(
-                              key: const ValueKey<String>('home_error'),
-                              strings: strings,
-                              error: error,
-                              onRetry: _refresh,
-                            ),
-                            data: (summary) => Column(
-                              key: const ValueKey<String>('home_data'),
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _TodayNutritionCard(
-                                  summary: summary,
-                                  strings: strings,
-                                  onTap: () => context.go(AppRoutes.nutrition),
-                                ),
-                                const SizedBox(height: 14),
-                                if (!authState.isGuest) ...[
-                                  _GoalProgressCard(
-                                    summary: summary,
-                                    strings: strings,
-                                    onTap: summary.targets == null
-                                        ? () => context.push(AppRoutes.profile)
-                                        : () => context.go(AppRoutes.progress),
-                                  ),
-                                  const SizedBox(height: 14),
-                                ],
-                                _WeeklyActivityCard(
-                                  data: summary.data,
-                                  strings: strings,
-                                  onTap: authState.isGuest
-                                      ? () =>
-                                            showGuestAuthGateModal(context, ref)
-                                      : () => context.go(AppRoutes.progress),
-                                ),
-                                const SizedBox(height: 14),
-                                _RecentWorkoutsCard(
-                                  workouts: summary.data.recentWorkouts,
-                                  strings: strings,
-                                  onTap: authState.isGuest
-                                      ? () =>
-                                            showGuestAuthGateModal(context, ref)
-                                      : () => context.go(AppRoutes.workouts),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ]),
+                      schedule: schedule,
+                      weeklyActivity: summary?.data.weeklyActivity ?? const [],
+                      strings: strings,
+                      onOpenSchedule: (day) =>
+                          _openWeeklySchedule(strings, day),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 14),
+                    TodayPlanCard(
+                      todayTemplate: todayTemplate,
+                      completedToday: summary?.completedToday ?? false,
+                      todayWorkoutsCount: summary?.todayWorkoutsCount ?? 0,
+                      nextWorkout: summary?.nextWorkout,
+                      strings: strings,
+                      onStartQuickLog: () => _launchTemplate(todayTemplate),
+                      onChooseDifferent: () => _openTemplatePicker(strings),
+                    ),
+                    const SizedBox(height: 18),
+                    StarterTemplatesStrip(
+                      strings: strings,
+                      onSelectTemplate: _launchTemplate,
+                    ),
+                    const SizedBox(height: 16),
+                    WorkoutStreakCard(
+                      streak: streak,
+                      streakFreezeEnabled: settings.streakFreezeEnabled,
+                      strings: strings,
+                      onTapSettings: () => context.push(AppRoutes.settings),
+                    ),
+                    const SizedBox(height: 18),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      switchInCurve: Curves.easeOutCubic,
+                      child: dashboardAsync.when(
+                        loading: () => Padding(
+                          key: const ValueKey<String>('home_loading'),
+                          padding: const EdgeInsets.symmetric(vertical: 48),
+                          child: IronLoader(message: strings.loading),
+                        ),
+                        error: (error, _) => _DashboardErrorCard(
+                          key: const ValueKey<String>('home_error'),
+                          strings: strings,
+                          error: error,
+                          onRetry: _refresh,
+                        ),
+                        data: (summary) => Column(
+                          key: const ValueKey<String>('home_data'),
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _TodayNutritionCard(
+                              summary: summary,
+                              strings: strings,
+                              onTap: () => context.go(AppRoutes.nutrition),
+                            ),
+                            const SizedBox(height: 14),
+                            if (!authState.isGuest) ...[
+                              _GoalProgressCard(
+                                summary: summary,
+                                strings: strings,
+                                onTap: summary.targets == null
+                                    ? () => context.push(AppRoutes.profile)
+                                    : () => context.go(AppRoutes.progress),
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+                            _WeeklyActivityCard(
+                              data: summary.data,
+                              strings: strings,
+                              onTap: authState.isGuest
+                                  ? () => showGuestAuthGateModal(context, ref)
+                                  : () => context.go(AppRoutes.progress),
+                            ),
+                            const SizedBox(height: 14),
+                            _RecentWorkoutsCard(
+                              workouts: summary.data.recentWorkouts,
+                              strings: strings,
+                              onTap: authState.isGuest
+                                  ? () => showGuestAuthGateModal(context, ref)
+                                  : () => context.go(AppRoutes.workouts),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ]),
+                ),
               ),
-            ),
-          ));
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -512,7 +510,9 @@ class _TodayNutritionCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '${totals.calories.round()} ${strings.unitKcal}',
+                mealCount == 0
+                    ? '—'
+                    : '${totals.calories.round()} ${strings.unitKcal}',
                 style: textTheme.titleMedium?.copyWith(
                   color: AppColors.kiwiLime,
                   fontWeight: FontWeight.w700,
@@ -575,13 +575,14 @@ class _TodayNutritionCard extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                Text(
-                  '${(summary.calorieProgress * 100).round()}%',
-                  style: textTheme.labelSmall?.copyWith(
-                    color: isOver ? AppColors.errorRed : AppColors.kiwiLime,
-                    fontWeight: FontWeight.w700,
+                if (mealCount > 0)
+                  Text(
+                    '${(summary.calorieProgress * 100).round()}%',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: isOver ? AppColors.errorRed : AppColors.kiwiLime,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
               ],
             ),
           ],
@@ -591,12 +592,15 @@ class _TodayNutritionCard extends StatelessWidget {
               Expanded(
                 child: _MacroPill(
                   label: strings.proteinLabel,
-                  value:
-                      '${totals.proteinG.toStringAsFixed(0)} ${strings.unitGram}',
+                  value: mealCount == 0
+                      ? '—'
+                      : '${totals.proteinG.toStringAsFixed(0)} ${strings.unitGram}',
                   targetText: targets == null
                       ? null
                       : '/ ${targets.proteinTargetG} ${strings.unitGram}',
-                  progress: targets == null ? null : summary.proteinProgress,
+                  progress: targets == null || mealCount == 0
+                      ? null
+                      : summary.proteinProgress,
                   progressColor: AppColors.kiwiLime,
                 ),
               ),
@@ -604,12 +608,15 @@ class _TodayNutritionCard extends StatelessWidget {
               Expanded(
                 child: _MacroPill(
                   label: strings.carbsLabel,
-                  value:
-                      '${totals.carbsG.toStringAsFixed(0)} ${strings.unitGram}',
+                  value: mealCount == 0
+                      ? '—'
+                      : '${totals.carbsG.toStringAsFixed(0)} ${strings.unitGram}',
                   targetText: targets == null
                       ? null
                       : '/ ${targets.carbsTargetG} ${strings.unitGram}',
-                  progress: targets == null ? null : summary.carbsProgress,
+                  progress: targets == null || mealCount == 0
+                      ? null
+                      : summary.carbsProgress,
                   progressColor: AppColors.electricBlue,
                 ),
               ),
@@ -617,12 +624,15 @@ class _TodayNutritionCard extends StatelessWidget {
               Expanded(
                 child: _MacroPill(
                   label: strings.fatLabel,
-                  value:
-                      '${totals.fatG.toStringAsFixed(0)} ${strings.unitGram}',
+                  value: mealCount == 0
+                      ? '—'
+                      : '${totals.fatG.toStringAsFixed(0)} ${strings.unitGram}',
                   targetText: targets == null
                       ? null
                       : '/ ${targets.fatTargetG} ${strings.unitGram}',
-                  progress: targets == null ? null : summary.fatProgress,
+                  progress: targets == null || mealCount == 0
+                      ? null
+                      : summary.fatProgress,
                   progressColor: AppColors.offWhite,
                 ),
               ),

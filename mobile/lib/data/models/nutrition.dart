@@ -215,17 +215,23 @@ class DayMeals {
     required this.date,
     required this.totals,
     required this.entries,
+    this.completeness = 'unknown',
+    this.mealRevision,
   });
 
   final String date;
   final Macros totals;
   final List<MealLog> entries;
+  final String completeness;
+  final String? mealRevision;
 
   factory DayMeals.fromJson(Map<String, dynamic> json) {
     final rawEntries = (json['entries'] as List<dynamic>? ?? const <dynamic>[]);
     return DayMeals(
       date: json['date'] as String,
       totals: Macros.fromJson(json['totals'] as Map<String, dynamic>),
+      completeness: json['completeness'] as String? ?? 'unknown',
+      mealRevision: json['meal_revision'] as String?,
       entries: rawEntries
           .map((item) => MealLog.fromJson(item as Map<String, dynamic>))
           .toList(growable: false),

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/l10n/nutrition_preview_strings.dart';
+import '../../../core/l10n/nutrition_history_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
@@ -22,6 +23,7 @@ import '../application/nutrition_providers.dart';
 import '../application/water_providers.dart';
 import 'custom_meals_widgets.dart';
 import 'nutrition_preview_dialog.dart';
+import 'nutrition_history_card.dart';
 import 'nutrition_widgets.dart';
 import 'water_card.dart';
 
@@ -317,6 +319,17 @@ class NutritionScreen extends ConsumerWidget {
                                     strings: strings,
                                   ),
                                   const SizedBox(height: 14),
+                                  if (canPreview &&
+                                      userId != null &&
+                                      dayMeals.mealRevision != null) ...[
+                                    NutritionHistoryCard(
+                                      key: ValueKey((userId, dayMeals.date)),
+                                      day: dayMeals,
+                                      strings: strings,
+                                      accountId: userId,
+                                    ),
+                                    const SizedBox(height: 14),
+                                  ],
                                   _SevenDayNutritionSection(
                                     statsAsync: statsAsync,
                                     activeDateIso: dateIso,
@@ -483,6 +496,7 @@ class _DailySummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final totals = dayMeals.totals;
+    final hasMeals = dayMeals.entries.isNotEmpty;
 
     return IronCard(
       padding: const EdgeInsets.all(18),
@@ -531,7 +545,7 @@ class _DailySummaryCard extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                formatMacroValue(totals.calories),
+                hasMeals ? formatMacroValue(totals.calories) : '—',
                 style: textTheme.displaySmall?.copyWith(
                   color: AppColors.kiwiLime,
                   fontWeight: FontWeight.w800,
@@ -554,8 +568,9 @@ class _DailySummaryCard extends StatelessWidget {
               Expanded(
                 child: MacroMetricTile(
                   label: strings.proteinLabel,
-                  value:
-                      '${formatMacroValue(totals.proteinG)} ${strings.unitGram}',
+                  value: hasMeals
+                      ? '${formatMacroValue(totals.proteinG)} ${strings.unitGram}'
+                      : '—',
                   dotColor: AppColors.kiwiLime,
                 ),
               ),
@@ -563,8 +578,9 @@ class _DailySummaryCard extends StatelessWidget {
               Expanded(
                 child: MacroMetricTile(
                   label: strings.carbsLabel,
-                  value:
-                      '${formatMacroValue(totals.carbsG)} ${strings.unitGram}',
+                  value: hasMeals
+                      ? '${formatMacroValue(totals.carbsG)} ${strings.unitGram}'
+                      : '—',
                   dotColor: AppColors.electricBlue,
                 ),
               ),
@@ -572,7 +588,9 @@ class _DailySummaryCard extends StatelessWidget {
               Expanded(
                 child: MacroMetricTile(
                   label: strings.fatLabel,
-                  value: '${formatMacroValue(totals.fatG)} ${strings.unitGram}',
+                  value: hasMeals
+                      ? '${formatMacroValue(totals.fatG)} ${strings.unitGram}'
+                      : '—',
                   dotColor: AppColors.offWhite,
                 ),
               ),
@@ -651,7 +669,9 @@ class _SevenDayNutritionSection extends StatelessWidget {
                   ),
                   if (loggedDays.isNotEmpty)
                     Text(
-                      strings.avgDailyCaloriesLabel(avgCalories),
+                      loggedDays.isEmpty
+                          ? strings.noMealData
+                          : strings.avgDailyCaloriesLabel(avgCalories),
                       style: textTheme.labelSmall?.copyWith(
                         color: AppColors.secondaryGray,
                         fontWeight: FontWeight.w600,
@@ -736,7 +756,9 @@ class _SevenDayCaloriesBarChart extends StatelessWidget {
                       ? item.date.substring(5)
                       : item.date;
                   return BarTooltipItem(
-                    '$shortDate\n${item.calories.round()} ${strings.unitKcal}',
+                    item.meals == 0
+                        ? '$shortDate\n${strings.noMealData}'
+                        : '$shortDate\n${item.calories.round()} ${strings.unitKcal}',
                     textTheme.labelSmall!.copyWith(
                       color: AppColors.offWhite,
                       fontWeight: FontWeight.w700,

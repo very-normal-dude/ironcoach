@@ -155,6 +155,7 @@ final homeDashboardSummaryProvider = Provider<AsyncValue<HomeDashboardSummary>>(
     final dashboardAsync = ref.watch(homeDashboardProvider);
     final user = ref.watch(authProvider.select((s) => s.user));
     final bodyWeights = ref.watch(bodyWeightProvider);
+    final calculatorWeight = ref.watch(calorieCalculatorWeightProvider);
     final schedule = ref.watch(weeklyScheduleProvider);
     final streak = ref.watch(workoutStreakProvider);
 
@@ -168,14 +169,15 @@ final homeDashboardSummaryProvider = Provider<AsyncValue<HomeDashboardSummary>>(
 
       final targets = NutritionTargetsCalculator.calculate(
         user: user,
-        latestBodyWeightKg: latestBodyWeight,
+        latestBodyWeightKg: calculatorWeight,
       );
 
       final totals = data.todayMeals.totals;
       final consumedCalories = totals.calories.isFinite && totals.calories >= 0
           ? totals.calories
           : 0.0;
-      final remainingCalories = targets == null
+      final remainingCalories =
+          targets == null || data.todayMeals.entries.isEmpty
           ? null
           : targets.calorieTarget - consumedCalories.round();
 
@@ -235,8 +237,8 @@ final homeDashboardSummaryProvider = Provider<AsyncValue<HomeDashboardSummary>>(
       );
 
       double goalProgressScore = weeklyWorkoutProgress;
-      if (targets != null) {
-        final nutritionAlignment = remainingCalories! >= 0
+      if (targets != null && remainingCalories != null) {
+        final nutritionAlignment = remainingCalories >= 0
             ? calorieProgress
             : (1.0 -
                       ((consumedCalories - targets.calorieTarget) /

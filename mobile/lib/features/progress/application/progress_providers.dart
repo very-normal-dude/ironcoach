@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/models/body_weight.dart';
 import '../../../data/models/exercise.dart';
 import '../../../data/models/stats.dart';
 import '../../../data/repositories/exercise_repository.dart';
-import '../../../data/repositories/local_body_weight_repository.dart';
 import '../../../data/repositories/stats_repository.dart';
 import '../../auth/application/auth_provider.dart';
 import '../../workouts/application/workouts_providers.dart';
+
+export 'body_weight_provider.dart';
 
 /// Formats a [DateTime] into `YYYY-MM-DD`.
 String formatStatsIsoDate(DateTime date) {
@@ -38,59 +38,6 @@ final heatmapMetricProvider = StateProvider<HeatmapMetric>(
 
 /// Selected lookback window in days for Muscle Volume breakdown.
 final muscleVolumeWindowDaysProvider = StateProvider<int>((ref) => 7);
-
-final bodyWeightProvider =
-    NotifierProvider<BodyWeightNotifier, List<BodyWeightEntry>>(
-      BodyWeightNotifier.new,
-    );
-
-/// Reactive local body-weight log backed by [LocalBodyWeightRepository].
-class BodyWeightNotifier extends Notifier<List<BodyWeightEntry>> {
-  String? _loadedScope;
-
-  @override
-  List<BodyWeightEntry> build() {
-    final email = ref.watch(authProvider.select((s) => s.user?.email));
-    _loadedScope = email;
-    if (email == null) {
-      return const <BodyWeightEntry>[];
-    }
-
-    final repo = ref.watch(localBodyWeightRepositoryProvider);
-    final sync = repo.loadSync(userScope: email);
-    if (sync != null) {
-      return sync;
-    }
-
-    Future<void>.microtask(() => _hydrate(email));
-    return const <BodyWeightEntry>[];
-  }
-
-  Future<void> _hydrate(String scope) async {
-    final loaded = await ref
-        .read(localBodyWeightRepositoryProvider)
-        .listEntries(userScope: scope);
-    if (_loadedScope != scope) return;
-    state = loaded;
-  }
-
-  Future<void> logWeight({required double weightKg, DateTime? date}) async {
-    final entry = BodyWeightEntry(
-      id: 'bw_${DateTime.now().microsecondsSinceEpoch}',
-      date: formatStatsIsoDate(date ?? DateTime.now()),
-      weightKg: double.parse(weightKg.toStringAsFixed(2)),
-    );
-    final repo = ref.read(localBodyWeightRepositoryProvider);
-    await repo.saveEntry(entry, userScope: _loadedScope);
-    state = await repo.listEntries(userScope: _loadedScope);
-  }
-
-  Future<void> deleteEntry(String entryId) async {
-    final repo = ref.read(localBodyWeightRepositoryProvider);
-    await repo.deleteEntry(entryId, userScope: _loadedScope);
-    state = await repo.listEntries(userScope: _loadedScope);
-  }
-}
 
 /// Training activity rows (`GET /stats/activity?days=...`).
 final activityStatsProvider = FutureProvider<List<ActivityDay>>((ref) async {

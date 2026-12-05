@@ -282,6 +282,8 @@ class DayMealsOut(BaseModel):
     date: date_type
     totals: Macros
     entries: list[MealLogOut]
+    completeness: Literal["complete", "incomplete", "unknown"] = "unknown"
+    meal_revision: str | None = None
 
 
 class NutritionDay(BaseModel):

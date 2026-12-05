@@ -25,8 +25,7 @@ ADVICE_REQUEST = "Give me my coaching advice for the coming week, based on my da
 
 
 def build_user_summary(user: models.User, db: Session, days: int = 14) -> dict:
-    """Compress the user's recent data into a small dict. This is what the LLM will see
-    (we never send raw database rows)."""
+    """Build the legacy app summary. The external prompt excludes private fields."""
     since = date.today() - timedelta(days=days)
     sessions = db.scalars(
         select(models.WorkoutSession)
@@ -69,7 +68,12 @@ def system_prompt(lang: Literal["en", "ar", "auto"], summary: dict) -> str:
     rules = PROMPT_FILE.read_text(encoding="utf-8").replace(
         "{language_instruction}", LANGUAGE_INSTRUCTIONS[lang]
     )
-    return f"{rules}\nUser data summary (JSON):\n{json.dumps(summary, ensure_ascii=False)}"
+    allowed = {
+        "period_days", "workouts_completed", "total_sets",
+        "best_estimated_1rm_kg", "sets_per_muscle_group", "saved_ates_recommendation",
+    }
+    provider_summary = {key: value for key, value in summary.items() if key in allowed}
+    return f"{rules}\nUser data summary (JSON):\n{json.dumps(provider_summary, ensure_ascii=False)}"
 
 
 def mock_advice(summary: dict, lang: str = "en") -> str:

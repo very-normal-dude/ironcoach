@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/l10n/nutrition_history_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/services/sound_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -31,7 +32,7 @@ enum _ActivityFactor {
   final double multiplier;
 }
 
-/// Progress `Body` tab: local Body Weight log + trend chart (`LocalBodyWeightRepository`)
+/// Progress `Body` tab: bodyweight history and trend chart
 /// and clean fitness calculators (`1RM`, `BMI`, and estimated baseline calories).
 class ProgressBodyTab extends ConsumerWidget {
   const ProgressBodyTab({super.key, required this.strings});
@@ -52,16 +53,68 @@ class ProgressBodyTab extends ConsumerWidget {
   }
 }
 
-class _BodyWeightLogCard extends ConsumerWidget {
+class _BodyWeightLogCard extends ConsumerStatefulWidget {
   const _BodyWeightLogCard({required this.strings});
 
   final AppStrings strings;
 
+  @override
+  ConsumerState<_BodyWeightLogCard> createState() => _BodyWeightLogCardState();
+}
+
+class _BodyWeightLogCardState extends ConsumerState<_BodyWeightLogCard> {
+  AppStrings get strings => widget.strings;
+  bool _showAll = false;
+  bool _syncing = false;
+
+  (int?, String) _account() =>
+      (ref.read(authProvider).user?.id, ref.read(apiClientProvider).baseUrl);
+
+  void _message(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _syncHistory() async {
+    final account = _account();
+    setState(() => _syncing = true);
+    try {
+      final consent = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(strings.syncWeightHistory),
+          content: Text(strings.syncWeightHistoryBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(strings.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(strings.syncWeightHistory),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || consent != true || _account() != account) return;
+      await ref.read(bodyWeightProvider.notifier).refresh(importLegacy: true);
+      if (mounted) ref.invalidate(bodyWeightHistoryProvider);
+    } catch (_) {
+      if (mounted && _account() == account) {
+        _message(strings.weightHistorySyncError);
+      }
+    } finally {
+      if (mounted) setState(() => _syncing = false);
+    }
+  }
+
   Future<void> _confirmDeleteWeight(
     BuildContext context,
-    WidgetRef ref,
     BodyWeightEntry entry,
   ) async {
+    final account = _account();
     final weightLabel = formatWeightValue(entry.weightKg);
     final confirmed = await showDialog<bool>(
       context: context,
@@ -105,45 +158,67 @@ class _BodyWeightLogCard extends ConsumerWidget {
       ),
     );
 
-    if (confirmed != true || !context.mounted) return;
-    await ref.read(bodyWeightProvider.notifier).deleteEntry(entry.id);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(strings.weightDeletedMessage)));
+    if (confirmed != true || !mounted || _account() != account) return;
+    try {
+      await ref.read(bodyWeightProvider.notifier).deleteEntry(entry.id);
+      if (mounted && _account() == account) {
+        _message(strings.weightDeletedMessage);
+      }
+    } catch (_) {
+      if (mounted && _account() == account) {
+        _message(strings.weightHistorySyncError);
+      }
     }
   }
 
   Future<void> _openLogWeightDialog(
     BuildContext context,
-    WidgetRef ref,
-    double? initialWeight,
-  ) async {
+    double? initialWeight, {
+    BodyWeightEntry? entry,
+  }) async {
+    final account = _account();
     final result = await showDialog<({double weight, DateTime date})>(
       context: context,
       builder: (_) => _LogWeightDialog(
         initialWeight: initialWeight,
+        initialDate: entry == null ? null : DateTime.tryParse(entry.date),
+        isEditing: entry != null,
         strings: strings,
       ),
     );
-
-    if (result != null) {
+    if (result == null || !mounted || _account() != account) return;
+    try {
       await ref
           .read(bodyWeightProvider.notifier)
-          .logWeight(weightKg: result.weight, date: result.date);
-      if (context.mounted) {
-        SoundService.instance.playSuccess();
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(strings.weightSavedMessage)));
+          .logWeight(
+            weightKg: result.weight,
+            date: result.date,
+            entryId: entry?.id,
+          );
+      if (!mounted || _account() != account) return;
+      final date = formatStatsIsoDate(result.date);
+      final savedLocally = ref
+          .read(bodyWeightProvider)
+          .any(
+            (entry) => entry.date == date && entry.id.startsWith('pending:'),
+          );
+      SoundService.instance.playSuccess();
+      _message(
+        savedLocally ? strings.weightSavedOnDevice : strings.weightSavedMessage,
+      );
+    } catch (_) {
+      if (mounted && _account() == account) {
+        _message(strings.weightHistorySyncError);
       }
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final isGuest = ref.watch(authProvider.select((s) => s.isGuest));
+    final signedIn = ref.watch(authProvider.select((s) => s.isAuthenticated));
+    final history = signedIn ? ref.watch(bodyWeightHistoryProvider) : null;
     final entries = ref.watch(bodyWeightProvider);
     final profileWeight = ref.watch(
       authProvider.select((s) => s.user?.weightKg),
@@ -183,12 +258,22 @@ class _BodyWeightLogCard extends ConsumerWidget {
                     ? () => showGuestAuthGateModal(context, ref)
                     : () => _openLogWeightDialog(
                         context,
-                        ref,
                         latest?.weightKg ?? profileWeight,
                       ),
               ),
             ],
           ),
+          if (signedIn)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: _syncing || history?.isLoading == true
+                    ? null
+                    : _syncHistory,
+                icon: const Icon(Icons.sync),
+                label: Text(strings.syncWeightHistory),
+              ),
+            ),
           const SizedBox(height: 14),
           if (entries.isEmpty)
             Container(
@@ -269,14 +354,32 @@ class _BodyWeightLogCard extends ConsumerWidget {
             const SizedBox(height: 12),
             BodyWeightTrendChart(entries: entries, strings: strings),
             const SizedBox(height: 12),
-            for (final entry in entries.reversed.take(4)) ...[
+            for (final entry in entries.reversed.take(
+              _showAll ? entries.length : 4,
+            )) ...[
               _WeightEntryRow(
                 entry: entry,
                 strings: strings,
-                onDelete: () => _confirmDeleteWeight(context, ref, entry),
+                onEdit: entry.id.startsWith('server:')
+                    ? () => _openLogWeightDialog(
+                        context,
+                        entry.weightKg,
+                        entry: entry,
+                      )
+                    : null,
+                onDelete: () => _confirmDeleteWeight(context, entry),
               ),
               const SizedBox(height: 6),
             ],
+            if (entries.length > 4)
+              TextButton(
+                onPressed: () => setState(() => _showAll = !_showAll),
+                child: Text(
+                  _showAll
+                      ? strings.hideWeightHistory
+                      : strings.showWeightHistory,
+                ),
+              ),
           ],
         ],
       ),
@@ -289,11 +392,13 @@ class _WeightEntryRow extends StatelessWidget {
     required this.entry,
     required this.strings,
     required this.onDelete,
+    required this.onEdit,
   });
 
   final BodyWeightEntry entry;
   final AppStrings strings;
   final VoidCallback onDelete;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -328,6 +433,14 @@ class _WeightEntryRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
+          if (onEdit != null)
+            IconButton(
+              tooltip: strings.editWeight,
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              color: AppColors.secondaryGray,
+              visualDensity: VisualDensity.compact,
+            ),
           IconButton(
             tooltip: strings.delete,
             onPressed: onDelete,
@@ -471,7 +584,7 @@ class _FitnessCalculatorsSectionState
     final bmiResult = _computeBmi(strings);
     final calorieTargets = NutritionTargetsCalculator.calculate(
       user: user,
-      latestBodyWeightKg: latestBodyWeight,
+      latestBodyWeightKg: ref.watch(calorieCalculatorWeightProvider),
       activityMultiplier: _activityFactor.multiplier,
     );
     final canEstimateCalories = calorieTargets != null;
@@ -866,9 +979,13 @@ class _LogWeightDialog extends StatefulWidget {
   const _LogWeightDialog({
     required this.initialWeight,
     required this.strings,
+    this.initialDate,
+    this.isEditing = false,
   });
 
   final double? initialWeight;
+  final DateTime? initialDate;
+  final bool isEditing;
   final AppStrings strings;
 
   @override
@@ -883,6 +1000,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
   @override
   void initState() {
     super.initState();
+    _selectedDate = widget.initialDate ?? DateTime.now();
     _controller = TextEditingController(
       text: widget.initialWeight != null
           ? formatWeightValue(widget.initialWeight!)
@@ -896,9 +1014,16 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
     super.dispose();
   }
 
+  String _normalizeWeight(String value) =>
+      value.trim().replaceAllMapped(RegExp('[٠-٩۰-۹٫,]'), (match) {
+        final code = match[0]!.codeUnitAt(0);
+        if (code == 0x066B || code == 0x002C) return '.';
+        return (code - (code >= 0x06F0 ? 0x06F0 : 0x0660)).toString();
+      });
+
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      final weight = double.tryParse(_controller.text.trim());
+      final weight = double.tryParse(_normalizeWeight(_controller.text));
       if (weight != null) {
         Navigator.of(context).pop((weight: weight, date: _selectedDate));
       }
@@ -915,7 +1040,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
         side: const BorderSide(color: AppColors.subtleBorder),
       ),
       title: Text(
-        strings.logWeightButton,
+        widget.isEditing ? strings.editWeight : strings.logWeightButton,
         style: Theme.of(
           context,
         ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -934,11 +1059,11 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
                 decimal: true,
               ),
               inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹.,٫]')),
               ],
               validator: (v) {
-                final parsed = double.tryParse((v ?? '').trim());
-                if (parsed == null || parsed <= 0 || parsed >= 500) {
+                final parsed = double.tryParse(_normalizeWeight(v ?? ''));
+                if (parsed == null || parsed < 0.01 || parsed > 500) {
                   return strings.weightValidationError;
                 }
                 return null;
@@ -954,8 +1079,12 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
                 final picked = await showDatePicker(
                   context: context,
                   initialDate: _selectedDate,
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime.now(),
+                  firstDate: _selectedDate.isBefore(DateTime(2020))
+                      ? _selectedDate
+                      : DateTime(2020),
+                  lastDate: _selectedDate.isAfter(DateTime.now())
+                      ? _selectedDate
+                      : DateTime.now(),
                 );
                 if (picked != null && mounted) {
                   setState(() => _selectedDate = picked);

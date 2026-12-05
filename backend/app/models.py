@@ -1,6 +1,6 @@
 from datetime import date, datetime, timezone
 
-from sqlalchemy import JSON, Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import JSON, Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -208,3 +208,34 @@ class TrainingRecommendation(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     feedback: Mapped[str | None] = mapped_column(String(20), nullable=True)
     feedback_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class BodyweightMeasurement(Base):
+    __tablename__ = "bodyweight_measurements"
+    __table_args__ = (
+        CheckConstraint("weight_kg > 0 AND weight_kg <= 500"),
+        UniqueConstraint("user_id", "date", "weight_kg"),
+        {"sqlite_autoincrement": True},
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    date: Mapped[date] = mapped_column(Date)
+    weight_kg: Mapped[float] = mapped_column(Float)
+
+
+class BodyweightImport(Base):
+    __tablename__ = "bodyweight_imports"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    source_id: Mapped[str] = mapped_column(String(100), primary_key=True)
+
+
+class NutritionDayConfirmation(Base):
+    __tablename__ = "nutrition_day_confirmations"
+    __table_args__ = (CheckConstraint("status IN ('complete', 'incomplete')"),)
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    date: Mapped[date] = mapped_column(Date, primary_key=True)
+    status: Mapped[str] = mapped_column(String(10))
+    meal_revision: Mapped[str] = mapped_column(String(64))

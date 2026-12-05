@@ -28,6 +28,53 @@ class LocalBodyWeightRepository implements BodyWeightStore {
     return _prefs ?? await SharedPreferences.getInstance();
   }
 
+  static String historyScope(
+    String bucket,
+    String server,
+    int id,
+    String email,
+  ) => 'anes2:$bucket:$server:$id:$email';
+
+  double? legacyTargetWeight(
+    String scope,
+    String email,
+    double? profileWeight,
+  ) {
+    final stored = _prefs?.getString(_key(scope));
+    if (stored != null) {
+      final values = jsonDecode(stored) as List<dynamic>;
+      return values[0] == profileWeight
+          ? (values[1] as num?)?.toDouble()
+          : null;
+    }
+    return loadSync(userScope: email)?.lastOrNull?.weightKg;
+  }
+
+  Future<void> preserveLegacyTargetWeight(
+    String scope,
+    String email,
+    double? profileWeight,
+  ) async {
+    final prefs = await _getPrefs();
+    final key = _key(scope);
+    if (!prefs.containsKey(key)) {
+      final legacy = await listEntries(userScope: email);
+      final saved = await prefs.setString(
+        key,
+        jsonEncode([profileWeight, legacy.lastOrNull?.weightKg]),
+      );
+      if (!saved) {
+        throw StateError("Could not preserve calorie calculator inputs");
+      }
+    }
+  }
+
+  Future<void> clearSyncedHistory(String server, int id, String email) async {
+    for (final bucket in ['cache', 'pending', 'target']) {
+      await clearAll(userScope: historyScope(bucket, server, id, email));
+    }
+  }
+
   static String _key(String? userScope) {
     final clean = userScope?.trim();
     if (clean == null || clean.isEmpty) return storageKeyPrefix;
@@ -87,6 +134,43 @@ class LocalBodyWeightRepository implements BodyWeightStore {
     );
   }
 
+  Future<void> removeMatchingEntries(
+    Iterable<BodyWeightEntry> acknowledged, {
+    required String userScope,
+  }) async {
+    final candidates = {
+      for (final entry in acknowledged) (entry.id, entry.date, entry.weightKg),
+    };
+    if (candidates.isEmpty) return;
+    final prefs = await _getPrefs();
+    final key = _key(userScope);
+    final raw = prefs.getString(key);
+    if (raw == null) return;
+    final original = jsonDecode(raw) as List<dynamic>;
+    final remaining = original.where((row) {
+      if (row is! Map<String, dynamic>) return true;
+      return !candidates.contains((
+        row['id'] ?? '',
+        row['date'],
+        row['weight_kg'],
+      ));
+    }).toList();
+    final success = await prefs.setString(key, jsonEncode(remaining));
+    if (!success) throw StateError("Could not save bodyweight history");
+  }
+
+  Future<void> replaceEntries(
+    List<BodyWeightEntry> entries, {
+    required String userScope,
+  }) async {
+    final prefs = await _getPrefs();
+    final success = await prefs.setString(
+      _key(userScope),
+      jsonEncode(entries.map((entry) => entry.toJson()).toList()),
+    );
+    if (!success) throw StateError("Could not save bodyweight history");
+  }
+
   @override
   Future<void> clearAll({String? userScope}) async {
     final prefs = await _getPrefs();
@@ -96,14 +180,20 @@ class LocalBodyWeightRepository implements BodyWeightStore {
   static List<BodyWeightEntry> _decodeAndSort(String raw) {
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
-      final items = decoded
-          .whereType<Map<String, dynamic>>()
-          .map(BodyWeightEntry.fromJson)
-          .where((e) => e.date.isNotEmpty && e.weightKg > 0)
-          .toList(growable: false);
-      final sorted = List<BodyWeightEntry>.from(items)
-        ..sort((a, b) => a.date.compareTo(b.date));
-      return sorted;
+      final items = <BodyWeightEntry>[];
+      for (final row in decoded.whereType<Map<String, dynamic>>()) {
+        try {
+          final entry = BodyWeightEntry.fromJson(row);
+          if (entry.date.isNotEmpty &&
+              entry.weightKg.isFinite &&
+              entry.weightKg > 0) {
+            items.add(entry);
+          }
+        } on TypeError {
+          continue;
+        }
+      }
+      return items..sort((a, b) => a.date.compareTo(b.date));
     } catch (_) {
       return const <BodyWeightEntry>[];
     }

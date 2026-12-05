@@ -991,6 +991,61 @@
       }
     },
     "/meals/{meal_id}": {
+      "put": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Replace Meal",
+        "operationId": "replace_meal_meals__meal_id__put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Meal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealLogOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "meals"
@@ -2145,6 +2200,521 @@
         ]
       }
     },
+    "/bodyweights": {
+      "get": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "List Bodyweights",
+        "operationId": "list_bodyweights_bodyweights_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BodyweightOutput"
+                  },
+                  "title": "Response List Bodyweights Bodyweights Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "Add Bodyweight",
+        "operationId": "add_bodyweight_bodyweights_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyweightInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyweightOutput"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bodyweights/import": {
+      "post": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "Import Bodyweights",
+        "operationId": "import_bodyweights_bodyweights_import_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BodyweightImportInput"
+                },
+                "maxItems": 180,
+                "title": "Entries"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyweightImportOutput"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bodyweights/{measurement_id}": {
+      "get": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "Get Bodyweight",
+        "operationId": "get_bodyweight_bodyweights__measurement_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "measurement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Measurement Id"
+            }
+          },
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyweightOutput"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "Replace Bodyweight",
+        "operationId": "replace_bodyweight_bodyweights__measurement_id__put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "measurement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Measurement Id"
+            }
+          },
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyweightInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyweightOutput"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "Delete Bodyweight",
+        "operationId": "delete_bodyweight_bodyweights__measurement_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "measurement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Measurement Id"
+            }
+          },
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nutrition/days/{day}/completeness": {
+      "put": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "Set Completeness",
+        "operationId": "set_completeness_nutrition_days__day__completeness_put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          },
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NutritionConfirmationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionConfirmationOutput"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nutrition/readiness": {
+      "get": {
+        "tags": [
+          "nutrition history"
+        ],
+        "summary": "Nutrition Readiness",
+        "operationId": "nutrition_readiness_nutrition_readiness_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "today",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Today"
+            }
+          },
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionReadinessOutput"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -2278,6 +2848,95 @@
           "password"
         ],
         "title": "Body_login_auth_login_post"
+      },
+      "BodyweightImportInput": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "weight_kg": {
+            "type": "number",
+            "maximum": 500.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Weight Kg"
+          },
+          "source_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Source Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "weight_kg",
+          "source_id"
+        ],
+        "title": "BodyweightImportInput"
+      },
+      "BodyweightImportOutput": {
+        "properties": {
+          "acknowledged": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Acknowledged"
+          }
+        },
+        "type": "object",
+        "required": [
+          "acknowledged"
+        ],
+        "title": "BodyweightImportOutput"
+      },
+      "BodyweightInput": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "weight_kg": {
+            "type": "number",
+            "maximum": 500.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Weight Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "weight_kg"
+        ],
+        "title": "BodyweightInput"
+      },
+      "BodyweightOutput": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "weight_kg": {
+            "type": "number",
+            "title": "Weight Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "weight_kg"
+        ],
+        "title": "BodyweightOutput"
       },
       "ChatConversationDetail": {
         "properties": {
@@ -2646,6 +3305,27 @@
             },
             "type": "array",
             "title": "Entries"
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "incomplete",
+              "unknown"
+            ],
+            "title": "Completeness",
+            "default": "unknown"
+          },
+          "meal_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Revision"
           }
         },
         "type": "object",
@@ -3364,6 +4044,65 @@
         ],
         "title": "MuscleVolume"
       },
+      "NutritionConfirmationInput": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "incomplete",
+              "unknown"
+            ],
+            "title": "Status"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "meal_revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Meal Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "today",
+          "meal_revision"
+        ],
+        "title": "NutritionConfirmationInput"
+      },
+      "NutritionConfirmationOutput": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "incomplete",
+              "unknown"
+            ],
+            "title": "Status"
+          },
+          "meal_revision": {
+            "type": "string",
+            "title": "Meal Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "status",
+          "meal_revision"
+        ],
+        "title": "NutritionConfirmationOutput"
+      },
       "NutritionDay": {
         "properties": {
           "date": {
@@ -3402,6 +4141,104 @@
           "meals"
         ],
         "title": "NutritionDay"
+      },
+      "NutritionReadinessOutput": {
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "weight_days": {
+            "type": "integer",
+            "title": "Weight Days"
+          },
+          "weight_span_days": {
+            "type": "integer",
+            "title": "Weight Span Days"
+          },
+          "weight_days_by_week": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Weight Days By Week"
+          },
+          "complete_intake_days_by_week": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Complete Intake Days By Week"
+          },
+          "complete_intake_days": {
+            "type": "integer",
+            "title": "Complete Intake Days"
+          },
+          "usable_intake_days": {
+            "type": "integer",
+            "title": "Usable Intake Days"
+          },
+          "usable_intake_days_by_week": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Usable Intake Days By Week"
+          },
+          "incomplete_intake_days": {
+            "type": "integer",
+            "title": "Incomplete Intake Days"
+          },
+          "unknown_intake_days": {
+            "type": "integer",
+            "title": "Unknown Intake Days"
+          },
+          "data_ready": {
+            "type": "boolean",
+            "title": "Data Ready"
+          },
+          "rule_codes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "WEIGHT_COVERAGE_REQUIRED",
+                "COMPLETE_INTAKE_COVERAGE_REQUIRED",
+                "HISTORY_COVERAGE_MET"
+              ]
+            },
+            "type": "array",
+            "title": "Rule Codes"
+          },
+          "rule_version": {
+            "type": "string",
+            "const": "0.2.0",
+            "title": "Rule Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_date",
+          "end_date",
+          "weight_days",
+          "weight_span_days",
+          "weight_days_by_week",
+          "complete_intake_days_by_week",
+          "complete_intake_days",
+          "usable_intake_days",
+          "usable_intake_days_by_week",
+          "incomplete_intake_days",
+          "unknown_intake_days",
+          "data_ready",
+          "rule_codes",
+          "rule_version"
+        ],
+        "title": "NutritionReadinessOutput"
       },
       "OneRMPoint": {
         "properties": {

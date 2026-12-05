@@ -168,6 +168,9 @@ class ApiClient {
   final VoidCallback? _onUnauthorized;
   final bool _useDynamicBaseUrl;
 
+  String get baseUrl =>
+      _useDynamicBaseUrl ? ApiConfig.baseUrl : dio.options.baseUrl;
+
   void _attachInterceptors() {
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -180,6 +183,13 @@ class ApiClient {
             if (token != null && token.isNotEmpty) {
               options.headers['Authorization'] = 'Bearer $token';
             }
+          }
+          final expectedServer = options.extra['ironcoachExpectedBaseUrl'];
+          if (expectedServer != null && expectedServer != baseUrl) {
+            handler.reject(
+              DioException(requestOptions: options, message: 'Server changed'),
+            );
+            return;
           }
           handler.next(options);
         },
@@ -225,6 +235,18 @@ class ApiClient {
         queryParameters: queryParameters,
         options: options,
       );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Response<T>> put<T>(
+    String path, {
+    Object? data,
+    Options? options,
+  }) async {
+    try {
+      return await dio.put<T>(path, data: data, options: options);
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
