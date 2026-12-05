@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
+import '../../../core/l10n/nutrition_preview_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
@@ -20,6 +21,7 @@ import '../../home/application/home_tour_provider.dart';
 import '../application/nutrition_providers.dart';
 import '../application/water_providers.dart';
 import 'custom_meals_widgets.dart';
+import 'nutrition_preview_dialog.dart';
 import 'nutrition_widgets.dart';
 import 'water_card.dart';
 
@@ -159,6 +161,7 @@ class NutritionScreen extends ConsumerWidget {
     final dateIso = formatIsoDate(selectedDate);
     final isGuest = ref.watch(authProvider.select((s) => s.isGuest));
     final userId = ref.watch(authProvider.select((s) => s.user?.id));
+    final canPreview = ref.watch(authProvider.select((s) => s.isAuthenticated));
     final dayMealsAsync = ref.watch(dayMealsProvider(dateIso));
     final statsAsync = ref.watch(nutritionStatsProvider);
     final textTheme = Theme.of(context).textTheme;
@@ -269,6 +272,18 @@ class NutritionScreen extends ConsumerWidget {
                               key: ValueKey(userId),
                               date: dateIso,
                               strings: strings,
+                            ),
+                            const SizedBox(height: 14),
+                          ],
+                          if (canPreview && userId != null) ...[
+                            OutlinedButton.icon(
+                              onPressed: () => showDialog<void>(
+                                context: context,
+                                builder: (context) =>
+                                    NutritionPreviewDialog(userId: userId),
+                              ),
+                              icon: const Icon(Icons.calculate_outlined),
+                              label: Text(strings.previewTitle),
                             ),
                             const SizedBox(height: 14),
                           ],

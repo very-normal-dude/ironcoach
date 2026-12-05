@@ -1,0 +1,196 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:iron_coach/core/l10n/locale_provider.dart';
+import 'package:iron_coach/core/network/api_client.dart';
+import 'package:iron_coach/core/network/token_storage.dart';
+import 'package:iron_coach/data/models/user.dart';
+import 'package:iron_coach/features/auth/application/auth_provider.dart';
+import 'package:iron_coach/features/nutrition/presentation/nutrition_screen.dart';
+
+class _SignedInUser extends AuthNotifier {
+  @override
+  AuthState build() => AuthState(
+    status: AuthStatus.authenticated,
+    user: User.fromJson({'id': 42, 'email': 'test@example.com', 'age': 30}),
+  );
+}
+
+const _endpoint = '/intelligence/nutrition/initial-estimate';
+
+Future<void> _pumpNutrition(
+  WidgetTester tester, {
+  required String language,
+  required List<RequestOptions> previews,
+  required Map<String, Object?> result,
+}) async {
+  tester.view.physicalSize = const Size(800, 1200);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  SharedPreferences.setMockInitialValues({'iron_coach_locale': language});
+  final prefs = await SharedPreferences.getInstance();
+  final dio = Dio(BaseOptions(baseUrl: 'http://localhost:8000'));
+  final client = ApiClient(
+    tokenStorage: InMemoryTokenStorage('test-token'),
+    dio: dio,
+  );
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) {
+        final date = options.queryParameters['date'];
+        if (options.path == _endpoint) previews.add(options);
+        final data = switch (options.path) {
+          _endpoint => result,
+          '/water' => {
+            'date': date,
+            'goal_ml': 2000,
+            'total_ml': 0,
+            'entries': [],
+          },
+          '/meals' => {
+            'date': date,
+            'entries': [],
+            'totals': {'calories': 0, 'protein_g': 0, 'carbs_g': 0, 'fat_g': 0},
+          },
+          _ => [],
+        };
+        handler.resolve(
+          Response(requestOptions: options, data: data, statusCode: 200),
+        );
+      },
+    ),
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authProvider.overrideWith(_SignedInUser.new),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        apiClientProvider.overrideWithValue(client),
+      ],
+      child: MaterialApp(
+        locale: Locale(language),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: const NutritionScreen(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _select(WidgetTester tester, int index, String option) async {
+  final fields = find.byWidgetPredicate((widget) => widget is DropdownButton);
+  await tester.ensureVisible(fields.at(index));
+  await tester.tap(fields.at(index));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(option).hitTestable().last);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('explicit English preview submits authenticated inputs once', (
+    tester,
+  ) async {
+    final previews = <RequestOptions>[];
+    await _pumpNutrition(
+      tester,
+      language: 'en',
+      previews: previews,
+      result: {
+        'status': 'initial_estimate',
+        'rule_code': 'NASEM_2023_ADULT_EER',
+        'rule_version': '0.1.0',
+        'estimated_maintenance_kcal_per_day': 2167,
+        'model_rmse_kcal_per_day': 246,
+      },
+    );
+    expect(previews, isEmpty);
+    await tester.tap(find.text('Maintenance calorie preview'));
+    await tester.pumpAndSettle();
+    expect(previews, isEmpty);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), '30');
+    await tester.enterText(fields.at(1), '170');
+    await tester.enterText(fields.at(2), '70');
+    await _select(tester, 0, 'Female');
+    await _select(tester, 1, 'Inactive · mostly routine daily tasks');
+    await _select(tester, 2, 'No');
+    await _select(tester, 3, 'No');
+    await _select(tester, 4, 'No');
+    await tester.tap(find.text('Get estimate'));
+    await tester.pumpAndSettle();
+
+    expect(previews.single.method, 'POST');
+    expect(previews.single.headers['Authorization'], 'Bearer test-token');
+    expect(previews.single.data, {
+      'age': 30,
+      'height_cm': 170.0,
+      'weight_kg': 70.0,
+      'equation_sex': 'female',
+      'activity_level': 'inactive',
+      'pregnant_or_lactating': false,
+      'eating_disorder_risk': false,
+      'other_contraindication': false,
+    });
+    expect(find.textContaining('About 2,167 kcal/day'), findsOneWidget);
+    expect(find.textContaining('246 kcal/day'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Maintenance calorie preview'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('About 2,167 kcal/day'), findsNothing);
+    expect(previews, hasLength(1));
+  });
+
+  testWidgets(
+    'Arabic preview sends unknown eligibility and localizes decline',
+    (tester) async {
+      final previews = <RequestOptions>[];
+      await _pumpNutrition(
+        tester,
+        language: 'ar',
+        previews: previews,
+        result: {
+          'status': 'declined',
+          'rule_code': 'ELIGIBILITY_UNKNOWN',
+          'rule_version': '0.1.0',
+          'estimated_maintenance_kcal_per_day': null,
+          'model_rmse_kcal_per_day': null,
+        },
+      );
+      final entry = find.text('تقدير سعرات الحفاظ على الوزن');
+      expect(Directionality.of(tester.element(entry)), TextDirection.rtl);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), '٣٠');
+      await tester.enterText(fields.at(1), '١٧٠٫٥');
+      await tester.enterText(fields.at(2), '٧٠');
+      await tester.tap(find.text('احسب التقدير'));
+      await tester.pumpAndSettle();
+
+      expect(previews.single.data, {
+        'age': 30,
+        'height_cm': 170.5,
+        'weight_kg': 70.0,
+        'equation_sex': null,
+        'activity_level': null,
+        'pregnant_or_lactating': null,
+        'eating_disorder_risk': null,
+        'other_contraindication': null,
+      });
+      expect(
+        find.text('أكّد عمرك وأجب عن أسئلة الأهلية للمتابعة.'),
+        findsOneWidget,
+      );
+    },
+  );
+}

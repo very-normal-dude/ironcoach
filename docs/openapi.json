@@ -2098,6 +2098,53 @@
         }
       }
     },
+    "/intelligence/nutrition/initial-estimate": {
+      "post": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Initial Nutrition Estimate",
+        "description": "Preview an adult maintenance estimate from explicitly supplied inputs.",
+        "operationId": "initial_nutrition_estimate_intelligence_nutrition_initial_estimate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitialNutritionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InitialNutritionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -2949,6 +2996,176 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "InitialNutritionRequest": {
+        "properties": {
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 120.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 250.0,
+                "minimum": 100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 350.0,
+                "minimum": 25.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "equation_sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equation Sex"
+          },
+          "activity_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "inactive",
+                  "low_active",
+                  "active",
+                  "very_active"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Level"
+          },
+          "pregnant_or_lactating": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pregnant Or Lactating"
+          },
+          "eating_disorder_risk": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eating Disorder Risk"
+          },
+          "other_contraindication": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Contraindication"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "InitialNutritionRequest"
+      },
+      "InitialNutritionResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "initial_estimate",
+              "declined"
+            ],
+            "title": "Status"
+          },
+          "rule_code": {
+            "type": "string",
+            "enum": [
+              "AGE_OUTSIDE_ADULT_EQUATION",
+              "CONTRAINDICATION_REPORTED",
+              "ELIGIBILITY_UNKNOWN",
+              "INPUTS_REQUIRED",
+              "LOW_BMI_REVIEW",
+              "ESTIMATE_OUTSIDE_PREVIEW_RANGE",
+              "NASEM_2023_ADULT_EER"
+            ],
+            "title": "Rule Code"
+          },
+          "rule_version": {
+            "type": "string",
+            "const": "0.1.0",
+            "title": "Rule Version",
+            "default": "0.1.0"
+          },
+          "estimated_maintenance_kcal_per_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Maintenance Kcal Per Day"
+          },
+          "model_rmse_kcal_per_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Rmse Kcal Per Day"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "rule_code"
+        ],
+        "title": "InitialNutritionResult"
       },
       "LastSessionOut": {
         "properties": {

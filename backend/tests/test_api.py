@@ -848,3 +848,68 @@ def test_water_rejects_missing_dates_and_invalid_amounts(client):
         assert client.post("/water/entries", headers=headers, json=data).status_code == 422
     for goal in (249, 10001, True, 250.5):
         assert client.patch("/water/goal", headers=headers, json={"goal_ml": goal}).status_code == 422
+
+
+ANES_PATH = "/intelligence/nutrition/initial-estimate"
+ANES_REQUEST = {
+    "age": 30,
+    "height_cm": 170,
+    "weight_kg": 70,
+    "equation_sex": "female",
+    "activity_level": "inactive",
+    "pregnant_or_lactating": False,
+    "eating_disorder_risk": False,
+    "other_contraindication": False,
+}
+
+
+def test_anes_preview_requires_authentication(client):
+    assert client.post(ANES_PATH, json=ANES_REQUEST).status_code == 401
+
+
+def test_anes_preview_is_read_only(client, monkeypatch):
+    def unexpected_provider_call(*args, **kwargs):
+        pytest.fail("The nutrition preview called the LLM provider")
+
+    monkeypatch.setattr(llm, "complete", unexpected_provider_call)
+    headers = register_and_login(client)
+    before = client.get("/auth/me", headers=headers).json()
+    response = client.post(ANES_PATH, json=ANES_REQUEST, headers=headers)
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.json() == {
+        "status": "initial_estimate",
+        "rule_code": "NASEM_2023_ADULT_EER",
+        "rule_version": "0.1.0",
+        "estimated_maintenance_kcal_per_day": 2167,
+        "model_rmse_kcal_per_day": 246,
+    }
+    assert client.get("/auth/me", headers=headers).json() == before
+
+
+def test_anes_declines_unknown_and_known_underage(client):
+    headers = register_and_login(client)
+    unknown = client.post(ANES_PATH, json={}, headers=headers)
+    assert unknown.status_code == 200
+    assert unknown.json()["rule_code"] == "ELIGIBILITY_UNKNOWN"
+    assert unknown.json()["estimated_maintenance_kcal_per_day"] is None
+
+    assert client.patch("/auth/me", json={"age": 16}, headers=headers).status_code == 200
+    result = client.post(ANES_PATH, json=ANES_REQUEST, headers=headers)
+    assert result.status_code == 200
+    assert result.json()["rule_code"] == "AGE_OUTSIDE_ADULT_EQUATION"
+    assert result.json()["estimated_maintenance_kcal_per_day"] is None
+
+
+@pytest.mark.parametrize("invalid", [
+    {"pregnant_or_lactating": "false"},
+    {"eating_disorder_risk": 0},
+    {"activity_level": "moderate"},
+    {"weight_kg": "70"},
+    {"age": 30.5},
+    {"calorie_target": 1800},
+])
+def test_anes_rejects_malformed_input(client, invalid):
+    headers = register_and_login(client)
+    response = client.post(ANES_PATH, json=ANES_REQUEST | invalid, headers=headers)
+    assert response.status_code == 422
