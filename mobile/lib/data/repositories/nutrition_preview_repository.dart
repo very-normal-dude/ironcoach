@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
@@ -9,6 +10,8 @@ class NutritionPreviewRepository {
   final ApiClient _client;
 
   Future<NutritionPreview> estimate({
+    int? adaptiveAccount,
+    bool? activityStable,
     required int? age,
     required double? heightCm,
     required double? weightKg,
@@ -19,8 +22,17 @@ class NutritionPreviewRepository {
     required bool? otherContraindication,
   }) async {
     final response = await _client.post<Map<String, dynamic>>(
-      '/intelligence/nutrition/initial-estimate',
+      adaptiveAccount == null
+          ? '/intelligence/nutrition/initial-estimate'
+          : '/intelligence/nutrition/adaptive-estimate',
+      options: adaptiveAccount == null
+          ? null
+          : Options(headers: {'X-IronCoach-Account': adaptiveAccount}),
       data: {
+        if (adaptiveAccount != null) ...{
+          'activity_stable': activityStable,
+          'today': DateTime.now().toIso8601String().substring(0, 10),
+        },
         'age': age,
         'height_cm': heightCm,
         'weight_kg': weightKg,
@@ -34,6 +46,17 @@ class NutritionPreviewRepository {
     final data = response.data;
     if (data == null) {
       throw const ApiException(message: 'Empty nutrition preview response');
+    }
+    if (adaptiveAccount != null) {
+      return NutritionPreview.fromJson(
+        data['initial'] as Map<String, dynamic>,
+        period: "${data['window_start']} – ${data['window_end']}",
+        adaptiveCode: data['rule_code'] as String,
+        adaptiveKcal:
+            data['uncertainty'] == 'limited' && data['rule_version'] == '0.3.0'
+            ? data['adaptive_maintenance_kcal_per_day'] as int?
+            : null,
+      );
     }
     return NutritionPreview.fromJson(data);
   }

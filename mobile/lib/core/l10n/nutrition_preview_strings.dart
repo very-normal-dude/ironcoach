@@ -3,6 +3,47 @@ import 'app_strings.dart';
 extension NutritionPreviewStrings on AppStrings {
   String _preview(String en, String ar) => isArabic ? ar : en;
 
+  String get initialLabel =>
+      _preview('Initial equation estimate', 'التقدير الأولي بالمعادلة');
+  String get adaptiveLabel =>
+      _preview('Preview using my logged history', 'عرض تقدير من سجلاتي');
+  String get stableActivityQuestion => _preview(
+    'Has your usual activity stayed similar throughout the past eight weeks?',
+    'هل بقي نشاطك المعتاد متقارباً طوال الأسابيع الثمانية الماضية؟',
+  );
+
+  String adaptiveFeedback(String? code, String? kcal) => switch (code) {
+    'STABLE_WEIGHT_ESTIMATE' when kcal != null => _preview(
+      'Adaptive maintenance estimate: $kcal kcal/day. Confidence is limited because portions and weight can vary.',
+      'تقدير الحفاظ على الوزن من سجلاتك: $kcal سعرة يومياً. الثقة محدودة بسبب تفاوت الحصص والوزن.',
+    ),
+    'ACTIVITY_UNCONFIRMED' => _preview(
+      'Adaptive estimate unavailable. Activity changed or was unconfirmed.',
+      'التقدير من السجلات غير متاح بسبب تغيّر النشاط أو عدم تأكيد استقراره.',
+    ),
+    'WEIGHT_COVERAGE' => _preview(
+      'More dated weights are needed in the assessment period (at least three days each week).',
+      'يلزم تسجيل الوزن في ثلاثة أيام على الأقل من كل أسبوع ضمن فترة التقييم.',
+    ),
+    'INTAKE_COVERAGE' => _preview(
+      'All 28 days of the assessment period need confirmed, complete food logs.',
+      'يلزم تأكيد اكتمال سجل الطعام لكل يوم من أيام فترة التقييم الثمانية والعشرين.',
+    ),
+    'WEIGHT_UNSTABLE' => _preview(
+      'Weight was changing during the assessment period.',
+      'كان الوزن يتغيّر خلال فترة التقييم.',
+    ),
+    'CURRENT_WEIGHT_MISMATCH' => _preview(
+      'Current weight differs from the last week of the assessment period.',
+      'يختلف الوزن الحالي عن الوزن خلال الأسبوع الأخير من فترة التقييم.',
+    ),
+    'INTAKE_INCONSISTENT' => _preview(
+      'Logged intake varies too much or differs substantially from the equation estimate.',
+      'يتفاوت المدخول المسجّل كثيراً أو يختلف بشكل كبير عن تقدير المعادلة.',
+    ),
+    _ => previewUnavailable,
+  };
+
   String get previewTitle =>
       _preview('Maintenance calorie preview', 'تقدير سعرات الحفاظ على الوزن');
   String get previewIntro => _preview(

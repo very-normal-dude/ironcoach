@@ -41,6 +41,8 @@ class _NutritionPreviewDialogState
   _Answer? _pregnancy;
   _Answer? _eatingDisorder;
   _Answer? _other;
+  bool _adaptive = false;
+  _Answer? _stable;
   bool _loading = false;
   NutritionPreview? _result;
   ApiException? _error;
@@ -92,6 +94,8 @@ class _NutritionPreviewDialogState
       final result = await ref
           .read(nutritionPreviewRepositoryProvider)
           .estimate(
+            adaptiveAccount: _adaptive ? widget.userId : null,
+            activityStable: _stable?.value,
             age: int.tryParse(_numericText(_age)),
             heightCm: double.tryParse(_numericText(_height)),
             weightKg: double.tryParse(_numericText(_weight)),
@@ -199,8 +203,17 @@ class _NutritionPreviewDialogState
         uncertainty != null) {
       final format = NumberFormat.decimalPattern(strings.langCode);
       return [
+        if (_adaptive) strings.initialLabel,
         strings.previewResult(format.format(estimate)),
         strings.previewUncertainty(format.format(uncertainty)),
+        if (_adaptive && result.period != null) result.period!,
+        if (_adaptive)
+          strings.adaptiveFeedback(
+            result.adaptiveCode,
+            result.adaptiveKcal == null
+                ? null
+                : format.format(result.adaptiveKcal),
+          ),
       ].join('\n\n');
     }
     return strings.previewDecline(result.ruleCode);
@@ -297,17 +310,32 @@ class _NutritionPreviewDialogState
                 strings.previewAnswer,
                 (value) => _other = value,
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(strings.adaptiveLabel),
+                value: _adaptive,
+                onChanged: _loading
+                    ? null
+                    : (value) => _edit(() {
+                        _adaptive = value;
+                        _stable = null;
+                      }),
+              ),
+              if (_adaptive)
+                _question(
+                  strings.stableActivityQuestion,
+                  answers,
+                  strings.previewAnswer,
+                  (value) => _stable = value,
+                ),
+              if (feedback != null)
+                Semantics(liveRegion: true, child: Text(feedback)),
               if (_loading) const LinearProgressIndicator(),
             ],
           ),
         ),
       ),
       actions: [
-        if (feedback != null)
-          SizedBox(
-            width: double.infinity,
-            child: Semantics(liveRegion: true, child: Text(feedback)),
-          ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(strings.cancel),

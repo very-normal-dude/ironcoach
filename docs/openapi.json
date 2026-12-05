@@ -2200,6 +2200,71 @@
         ]
       }
     },
+    "/intelligence/nutrition/adaptive-estimate": {
+      "post": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Adaptive Estimate",
+        "description": "Preview maintenance using the latest finished, non-overlapping 28-day block.",
+        "operationId": "adaptive_estimate_intelligence_nutrition_adaptive_estimate_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdaptiveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdaptivePreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/bodyweights": {
       "get": {
         "tags": [
@@ -2765,6 +2830,201 @@
           "volume_kg"
         ],
         "title": "ActivityDay"
+      },
+      "AdaptivePreview": {
+        "properties": {
+          "rule_version": {
+            "type": "string",
+            "const": "0.3.0",
+            "title": "Rule Version",
+            "default": "0.3.0"
+          },
+          "initial": {
+            "$ref": "#/components/schemas/InitialNutritionResult"
+          },
+          "window_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Window Start"
+          },
+          "window_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Window End"
+          },
+          "rule_code": {
+            "type": "string",
+            "enum": [
+              "INITIAL_SCREEN_DECLINED",
+              "ACTIVITY_UNCONFIRMED",
+              "WEIGHT_COVERAGE",
+              "INTAKE_COVERAGE",
+              "WEIGHT_UNSTABLE",
+              "CURRENT_WEIGHT_MISMATCH",
+              "INTAKE_INCONSISTENT",
+              "STABLE_WEIGHT_ESTIMATE"
+            ],
+            "title": "Rule Code"
+          },
+          "uncertainty": {
+            "type": "string",
+            "enum": [
+              "unavailable",
+              "limited"
+            ],
+            "title": "Uncertainty",
+            "default": "unavailable"
+          },
+          "adaptive_maintenance_kcal_per_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adaptive Maintenance Kcal Per Day"
+          }
+        },
+        "type": "object",
+        "required": [
+          "initial",
+          "window_start",
+          "window_end",
+          "rule_code"
+        ],
+        "title": "AdaptivePreview"
+      },
+      "AdaptiveRequest": {
+        "properties": {
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 120.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 250.0,
+                "minimum": 100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 350.0,
+                "minimum": 25.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "equation_sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equation Sex"
+          },
+          "activity_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "inactive",
+                  "low_active",
+                  "active",
+                  "very_active"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Level"
+          },
+          "pregnant_or_lactating": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pregnant Or Lactating"
+          },
+          "eating_disorder_risk": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eating Disorder Risk"
+          },
+          "other_contraindication": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Contraindication"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "activity_stable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Stable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "today"
+        ],
+        "title": "AdaptiveRequest"
       },
       "AdviceOut": {
         "properties": {

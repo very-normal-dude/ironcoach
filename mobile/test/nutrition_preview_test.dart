@@ -43,8 +43,12 @@ Future<void> _pumpNutrition(
     InterceptorsWrapper(
       onRequest: (options, handler) {
         final date = options.queryParameters['date'];
-        if (options.path == _endpoint) previews.add(options);
+        if (options.path == _endpoint ||
+            options.path.endsWith('/adaptive-estimate')) {
+          previews.add(options);
+        }
         final data = switch (options.path) {
+          '/intelligence/nutrition/adaptive-estimate' => result,
           _endpoint => result,
           '/water' => {
             'date': date,
@@ -93,6 +97,89 @@ Future<void> _select(WidgetTester tester, int index, String option) async {
 }
 
 void main() {
+  testWidgets(
+    'Arabic history preview explains an incomplete observation period',
+    (tester) async {
+      final requests = <RequestOptions>[];
+      await _pumpNutrition(
+        tester,
+        language: 'ar',
+        previews: requests,
+        result: {
+          'initial': {
+            'status': 'initial_estimate',
+            'rule_code': 'NASEM_2023_ADULT_EER',
+            'estimated_maintenance_kcal_per_day': 2167,
+            'model_rmse_kcal_per_day': 246,
+          },
+          'window_start': '2026-10-12',
+          'window_end': '2026-11-08',
+          'rule_version': '0.3.0',
+          'rule_code': 'INTAKE_COVERAGE',
+          'uncertainty': 'unavailable',
+          'adaptive_maintenance_kcal_per_day': null,
+        },
+      );
+      await tester.tap(find.text('تقدير سعرات الحفاظ على الوزن'));
+      await tester.pumpAndSettle();
+      final toggle = find.byType(SwitchListTile);
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      await _select(tester, 5, 'نعم');
+      await tester.tap(find.text('احسب التقدير'));
+      await tester.pumpAndSettle();
+      expect(requests.single.data['activity_stable'], true);
+      expect(
+        find.textContaining('يلزم تأكيد اكتمال سجل الطعام'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('التقدير الأولي بالمعادلة'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'adaptive preview binds the account and displays two separate estimates',
+    (tester) async {
+      final requests = <RequestOptions>[];
+      await _pumpNutrition(
+        tester,
+        language: 'en',
+        previews: requests,
+        result: {
+          'initial': {
+            'status': 'initial_estimate',
+            'rule_code': 'NASEM_2023_ADULT_EER',
+            'estimated_maintenance_kcal_per_day': 2167,
+            'model_rmse_kcal_per_day': 246,
+          },
+          'window_start': '2026-10-12',
+          'window_end': '2026-11-08',
+          'rule_version': '0.3.0',
+          'rule_code': 'STABLE_WEIGHT_ESTIMATE',
+          'uncertainty': 'limited',
+          'adaptive_maintenance_kcal_per_day': 2257,
+        },
+      );
+      await tester.tap(find.text('Maintenance calorie preview'));
+      await tester.pumpAndSettle();
+      final toggle = find.byType(SwitchListTile);
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      await _select(tester, 5, 'Yes');
+      await tester.tap(find.text('Get estimate'));
+      await tester.pumpAndSettle();
+      expect(requests.single.headers['X-IronCoach-Account'], 42);
+      expect(requests.single.data['activity_stable'], true);
+      expect(find.textContaining('About 2,167 kcal/day'), findsOneWidget);
+      expect(
+        find.textContaining('Adaptive maintenance estimate: 2,257'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('explicit English preview submits authenticated inputs once', (
     tester,
   ) async {
