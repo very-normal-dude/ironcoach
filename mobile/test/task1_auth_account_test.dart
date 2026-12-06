@@ -20,6 +20,8 @@ import 'package:iron_coach/data/repositories/local_settings_repository.dart';
 import 'package:iron_coach/features/home/application/home_tour_provider.dart';
 import 'package:iron_coach/main.dart';
 
+import 'support/pump_app.dart';
+
 class _FakeAdapter implements HttpClientAdapter {
   _FakeAdapter(this._handler);
 
@@ -88,7 +90,7 @@ void main() {
           child: const IronCoachApp(),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       expect(adapter.paths, contains('GET /auth/me'));
       expect(await storage.readToken(), isNull);
@@ -160,13 +162,13 @@ void main() {
           child: const IronCoachApp(),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Welcome back, Nour'), findsOneWidget);
 
       // Next protected request gets 401 -> redirects to Login with notice.
       expireOnMeals = true;
       await tester.tap(find.text('Workouts').last);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       expect(await storage.readToken(), isNull);
       expect(find.widgetWithText(ElevatedButton, 'Sign In'), findsOneWidget);
@@ -212,21 +214,21 @@ void main() {
           child: const IronCoachApp(),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       await tester.tap(find.text('I already have an account'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       await tester.tap(
         find.byKey(const ValueKey<String>('forgot_password_btn')),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Empty email -> validation error
       await tester.tap(
         find.byKey(const ValueKey<String>('forgot_password_submit_btn')),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Please enter your email'), findsOneWidget);
 
       final sheetEmailField = find.descendant(
@@ -237,11 +239,11 @@ void main() {
       await tester.tap(
         find.byKey(const ValueKey<String>('forgot_password_submit_btn')),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Resend in 60s'), findsOneWidget);
       await tester.pump(const Duration(seconds: 60));
       await tester.tap(find.text('Resend code'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       final fields = find.descendant(
         of: find.byType(BottomSheet),
@@ -253,7 +255,7 @@ void main() {
       final resetButton = find.widgetWithText(ElevatedButton, 'Reset Password');
       await tester.ensureVisible(resetButton);
       await tester.tap(resetButton);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(
         find.text('The code is invalid or expired. Check it or request a new one.'),
         findsOneWidget,
@@ -261,7 +263,7 @@ void main() {
       await tester.enterText(fields.at(0), '٠١٢٣٤٥');
       await tester.ensureVisible(resetButton);
       await tester.tap(resetButton);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Password changed. Sign in with your new password.'), findsOneWidget);
       expect(adapter.paths, [
         'POST /auth/password-reset/request',
@@ -273,15 +275,15 @@ void main() {
         of: find.byType(BottomSheet),
         matching: find.widgetWithText(ElevatedButton, 'Sign In'),
       ));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       await tester.tap(find.byIcon(Icons.translate_rounded));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       await tester.tap(
         find.byKey(const ValueKey<String>('forgot_password_btn')),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('نسيت كلمة المرور'), findsOneWidget);
     },
   );
@@ -374,11 +376,11 @@ void main() {
           child: const IronCoachApp(),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Open Settings
       await tester.tap(find.byIcon(Icons.settings_outlined));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       final settingsScroll = find
           .descendant(
@@ -394,14 +396,14 @@ void main() {
         scrollable: settingsScroll,
       );
       await tester.tap(find.text('Privacy Policy'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Placeholder Draft'), findsOneWidget);
       expect(
         find.text('1. Data Collection Disclosure [Placeholder]'),
         findsOneWidget,
       );
       await tester.pageBack();
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // 2. Terms of Service placeholder view
       await tester.scrollUntilVisible(
@@ -410,14 +412,14 @@ void main() {
         scrollable: settingsScroll,
       );
       await tester.tap(find.text('Terms of Service'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Placeholder Draft'), findsOneWidget);
       expect(
         find.text('1. Account & Service Use [Placeholder]'),
         findsOneWidget,
       );
       await tester.pageBack();
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // 3. Delete Account & Data with confirmation
       final deleteBtn = find.byKey(
@@ -429,7 +431,7 @@ void main() {
         scrollable: settingsScroll,
       );
       await tester.tap(deleteBtn);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       expect(find.text('Delete Account & Data'), findsWidgets);
       expect(
@@ -442,7 +444,7 @@ void main() {
       await tester.tap(
         find.byKey(const ValueKey<String>('confirm_delete_account_btn')),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Returned to Login screen cleanly
       expect(find.widgetWithText(ElevatedButton, 'Sign In'), findsOneWidget);

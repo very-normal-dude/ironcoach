@@ -19,6 +19,8 @@ import 'package:iron_coach/data/models/user.dart';
 import 'package:iron_coach/features/auth/application/auth_provider.dart';
 import 'package:iron_coach/features/nutrition/presentation/nutrition_screen.dart';
 
+import 'support/pump_app.dart';
+
 class _CapturedCall {
   _CapturedCall({
     required this.method,
@@ -138,6 +140,8 @@ Future<void> _pumpAuthenticatedApp(
   dio.httpClientAdapter = adapter;
   final client = ApiClient(tokenStorage: storage, dio: dio);
 
+  // Model an app restart by tearing down the previous router first.
+  await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
@@ -149,7 +153,7 @@ Future<void> _pumpAuthenticatedApp(
       child: const IronCoachApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  await pumpApp(tester);
 }
 
 class _AuthenticatedNutritionUser extends AuthNotifier {
@@ -205,11 +209,11 @@ void main() {
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
     await tester.tap(find.text('Nutrition').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Open Food Explorer
     await tester.tap(find.byTooltip('Browse Foods'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Food Explorer'), findsOneWidget);
     expect(find.text('Chicken breast, cooked'), findsOneWidget);
@@ -223,7 +227,7 @@ void main() {
 
     // Toggle "My Foods" (mine=true)
     await tester.tap(find.text('My Foods'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Homemade Kabsa Chicken'), findsOneWidget);
     expect(find.text('Chicken breast, cooked'), findsNothing);
 
@@ -232,17 +236,17 @@ void main() {
 
     // Switch back to Frequent & All and search 'Chicken'
     await tester.tap(find.text('Frequent & All'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await tester.enterText(find.byType(TextField).first, 'Chicken');
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Chicken breast, cooked'), findsOneWidget);
     expect(find.text('Oats, rolled'), findsNothing);
 
     // Open Food Detail (/nutrition/foods/1)
     await tester.tap(find.text('Chicken breast, cooked'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Food Details'), findsOneWidget);
     expect(find.text('Nutrition per 100 g'), findsOneWidget);
@@ -253,9 +257,9 @@ void main() {
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'ar');
 
     await tester.tap(find.text('التغذية').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.byTooltip('تصفح الأطعمة'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Food with name_ar displays Arabic name; food with null name_ar falls back to English name
     expect(find.text('صدر دجاج مطبوخ'), findsOneWidget);
@@ -350,7 +354,7 @@ void main() {
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
     await tester.tap(find.text('Nutrition').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Empty state shown initially
     expect(find.text('No meals logged for this date'), findsOneWidget);
@@ -361,24 +365,24 @@ void main() {
 
     // Open Log Meal screen via header CTA
     await tester.tap(find.text('Log Meal').first);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Submitting without selecting food shows localized error
     await tester.tap(find.text('Save Meal'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Please select a food before saving.'), findsOneWidget);
 
     // Pick food from FoodPickerSheet
     await tester.tap(find.text('Choose a food from search or frequent list'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Select Food'), findsOneWidget);
     await tester.tap(find.text('Chicken breast, cooked'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Validate quantity > 0 and <= 5000
     await tester.enterText(find.byType(TextFormField).first, '6000');
     await tester.tap(find.text('Save Meal'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(
       find.text('Enter a valid quantity between 0.1 and 5000 g.'),
       findsOneWidget,
@@ -387,9 +391,9 @@ void main() {
     // Enter valid 200g, select Lunch, and submit
     await tester.enterText(find.byType(TextFormField).first, '200');
     await tester.tap(find.text('Lunch'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.text('Save Meal'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Meal logged successfully'), findsOneWidget);
 
@@ -403,7 +407,8 @@ void main() {
 
     // Home dashboard was invalidated and shows refreshed today's calories
     await tester.tap(find.text('Home').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
+    await scrollHomeTo(tester, find.text("Today's Nutrition"));
     expect(find.text('412 kcal'), findsOneWidget);
     expect(find.text('1 meal logged today'), findsOneWidget);
   });
@@ -475,12 +480,12 @@ void main() {
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
     await tester.tap(find.text('Nutrition').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // First load failed -> error banner + Retry recovers
     expect(find.text('Database temporarily busy'), findsOneWidget);
     await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Oats, rolled'), findsOneWidget);
     expect(find.text('389 kcal'), findsOneWidget);
@@ -488,24 +493,24 @@ void main() {
 
     // Navigate to previous day -> fetches yesterday's date and shows empty state
     await tester.tap(find.byTooltip('Previous day'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text(yesterdayIso), findsOneWidget);
     expect(find.text('No meals logged for this date'), findsOneWidget);
 
     // Navigate back to today
     await tester.tap(find.byTooltip('Next day'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Oats, rolled'), findsOneWidget);
 
     // Delete meal with confirmation
     final deleteFinder = find.byTooltip('Delete meal');
     await tester.ensureVisible(deleteFinder);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(deleteFinder);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Delete Meal?'), findsOneWidget);
     await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Meal deleted'), findsOneWidget);
     expect(find.text('No meals logged for this date'), findsOneWidget);
@@ -578,38 +583,38 @@ void main() {
         child: const MaterialApp(home: NutritionScreen()),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Water unavailable'), findsOneWidget);
     await tester.tap(find.text('Retry water log'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('0 of 2000 mL'), findsOneWidget);
 
     await tester.tap(find.text('Add glass (250 mL)'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(entries.single, {'id': 42, 'date': todayIso, 'amount_ml': 250});
     expect(find.text('250 of 2000 mL'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Previous day'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text(yesterdayIso), findsOneWidget);
     expect(find.text('0 of 2000 mL'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Edit water goal'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.enterText(find.byType(TextFormField), '0');
     await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Enter a whole number from 250 to 10000 mL.'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '2300');
     await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('0 of 2300 mL'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Next day'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('250 of 2300 mL'), findsOneWidget);
     await tester.tap(find.text('Remove last glass'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(entries, isEmpty);
     expect(find.text('0 of 2300 mL'), findsOneWidget);
   });

@@ -146,7 +146,7 @@ class MuscleMapPainter extends CustomPainter {
 
     // Muscle groups (unselected first, secondary next, primary last so glow sits cleanly on top)
     final effectivePrimary = <BodyMuscleGroup>{
-      if (selectedMuscle != null) selectedMuscle!,
+      ?selectedMuscle,
       ...primaryMuscles,
     };
     final effectiveSecondary = secondaryMuscles.difference(effectivePrimary);

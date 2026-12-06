@@ -34,5 +34,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/fonts/
     - assets/images/
     - assets/sounds/

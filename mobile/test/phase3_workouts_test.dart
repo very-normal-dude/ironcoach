@@ -22,7 +22,10 @@ import 'package:iron_coach/data/repositories/local_active_workout_repository.dar
 import 'package:iron_coach/features/auth/application/auth_provider.dart';
 import 'package:iron_coach/features/workouts/application/active_workout_provider.dart';
 import 'package:iron_coach/features/workouts/presentation/log_workout_screen.dart';
+import 'package:iron_coach/features/workouts/presentation/workout_summary_screen.dart';
 import 'package:iron_coach/main.dart';
+
+import 'support/pump_app.dart';
 
 class _CapturedCall {
   _CapturedCall({
@@ -164,7 +167,7 @@ Future<void> _pumpAuthenticatedApp(
   if (stubAuth) {
     await _pumpStarterFlow(tester);
   } else {
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
   }
 }
 
@@ -348,34 +351,34 @@ void main() {
 
     // Open Workouts tab -> switch to Exercises tab
     await tester.tap(find.text('Workouts').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.text('Exercises'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Barbell Bench Press - Medium Grip'), findsOneWidget);
     expect(find.text('Wide-Grip Lat Pulldown'), findsOneWidget);
 
     // Filter by muscle: Chest
     await tester.tap(find.text('Chest').first);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Barbell Bench Press - Medium Grip'), findsOneWidget);
     expect(find.text('Dumbbell Flyes'), findsOneWidget);
     expect(find.text('Wide-Grip Lat Pulldown'), findsNothing);
 
     // Filter by equipment: Barbell
     await tester.tap(find.text('Barbell').first);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Barbell Bench Press - Medium Grip'), findsOneWidget);
     expect(find.text('Dumbbell Flyes'), findsNothing);
 
     // Search debounced query
     await tester.tap(find.text('All Muscles'));
     await tester.tap(find.text('All Equipment'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await tester.enterText(find.byType(TextField).first, 'Lat');
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Wide-Grip Lat Pulldown'), findsOneWidget);
     expect(find.text('Barbell Bench Press - Medium Grip'), findsNothing);
@@ -400,9 +403,9 @@ void main() {
 
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'ar');
     await tester.tap(find.text('التمارين').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.text('مكتبة التمارين'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('تسجيل تمرين'), findsOneWidget);
     expect(find.text('الصدر'), findsWidgets);
@@ -468,12 +471,12 @@ void main() {
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
     await tester.tap(find.text('Workouts').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.text('Exercises'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await tester.tap(find.text('Barbell Bench Press - Medium Grip'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Exercise Details'), findsOneWidget);
     expect(find.text('Barbell Bench Press - Medium Grip'), findsOneWidget);
@@ -490,7 +493,7 @@ void main() {
 
     // Tapping "Log with this Exercise" opens logger with exercise pre-added
     await tester.tap(find.text('Log with this Exercise'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Log Workout Session'), findsOneWidget);
     expect(find.text('Barbell Bench Press - Medium Grip'), findsOneWidget);
   });
@@ -519,13 +522,13 @@ void main() {
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
     await tester.tap(find.text('Workouts').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.text('1RM Tool'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Validation error on empty submit
     await tester.tap(find.text('Calculate 1RM'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Enter a weight between 0.1 and 1000 kg'), findsOneWidget);
     expect(find.text('Reps must be between 1 and 30'), findsOneWidget);
 
@@ -533,9 +536,9 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), '100');
     await tester.enterText(fields.at(1), '5');
-    await tester.tap(find.text('Brzycki'));
+    await tester.tap(find.text('Brzycki').hitTestable().last);
     await tester.tap(find.text('Calculate 1RM'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Estimated 1RM'), findsOneWidget);
     expect(find.text('112.5 kg'), findsOneWidget);
@@ -611,53 +614,67 @@ void main() {
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
     await tester.tap(find.text('Workouts').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('No workouts logged yet'), findsOneWidget);
 
     // Tap Log Workout CTA
     await tester.tap(find.text('Log Workout').first);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Open exercise picker modal and pick Bench Press
+    await tester.ensureVisible(find.text('Add Exercise'));
     await tester.tap(find.text('Add Exercise'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Select Exercise'), findsOneWidget);
     await tester.tap(find.text('Barbell Bench Press - Medium Grip'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Verify last-session hint & pre-filled sets
     expect(find.text('Last session: 2026-11-25'), findsOneWidget);
     expect(find.text('Pre-fill last session'), findsOneWidget);
-    expect(find.text('80'), findsOneWidget);
-    expect(find.text('85'), findsOneWidget);
+    final firstWeight = find.byKey(const ValueKey<String>('weight_10_0'));
+    final secondWeight = find.byKey(const ValueKey<String>('weight_10_1'));
+    expect(tester.widget<TextFormField>(firstWeight).controller!.text, '80');
+    expect(tester.widget<TextFormField>(secondWeight).controller!.text, '85');
 
     // Update second set weight to 90 kg, enter notes, and save
-    await tester.enterText(find.widgetWithText(TextFormField, '85'), '90');
+    await tester.ensureVisible(secondWeight);
+    await tester.enterText(secondWeight, '90');
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Session Notes (Optional)'),
       'Strong chest press',
     );
 
     await tester.tap(find.text('Save Workout'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
-    // Verify PR celebration dialog appears
-    expect(find.text('New Personal Record!'), findsOneWidget);
-    expect(find.text('1RM: 108.0 kg'), findsOneWidget);
-    await tester.tap(find.text('Awesome!'));
-    await tester.pumpAndSettle();
+    // Verify the workout summary celebrates the saved PR and its set.
+    expect(find.text('Workout Completed!'), findsOneWidget);
+    expect(find.text('New PR: Barbell Bench Press - Medium Grip'), findsOneWidget);
+    expect(find.text('6×90 kg'), findsOneWidget);
+    final summary = tester.widget<WorkoutSummaryScreen>(
+      find.byType(WorkoutSummaryScreen),
+    );
+    final record = summary.input.workout.sets.singleWhere((set) => set.isPr);
+    expect(record.estimated1rmKg, 108.0);
+    final done = find.byKey(const ValueKey<String>('workout_summary_awesome_btn'));
+    await tester.ensureVisible(done);
+    await tester.tap(done);
+    await pumpApp(tester);
 
-    // Back in History tab: workout card with PR badge and resolved exercise name
+    // Open History and verify the workout card and resolved exercise name.
+    await tester.tap(find.text('History').hitTestable());
+    await pumpApp(tester);
     expect(find.text('Strong chest press'), findsOneWidget);
     expect(find.text('Barbell Bench Press - Medium Grip'), findsOneWidget);
     expect(find.text('PR'), findsOneWidget);
 
     // Delete workout via confirmation dialog
     await tester.tap(find.byIcon(Icons.delete_outline_rounded));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Delete Workout Session?'), findsOneWidget);
     await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Workout deleted'), findsOneWidget);
     expect(find.text('No workouts logged yet'), findsOneWidget);

@@ -15,6 +15,8 @@ import 'package:iron_coach/core/network/api_client.dart';
 import 'package:iron_coach/core/network/token_storage.dart';
 import 'package:iron_coach/main.dart';
 
+import 'support/pump_app.dart';
+
 class _CapturedCall {
   _CapturedCall({
     required this.method,
@@ -79,7 +81,7 @@ void main() {
   });
 
   testWidgets(
-    'Register -> 3-step onboarding -> Home Dashboard -> Profile -> Logout',
+    'Register -> 4-step onboarding -> Home Dashboard -> Profile -> Logout',
     (WidgetTester tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'iron_coach_locale': 'en',
@@ -114,6 +116,7 @@ void main() {
           final body = options.data as Map<String, dynamic>;
           userJson = <String, dynamic>{
             ...userJson,
+            if (body.containsKey('display_name')) 'display_name': body['display_name'],
             if (body.containsKey('weight_kg')) 'weight_kg': body['weight_kg'],
             if (body.containsKey('height_cm')) 'height_cm': body['height_cm'],
             if (body.containsKey('age')) 'age': body['age'],
@@ -207,46 +210,53 @@ void main() {
           child: const IronCoachApp(),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Welcome -> Register
       expect(find.text('Get Started'), findsOneWidget);
       await tester.tap(find.text('Get Started'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       expect(find.text('Create Account'), findsNWidgets(2));
       final fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'athlete@ironcoach.app');
       await tester.enterText(fields.at(1), 'strongpass123');
       await tester.tap(find.widgetWithText(ElevatedButton, 'Create Account'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Should land on Onboarding Step 1 (Display Name)
-      expect(find.text('Step 1 of 3'), findsOneWidget);
+      expect(find.text('Step 1 of 4'), findsOneWidget);
       expect(find.text('What should we call you?'), findsOneWidget);
 
       await tester.enterText(find.byType(TextFormField).first, 'Nour');
       await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Step 2: Goal Selection
-      expect(find.text('Step 2 of 3'), findsOneWidget);
+      expect(find.text('Step 2 of 4'), findsOneWidget);
       expect(find.text('Gain Strength'), findsOneWidget);
       await tester.tap(find.text('Gain Strength'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
-      // Step 3: Body Metrics
-      expect(find.text('Step 3 of 3'), findsOneWidget);
+      // Step 3: Training experience
+      expect(find.text('Step 3 of 4'), findsOneWidget);
+      await tester.tap(find.text('Intermediate').hitTestable());
+      await tester.tap(find.text('Next'));
+      await pumpApp(tester);
+
+      // Step 4: Body Metrics
+      expect(find.text('Step 4 of 4'), findsOneWidget);
       await tester.tap(find.text('Start Training'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Verify PATCH /auth/me was sent with expected onboarding values
       final patchCall = adapter.calls.firstWhere(
         (c) => c.path == '/auth/me' && c.method == 'PATCH',
       );
       expect(patchCall.data, <String, dynamic>{
+        'display_name': 'Nour',
         'weight_kg': 75.0,
         'height_cm': 175.0,
         'age': 25,
@@ -255,13 +265,14 @@ void main() {
       expect(prefs.getString('iron_coach_display_name'), 'Nour');
 
       // Guided walkthrough auto-shows once after onboarding; dismiss it
-      expect(find.text('Skip'), findsOneWidget);
-      await tester.tap(find.text('Skip'));
-      await tester.pumpAndSettle();
+      expect(find.text('Skip All'), findsOneWidget);
+      await tester.tap(find.text('Skip All'));
+      await pumpApp(tester);
 
       // Home Dashboard rendered with real API summaries
       expect(find.text('Welcome back, Nour'), findsOneWidget);
       expect(find.text('Gain Strength'), findsOneWidget);
+      await scrollHomeTo(tester, find.text("Today's Nutrition"));
       expect(find.text('1420 kcal'), findsOneWidget);
       expect(find.text('115 g'), findsOneWidget);
       expect(find.text('2/7'), findsOneWidget);
@@ -270,27 +281,29 @@ void main() {
 
       // Navigate across bottom tabs
       await tester.tap(find.text('Workouts').last);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Log Workout'), findsOneWidget);
       expect(find.text('History'), findsOneWidget);
 
       await tester.tap(find.text('Home').last);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Open Profile & Settings
-      await tester.tap(find.byIcon(Icons.person_outline_rounded));
-      await tester.pumpAndSettle();
+      await scrollHomeTo(tester, find.byTooltip('Profile'), delta: -220);
+      await tester.tap(find.byTooltip('Profile'));
+      await pumpApp(tester);
       expect(find.text('Profile & Settings'), findsOneWidget);
 
       // Update display name and save
       await tester.enterText(find.byType(TextFormField).first, 'Nour Pro');
+      await tester.ensureVisible(find.text('Save'));
       await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(prefs.getString('iron_coach_display_name'), 'Nour Pro');
 
       // Dismiss SnackBar timer before scrolling & unlocking Developer Options
       await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Server Base URL is hidden behind 5-tap Developer Options unlock
       expect(find.text('Apply URL'), findsNothing);
@@ -308,11 +321,11 @@ void main() {
         await tester.tap(versionTile);
         await tester.pump();
       }
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Dismiss unlock SnackBar
       await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Apply custom Server Base URL and verify persistence
       await tester.scrollUntilVisible(
@@ -323,7 +336,7 @@ void main() {
       final serverUrlField = find.byType(TextFormField).last;
       await tester.enterText(serverUrlField, 'http://192.168.1.55:8000/');
       await tester.tap(find.text('Apply URL'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(
         prefs.getString(ApiBaseUrlNotifier.storageKey),
         'http://192.168.1.55:8000',
@@ -331,12 +344,12 @@ void main() {
 
       // Reset Server Base URL
       await tester.tap(find.text('Reset Default'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(prefs.getString(ApiBaseUrlNotifier.storageKey), isNull);
 
       // Dismiss SnackBar timer before tapping Log Out at the bottom
       await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Switch language to Arabic and verify instant RTL update
       await tester.scrollUntilVisible(
@@ -345,17 +358,22 @@ void main() {
         scrollable: profileScrollable,
       );
       await tester.tap(find.text('العربية'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('الملف الشخصي والإعدادات'), findsOneWidget);
 
-      // Logout returns to Welcome (in Arabic)
-      await tester.scrollUntilVisible(
-        find.text('تسجيل الخروج'),
-        200,
-        scrollable: profileScrollable,
-      );
-      await tester.tap(find.text('تسجيل الخروج'));
-      await tester.pumpAndSettle();
+      // Confirm sign-out and verify that the Arabic Welcome screen returns.
+      final signOut = find.byKey(const ValueKey<String>('profile_sign_out_btn'));
+      await tester.scrollUntilVisible(signOut, 200, scrollable: profileScrollable);
+      expect(find.descendant(of: signOut, matching: find.text('تسجيل خروج')), findsOneWidget);
+      await tester.tap(signOut);
+      await pumpApp(tester);
+      final confirmation = find.byType(AlertDialog);
+      expect(find.text('تأكيد تسجيل الخروج'), findsOneWidget);
+      await tester.tap(find.descendant(
+        of: confirmation,
+        matching: find.text('تسجيل خروج'),
+      ));
+      await pumpApp(tester);
       expect(find.text('ابدأ الآن'), findsOneWidget);
       expect(await storage.readToken(), isNull);
     },
@@ -388,16 +406,16 @@ void main() {
         child: const IronCoachApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await tester.tap(find.text('Get Started'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'dup@ironcoach.app');
     await tester.enterText(fields.at(1), 'password123');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Create Account'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(
       find.text('This email is already registered. Please sign in.'),
@@ -432,14 +450,14 @@ void main() {
         child: const IronCoachApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await tester.tap(find.text('I already have an account'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Submit empty -> validation errors
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Please enter your email'), findsOneWidget);
     expect(find.text('Please enter your password'), findsOneWidget);
 
@@ -448,13 +466,13 @@ void main() {
     await tester.enterText(fields.at(0), 'user@example.com');
     await tester.enterText(fields.at(1), 'short');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Password must be 8 to 64 characters'), findsOneWidget);
 
     // Valid length -> server 401 localized error
     await tester.enterText(fields.at(1), 'wrongpass123');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Incorrect email or password.'), findsOneWidget);
   });
 
@@ -513,9 +531,10 @@ void main() {
         child: const IronCoachApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Welcome back, Nour'), findsOneWidget);
+    await scrollHomeTo(tester, find.byKey(const ValueKey<String>('home_error')));
     expect(
       find.text('Unable to reach the server. Check your network and server URL.'),
       findsOneWidget,
@@ -524,7 +543,7 @@ void main() {
 
     shouldFailDashboard = false;
     await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('No meals logged today yet'), findsOneWidget);
     expect(find.text('No workouts logged yet'), findsOneWidget);

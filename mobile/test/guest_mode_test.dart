@@ -15,6 +15,8 @@ import 'package:iron_coach/core/network/token_storage.dart';
 import 'package:iron_coach/features/auth/application/auth_provider.dart';
 import 'package:iron_coach/main.dart';
 
+import 'support/pump_app.dart';
+
 class _CapturedCall {
   _CapturedCall({
     required this.method,
@@ -70,16 +72,19 @@ Future<_FakeAdapter> _pumpApp(
   WidgetTester tester, {
   String locale = 'en',
   bool initialGuest = false,
+  bool reusePreferences = false,
   Future<ResponseBody> Function(RequestOptions options)? handler,
   Size viewportSize = const Size(412, 915),
 }) async {
   tester.view.physicalSize = viewportSize;
   tester.view.devicePixelRatio = 1.0;
 
-  SharedPreferences.setMockInitialValues(<String, Object>{
-    'iron_coach_locale': locale,
-    if (initialGuest) AuthNotifier.isGuestPrefsKey: true,
-  });
+  if (!reusePreferences) {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'iron_coach_locale': locale,
+      if (initialGuest) AuthNotifier.isGuestPrefsKey: true,
+    });
+  }
   final prefs = await SharedPreferences.getInstance();
   final storage = InMemoryTokenStorage();
   final dio = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000'));
@@ -95,6 +100,8 @@ Future<_FakeAdapter> _pumpApp(
   dio.httpClientAdapter = adapter;
   final client = ApiClient(tokenStorage: storage, dio: dio);
 
+  // Model an app restart by tearing down the previous router first.
+  await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
@@ -106,7 +113,7 @@ Future<_FakeAdapter> _pumpApp(
       child: const IronCoachApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  await pumpApp(tester);
   return adapter;
 }
 
@@ -131,7 +138,7 @@ void main() {
       await tester.tap(
         find.byKey(const ValueKey<String>('welcome_continue_guest_btn')),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Zero auth or write API calls fired.
       expect(adapter.calls, isEmpty);
@@ -160,13 +167,13 @@ void main() {
       final adapter = await _pumpApp(tester, locale: 'en');
 
       await tester.tap(find.text('I already have an account'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       expect(find.text('Continue as Guest'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey<String>('auth_continue_guest_btn')),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       expect(adapter.calls, isEmpty);
       expect(find.text('Exploring as Guest'), findsOneWidget);
@@ -175,7 +182,7 @@ void main() {
       final restartAdapter = await _pumpApp(
         tester,
         locale: 'en',
-        initialGuest: true,
+        reusePreferences: true,
       );
       expect(restartAdapter.calls, isEmpty);
       expect(find.text('Exploring as Guest'), findsOneWidget);
@@ -192,7 +199,7 @@ void main() {
 
       // 1. Workouts -> lands on Exercises catalog, offline fallback works cleanly.
       await tester.tap(find.text('Workouts').last);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Barbell Bench Press - Medium Grip'), findsOneWidget);
       expect(
         find.text(
@@ -203,33 +210,33 @@ void main() {
 
       // Open Exercise Detail -> instructions visible, Log button triggers Auth Gate.
       await tester.tap(find.text('Barbell Bench Press - Medium Grip'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Instructions'), findsOneWidget);
       await tester.tap(find.text('Log with this Exercise'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Sign in to unlock full access'), findsOneWidget);
 
       // Dismiss Auth Gate and go back to Workouts.
       await tester.tap(find.text('Continue Browsing as Guest'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.pageBack();
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // 2. Workouts -> 1RM Tool works locally with zero error.
       await tester.tap(find.text('1RM Tool'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       final oneRmFields = find.byType(TextFormField);
       await tester.enterText(oneRmFields.at(0), '100');
       await tester.enterText(oneRmFields.at(1), '5');
       await tester.tap(find.text('Calculate 1RM'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('116.7 kg'), findsOneWidget);
 
       // 3. Nutrition -> Search Foods Database works without hitting /foods API.
       await tester.tap(find.text('Nutrition').last);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.tap(find.text('Search Foods Database'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(
         find.text('Chicken, broilers or fryers, breast, skinless, cooked'),
         findsOneWidget,
@@ -238,36 +245,36 @@ void main() {
 
       // Tapping My Foods triggers Auth Gate Modal.
       await tester.tap(find.text('My Foods'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Sign in to unlock full access'), findsOneWidget);
       await tester.tap(find.text('Continue Browsing as Guest'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Open Food Detail -> Log CTA triggers Auth Gate.
       await tester.tap(
         find.text('Chicken, broilers or fryers, breast, skinless, cooked'),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Nutrition per 100 g'), findsOneWidget);
       await tester.tap(find.text('Log Meal with This Food'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Sign in to unlock full access'), findsOneWidget);
       await tester.tap(find.text('Continue Browsing as Guest'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.pageBack();
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.pageBack();
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // 4. Progress -> lands on Body calculators (BMI + local 1RM).
       await tester.tap(find.text('Progress').last);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Body Mass Index (BMI)'), findsOneWidget);
       await tester.tap(find.text('Log Weight'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Sign in to unlock full access'), findsOneWidget);
       await tester.tap(find.text('Continue Browsing as Guest'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
     },
   );
 
@@ -281,50 +288,50 @@ void main() {
 
       // Workouts -> History tab & Log Workout button
       await tester.tap(find.text('Workouts').last);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.tap(find.text('Log Workout'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Sign in to unlock full access'), findsOneWidget);
       await tester.tap(find.text('Continue Browsing as Guest'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       await tester.tap(find.text('History'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Sign in to unlock full access'), findsOneWidget);
       await tester.tap(find.text('Continue Browsing as Guest'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Workout History Requires an Account'), findsOneWidget);
 
       // Progress -> Overview & Lifts tabs
       await tester.tap(find.text('Progress').last);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.tap(find.text('Overview'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Sign in to unlock full access'), findsOneWidget);
       await tester.tap(find.text('Continue Browsing as Guest'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Saved Progress & Activity Logs'), findsOneWidget);
 
       // AI Coach -> Advice & Chat actions
       await tester.tap(find.text('AI Coach').last);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.tap(find.text('Get Advice'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Sign in to unlock full access'), findsWidgets);
       await tester.tap(find.text('Continue Browsing as Guest'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       await tester.tap(find.text('Chat'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Sign in to unlock full access'), findsWidgets);
       await tester.tap(find.text('Continue Browsing as Guest'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       await tester.tap(find.byIcon(Icons.send_rounded));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Sign in to unlock full access'), findsWidgets);
       await tester.tap(find.text('Continue Browsing as Guest'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       expect(
         adapter.calls.where(
@@ -388,20 +395,20 @@ void main() {
       await tester.tap(
         find.byKey(const ValueKey<String>('welcome_continue_guest_btn')),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       expect(find.text('أهلاً بك في وضع الزائر'), findsOneWidget);
       expect(find.text('وضع الزائر'), findsOneWidget);
 
       // Open Profile & verify Guest Mode header + Arabic Auth Gate strings
       await tester.tap(find.byIcon(Icons.person_outline_rounded));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('وضع الزائر'), findsWidgets);
       expect(find.text('تسجيل الدخول / إنشاء حساب'), findsWidgets);
 
       // Tapping guest avatar badge triggers Arabic Auth Gate Modal
       await tester.tap(find.byIcon(Icons.photo_camera_rounded));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       final modalFinder = find.byKey(
         const ValueKey<String>('guest_auth_gate_modal'),
       );
@@ -424,7 +431,7 @@ void main() {
       );
       expect(find.text('متابعة التصفح كزائر'), findsOneWidget);
       await tester.tap(find.text('متابعة التصفح كزائر'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Switch language to English in Profile
       final profileScroll = find
@@ -439,19 +446,19 @@ void main() {
         scrollable: profileScroll,
       );
       await tester.tap(find.text('English'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Profile & Settings'), findsOneWidget);
       expect(find.text('Guest Mode'), findsWidgets);
 
       // Also check Settings header displays Guest Mode + Sign In CTA
       await tester.tap(find.byIcon(Icons.settings_outlined));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Guest Mode'), findsOneWidget);
       expect(find.text('Sign In / Create Account'), findsOneWidget);
 
       // Tap Sign In / Create Account -> exits Guest Mode & goes to Login
       await tester.tap(find.text('Sign In / Create Account'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool(AuthNotifier.isGuestPrefsKey), isNull);
@@ -462,7 +469,7 @@ void main() {
       await tester.enterText(fields.at(0), 'real@ironcoach.app');
       await tester.enterText(fields.at(1), 'password123');
       await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       expect(prefs.getBool(AuthNotifier.isGuestPrefsKey), isNull);
       expect(find.text('Welcome back'), findsOneWidget);

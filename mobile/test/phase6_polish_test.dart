@@ -20,6 +20,8 @@ import 'package:iron_coach/features/home/application/home_tour_provider.dart';
 import 'package:iron_coach/features/workouts/presentation/rest_timer_card.dart';
 import 'package:iron_coach/main.dart';
 
+import 'support/pump_app.dart';
+
 class _FakeAdapter implements HttpClientAdapter {
   _FakeAdapter(this._handler);
 
@@ -135,7 +137,7 @@ void main() {
     expect(buttonScalePressed.scale, closeTo(0.965, 0.001));
 
     await buttonGesture.up();
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     final buttonScaleReleased = tester.widget<AnimatedScale>(
       find.ancestor(
         of: find.text('Primary CTA'),
@@ -158,7 +160,7 @@ void main() {
     expect(cardScalePressed.scale, closeTo(0.975, 0.001));
 
     await cardGesture.up();
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     final cardScaleReleased = tester.widget<AnimatedScale>(
       find.ancestor(
         of: find.text('Interactive Card'),
@@ -190,16 +192,16 @@ void main() {
 
     // Select 60s preset
     await tester.tap(find.text('60s'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('01:00'), findsOneWidget);
 
     // Adjust +15s -> 01:15, then -15s -> 01:00
     await tester.tap(find.text('+15s'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('01:15'), findsOneWidget);
 
     await tester.tap(find.text('-15s'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('01:00'), findsOneWidget);
 
     // Start countdown -> ticks down
@@ -212,14 +214,14 @@ void main() {
 
     // Pause -> stays at 00:58
     await tester.tap(find.text('Pause'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Paused'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('00:58'), findsOneWidget);
 
     // Skip -> resets to preset 01:00 ready state
     await tester.tap(find.text('Skip'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('01:00'), findsOneWidget);
     expect(find.text('Ready between sets'), findsOneWidget);
 
@@ -233,7 +235,7 @@ void main() {
     await tester.tap(find.text('Start'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 15));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('00:00'), findsOneWidget);
     expect(
@@ -293,6 +295,7 @@ void main() {
       });
       final client = ApiClient(tokenStorage: storage, dio: dio);
 
+      await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
         ProviderScope(
           key: UniqueKey(),
@@ -304,21 +307,22 @@ void main() {
           child: const IronCoachApp(),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       final strings = AppStrings.forLocale(Locale(localeCode));
       await tester.tap(find.text(strings.navWorkouts).last);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.tap(find.text(strings.logWorkoutCta).first);
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Rest timer is present and non-blocking in LogWorkoutScreen
       expect(find.text(strings.restTimerTitle), findsOneWidget);
 
+      await tester.ensureVisible(find.text(strings.addExerciseButton));
       await tester.tap(find.text(strings.addExerciseButton));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.tap(find.text('Barbell Bench Press - Medium Grip'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       final weightField = find.byKey(const ValueKey<String>('weight_10_0'));
       final repsField = find.byKey(const ValueKey<String>('reps_10_0'));
@@ -372,6 +376,7 @@ void main() {
       });
       final client = ApiClient(tokenStorage: storage, dio: dio);
 
+      await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
         ProviderScope(
           key: UniqueKey(),
@@ -383,49 +388,57 @@ void main() {
           child: const IronCoachApp(),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
-      // Complete 3-step onboarding
+      // Complete 4-step onboarding
       await tester.enterText(find.byType(TextFormField).first, 'Nour');
       await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.tap(find.text('Build Muscle'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
+      expect(find.text('Step 3 of 4'), findsOneWidget);
+      await tester.tap(find.text('Beginner').hitTestable());
+      await tester.tap(find.text('Next'));
+      await pumpApp(tester);
+      expect(find.text('Step 4 of 4'), findsOneWidget);
       await tester.tap(find.text('Start Training'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
-      // Tour auto-appears on Home at step 1 / 5 (Nutrition)
+      // The welcome card precedes the five feature steps.
+      expect(find.text('Welcome to IRON COACH'), findsOneWidget);
+      await tester.tap(find.text('Next').hitTestable());
+      await pumpApp(tester);
       expect(find.text('1 / 5'), findsOneWidget);
-      expect(find.text('Skip'), findsOneWidget);
 
       await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('2 / 5'), findsOneWidget);
 
       await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('3 / 5'), findsOneWidget);
 
       await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('4 / 5'), findsOneWidget);
 
       await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('5 / 5'), findsOneWidget);
       expect(find.text('Done'), findsOneWidget);
 
       await tester.tap(find.text('Done'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
       // Persisted as completed and overlay is gone
       expect(prefs.getBool(HomeTourNotifier.tourCompletedKey), isTrue);
       expect(find.text('Done'), findsNothing);
-      expect(find.text('Skip'), findsNothing);
+      expect(find.text('Skip All'), findsNothing);
 
-      // Rebuild app with same prefs -> tour does NOT auto-show again
+      // Restart with the same prefs and verify the completed tour stays closed.
+      await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
         ProviderScope(
           key: UniqueKey(),
@@ -437,13 +450,13 @@ void main() {
           child: const IronCoachApp(),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('1 / 5'), findsNothing);
-      expect(find.text('Skip'), findsNothing);
+      expect(find.text('Skip All'), findsNothing);
 
       // Open Profile -> Server URL is hidden by default -> tap Replay App Tour
       await tester.tap(find.byIcon(Icons.person_outline_rounded));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
       expect(find.text('Server Base URL'), findsNothing);
 
       final profileScrollable = find.descendant(
@@ -456,11 +469,14 @@ void main() {
         scrollable: profileScrollable,
       );
       await tester.tap(find.text('Replay App Tour'));
-      await tester.pumpAndSettle();
+      await pumpApp(tester);
 
-      // Back on Home with tour restarted at 1 / 5
+      // Replay starts at the welcome card, then enters the first feature.
+      expect(find.text('Welcome to IRON COACH'), findsOneWidget);
+      await tester.tap(find.text('Next').hitTestable());
+      await pumpApp(tester);
       expect(find.text('1 / 5'), findsOneWidget);
-      expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Skip All'), findsOneWidget);
     },
   );
 
@@ -493,10 +509,10 @@ void main() {
         child: const IronCoachApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await tester.tap(find.byIcon(Icons.person_outline_rounded));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('إعادة الجولة التعريفية'), findsOneWidget);
     expect(find.text('عنوان الخادم (Base URL)'), findsNothing);
@@ -518,12 +534,12 @@ void main() {
       await tester.tap(versionTile);
       await tester.pump();
     }
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('خيارات المطوّر'), findsNothing);
 
     // 5th tap unlocks Server Base URL override card
     await tester.tap(versionTile);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('خيارات المطوّر'), findsOneWidget);
     expect(find.text('عنوان الخادم (Base URL)'), findsOneWidget);
 
@@ -534,7 +550,7 @@ void main() {
       scrollable: profileScrollable,
     );
     await tester.tap(find.text('إخفاء'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('خيارات المطوّر'), findsNothing);
   });
 }

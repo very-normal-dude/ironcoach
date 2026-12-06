@@ -17,6 +17,8 @@ import 'package:iron_coach/features/progress/application/progress_providers.dart
 import 'package:iron_coach/features/progress/presentation/progress_screen.dart';
 import 'package:iron_coach/main.dart';
 
+import 'support/pump_app.dart';
+
 class _CapturedCall {
   _CapturedCall({
     required this.method,
@@ -106,6 +108,8 @@ Future<void> _pumpAuthenticatedApp(
   dio.httpClientAdapter = adapter;
   final client = ApiClient(tokenStorage: storage, dio: dio);
 
+  // Model an app restart by tearing down the previous router first.
+  await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
@@ -117,7 +121,7 @@ Future<void> _pumpAuthenticatedApp(
       child: const IronCoachApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  await pumpApp(tester);
 }
 
 void main() {
@@ -205,7 +209,7 @@ void main() {
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
     await tester.tap(find.text('Progress').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Activity summary treats 28 missing days out of 30 as zero: active days 2/30.
     expect(find.text('Activity & Consistency'), findsOneWidget);
@@ -215,23 +219,27 @@ void main() {
 
     // Switch activity window to 90d -> active days 2/90 and updated volume.
     await tester.tap(find.text('90d'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('2/90'), findsOneWidget);
     expect(find.text('6400 kg'), findsOneWidget);
 
     // Muscle volume section shows BarChart & translated muscle groups
+    await tester.scrollUntilVisible(find.text('Muscle Volume'), 200);
+    await pumpApp(tester);
     expect(find.text('Muscle Volume'), findsOneWidget);
     expect(find.byType(BarChart), findsOneWidget);
     expect(find.text('Chest'), findsWidgets);
-    expect(find.text('Quadriceps'), findsOneWidget);
+    expect(find.text('Quadriceps'), findsNWidgets(2));
     expect(find.text('3600 kg'), findsOneWidget);
 
     // Switch muscle volume window to 30d
     await tester.tap(find.text('30d').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('9600 kg'), findsOneWidget);
 
-    // Exercise 1RM Progress inspector: scroll ProgressScreen ListView to card, open picker, and select Barbell Bench Press
+    // Exercise 1RM Progress now has its own Lifts tab.
+    await tester.tap(find.text('Lifts'));
+    await pumpApp(tester);
     await tester.scrollUntilVisible(
       find.text('Exercise 1RM Progress'),
       300,
@@ -242,12 +250,12 @@ void main() {
           )
           .first,
     );
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.text('Select Exercise').first);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await tester.tap(find.text('Barbell Bench Press - Medium Grip'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.byType(LineChart), findsOneWidget);
     expect(find.text('105.0 kg'), findsOneWidget);
@@ -305,11 +313,11 @@ void main() {
     );
 
     await tester.tap(find.text('AI Coach').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Generate personal advice (is_mock: true)
     await tester.tap(find.text('Get Advice'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Demo Text'), findsOneWidget);
     expect(
@@ -330,16 +338,16 @@ void main() {
 
     // Switch to Chat tab
     await tester.tap(find.text('Chat'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Enter > 1000 chars and verify TextField enforces maxLength=1000
     final longText = 'A' * 1150;
     await tester.enterText(find.byType(TextField).first, longText);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('1000 / 1000'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Send'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     final chatCall = adapter.calls.lastWhere((c) => c.path == '/chat');
     expect((chatCall.data as Map<String, dynamic>)['message'], 'A' * 1000);
@@ -357,18 +365,18 @@ void main() {
 
     // Clear chat confirmation
     await tester.tap(find.byTooltip('Clear chat'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Clear Chat History?'), findsOneWidget);
     await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Ask Your AI Coach'), findsOneWidget);
 
     // Verify Arabic RTL advice flow passes lang=ar & shows Arabic Demo badge
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'ar');
     await tester.tap(find.text('المدرب الذكي').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.text('احصل على التوصية'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('نص تجريبي (Demo)'), findsOneWidget);
     expect(
@@ -420,32 +428,32 @@ void main() {
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
     await tester.tap(find.text('AI Coach').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // 429 on /advice
     await tester.tap(find.text('Get Advice'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Daily AI allowance of 20 reached'), findsOneWidget);
 
     // 504 on retry of /advice
     nextAdviceStatus = 504;
     await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Upstream gateway 504 timeout'), findsOneWidget);
 
     // 502 then 504 on /chat
     await tester.tap(find.text('Chat'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.enterText(find.byType(TextField).first, 'How much protein?');
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.byTooltip('Send'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Provider upstream bad gateway'), findsOneWidget);
 
     // Draft is preserved on error so user can retry immediately -> 504
     nextChatStatus = 504;
     await tester.tap(find.byTooltip('Send'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Provider took too long'), findsOneWidget);
   });
 }

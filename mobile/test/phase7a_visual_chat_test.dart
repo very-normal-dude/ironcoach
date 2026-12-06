@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -26,10 +27,22 @@ import 'package:iron_coach/features/home/presentation/home_screen.dart';
 import 'package:iron_coach/features/profile/application/profile_avatar_provider.dart';
 import 'package:iron_coach/main.dart';
 
-/// Valid 1x1 transparent PNG bytes for testing `Image.memory` without asset mocks.
+import 'support/pump_app.dart';
+
+/// Valid 1x1 PNG bytes for testing `Image.memory` without asset mocks.
 final Uint8List _kSamplePngBytes = base64Decode(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ZkAAAAASUVORK5CYII=',
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNoaGgAAAMEAYFL09IQAAAAAElFTkSuQmCC',
 );
+
+// The codec and repaint-boundary capture complete on the engine's event loop.
+Future<void> _waitForImageWork(WidgetTester tester, Finder ready) async {
+  final elapsed = Stopwatch()..start();
+  while (ready.evaluate().isEmpty && elapsed.elapsed < const Duration(seconds: 3)) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  expect(ready, findsWidgets);
+}
 
 class _FakeAvatarImagePicker implements AvatarImagePicker {
   _FakeAvatarImagePicker(this.bytesToReturn);
@@ -132,6 +145,8 @@ Future<void> _pumpApp(
   dio.httpClientAdapter = adapter;
   final client = ApiClient(tokenStorage: storage, dio: dio);
 
+  // Model an app restart by tearing down the previous router first.
+  await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
@@ -145,7 +160,7 @@ Future<void> _pumpApp(
       child: const IronCoachApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  await pumpApp(tester);
 }
 
 void main() {
@@ -195,7 +210,7 @@ void main() {
           )
           .first,
     );
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // IronCoachRobotIcon is used in both the bottom nav bar and Home AI Coach card.
     expect(
@@ -215,7 +230,7 @@ void main() {
 
     // Navigate to AI Coach tab and verify robot icon in Coach header.
     await tester.tap(find.text('AI Coach').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(
       find.descendant(
         of: find.byType(CoachScreen),
@@ -274,23 +289,39 @@ void main() {
 
     // Open Profile and upload photo.
     await tester.tap(find.byTooltip('Profile'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('Add Photo'), findsOneWidget);
     await tester.tap(find.text('Add Photo'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    expect(find.text('Frame Profile Photo'), findsOneWidget);
+    final decodedPreview = find.descendant(
+      of: find.byType(InteractiveViewer),
+      matching: find.byWidgetPredicate((widget) => widget is RawImage && widget.image != null),
+    );
+    await _waitForImageWork(tester, decodedPreview);
+    await tester.tap(find.text('Confirm'));
+    await _waitForImageWork(tester, find.text('Profile photo updated').hitTestable());
+    await pumpApp(tester);
 
-    expect(find.text('Profile photo updated'), findsOneWidget);
+    expect(find.text('Profile photo updated').hitTestable(), findsWidgets);
     expect(find.text('Change Photo'), findsOneWidget);
     expect(find.text('Remove Photo'), findsOneWidget);
-    expect(
-      prefs.getString(ProfileAvatarNotifier.avatarPrefsKey),
-      base64Encode(_kSamplePngBytes),
-    );
+    final saved = prefs.getString(ProfileAvatarNotifier.avatarPrefsKey);
+    expect(saved, isNotNull);
+    final dimensions = await tester.runAsync(() async {
+      final codec = await ui.instantiateImageCodec(base64Decode(saved!));
+      final frame = await codec.getNextFrame();
+      final size = Size(frame.image.width.toDouble(), frame.image.height.toDouble());
+      frame.image.dispose();
+      codec.dispose();
+      return size;
+    });
+    expect(dimensions, const Size(330, 330));
 
     // Return to Home -> circular avatar shows Image.memory inside #C7FF35 ring.
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(
       find.descendant(
         of: find.descendant(
@@ -322,13 +353,15 @@ void main() {
 
     // Remove photo from Profile -> falls back cleanly on Home.
     await tester.tap(find.byTooltip('Profile'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.text('Remove Photo'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await pumpApp(tester);
     expect(prefs.getString(ProfileAvatarNotifier.avatarPrefsKey), isNull);
 
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(
       find.descendant(
         of: find.byType(IronProfileAvatar),
@@ -353,7 +386,7 @@ void main() {
         child: const IronCoachApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.byType(IronLogo), findsOneWidget);
     expect(find.text('+876 تمرين'), findsOneWidget);
@@ -362,7 +395,7 @@ void main() {
 
     // Toggle to English
     await tester.tap(find.text('AR'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.byType(IronLogo), findsOneWidget);
     expect(find.text('876+ Exercises'), findsOneWidget);
@@ -393,9 +426,9 @@ void main() {
     await _pumpApp(tester, prefs: prefs, adapter: adapter);
 
     await tester.tap(find.text('Nutrition').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.byTooltip('Browse Foods'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Food cards render items, hide USDA badges, and keep user custom food badge.
     expect(find.text('Chicken breast, cooked'), findsOneWidget);
@@ -504,78 +537,80 @@ void main() {
     await _pumpApp(tester, prefs: prefs, adapter: adapter);
 
     await tester.tap(find.text('AI Coach').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.text('Chat'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     // Send first message -> creates session 1.
     await tester.enterText(
       find.byType(TextField).first,
       'How much protein daily?',
     );
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.byTooltip('Send'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Reply to: How much protein daily?'), findsOneWidget);
 
     // Tap New Chat -> clears active thread while keeping session 1 saved.
     await tester.tap(find.text('New Chat'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Ask Your AI Coach'), findsOneWidget);
 
     // Send message in session 2.
     await tester.enterText(find.byType(TextField).first, 'Best leg split?');
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.byTooltip('Send'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Reply to: Best leg split?'), findsOneWidget);
 
     // Open Chat History bottom sheet -> both sessions visible.
     await tester.tap(find.text('Chat History'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('How much protein daily?'), findsWidgets);
     expect(find.text('Best leg split?'), findsWidgets);
     expect(find.text('Active'), findsOneWidget);
 
     // Switch to session 1 and continue it.
     await tester.tap(find.text('How much protein daily?').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Reply to: How much protein daily?'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'And carbs?');
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.byTooltip('Send'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('Reply to: And carbs?'), findsOneWidget);
 
     // Open Chat History and delete session 2 ("Best leg split?").
     await tester.tap(find.text('Chat History'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     final deleteButtons = find.byTooltip('Delete conversation');
     expect(deleteButtons, findsNWidgets(2));
     // Session 1 was just updated so it's first; session 2 is second.
     await tester.tap(deleteButtons.at(1));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await pumpApp(tester);
     expect(find.text('Best leg split?'), findsNothing);
     expect(find.text('How much protein daily?'), findsWidgets);
 
     // Close sheet and verify Arabic labels when running in AR locale.
     await tester.tapAt(const Offset(10, 10));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     await prefs.setString('iron_coach_locale', 'ar');
     await _pumpApp(tester, prefs: prefs, adapter: adapter);
     await tester.tap(find.text('المدرب الذكي').last);
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     await tester.tap(find.text('المحادثة'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
 
     expect(find.text('محادثة جديدة'), findsOneWidget);
     expect(find.text('سجل المحادثات'), findsOneWidget);
     expect(find.text('Reply to: And carbs?'), findsOneWidget);
 
     await tester.tap(find.text('سجل المحادثات'));
-    await tester.pumpAndSettle();
+    await pumpApp(tester);
     expect(find.text('الحالية'), findsOneWidget);
     expect(find.text('How much protein daily?'), findsWidgets);
   });
