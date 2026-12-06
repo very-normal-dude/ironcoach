@@ -22,3 +22,5 @@ Review evidence: [auth routes](../backend/app/routers/auth.py),
 [database engine](../backend/app/database.py), [migration fixtures](../backend/tests/test_migrations.py),
 [consent regressions](../backend/tests/test_nutrition_discussion.py) and
 [recommendation storage](../backend/app/routers/nutrition_recommendations.py).
+
+The resumed focused regression run passed 48 tests across migrations and restore, JWT configuration, ATES and ANES discussion privacy. It retained the known TestClient dependency warning. Production deployment controls and backup policy remain open.

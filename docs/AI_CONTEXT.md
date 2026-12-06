@@ -122,6 +122,10 @@ Rules the app can rely on:
 
 ## 8. Status
 
+Stage 8 stabilization evidence and open verification are tracked in the [progress report](STAGE8_PROGRESS.md). Authentication rejects overlong UTF-8 passwords before bcrypt and requires the expiration claim issued by the server.
+
+Stage 8.1 updates legacy Flutter tests for the current onboarding, navigation, and confirmation flows. IBM Plex Sans Arabic loads from local assets. [Flutter stabilization and frontend handoff](STAGE8_1.md)
+
 ANES Stage 7.1 adds a disjoint synthetic holdout, factorial baselines and paired comparisons. The original Stage 7 benchmark remains available. [Revised scientific evaluation](ANES_EVALUATION_V2.md)
 
 ANES Stage 7 evaluates the implementation offline with seeded synthetic scenarios, sensitivity checks and regression tests. [Scientific and technical evaluation](ANES_EVALUATION.md)
@@ -158,6 +162,8 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-06 — Whole-app widget tests advance finite Home transitions while its decorative animations continue. Restart tests unmount the previous app and reuse the preferences whose persistence they verify.
 
 - 2026-12-06 — ANES discussions are transient and use a minimal historical snapshot plus the last exchange. ATES and ANES remain the decision engines. The provider adapter shares the existing quota.
 

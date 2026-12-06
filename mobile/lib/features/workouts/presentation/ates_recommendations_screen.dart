@@ -325,6 +325,12 @@ class _RecommendationCard extends StatelessWidget {
       context,
     ).formatMediumDate(record.createdAt.toLocal());
     final proposed = result.recommendedWeightKg;
+    final reason =
+        strings.isArabic &&
+            result.decision == 'insufficient_data' &&
+            rules.contains('RECORDED_EVIDENCE_REQUIRED')
+        ? 'سجّل حصتين تدريبيتين قابلتين للمقارنة مع ملاحظات كاملة عن مجموعات العمل.'
+        : result.reason;
     return IronCard(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -340,7 +346,7 @@ class _RecommendationCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 8),
-          Text(result.reason),
+          Text(reason),
           TextButton(
             onPressed: onDiscuss,
             child: Text(label('Ask the AI coach', 'اسأل المدرب الذكي')),

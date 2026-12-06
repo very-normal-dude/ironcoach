@@ -200,3 +200,7 @@ tests/             automated tests
 - [x] Foods, meal logging, nutrition stats (code done; waiting for the real USDA seed)
 - [x] Real LLM call in /advice and /chat (code + tests done; waiting for a provider key)
 - [x] SQLite version 1 migration and backup/restore
+
+## Disposable graduation demo
+
+Use the [demo guide](../docs/DEMO_GUIDE.md) for a fresh SQLite database and synthetic accounts. See the [security review](../docs/SECURITY_REVIEW.md) for deployment and backup limits.

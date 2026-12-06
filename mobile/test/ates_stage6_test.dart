@@ -17,6 +17,90 @@ import 'package:iron_coach/features/workouts/presentation/ates_recommendations_s
 import 'package:iron_coach/features/workouts/presentation/ates_set_feedback_dialog.dart';
 
 void main() {
+  testWidgets('no-history explanation follows the selected language', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'iron_coach_locale': 'en'});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.binding.setSurfaceSize(const Size(800, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    const english =
+        'Log two comparable sessions with complete working-set feedback.';
+    final dio = Dio();
+    addTearDown(() => dio.close());
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              data: [
+                {
+                  'id': 42,
+                  'created_at': '2026-12-01T10:00:00Z',
+                  'recommendation': {
+                    'decision': 'insufficient_data',
+                    'triggered_rules': ['RECORDED_EVIDENCE_REQUIRED'],
+                    'reason': english,
+                    'current_weight_kg': 60,
+                    'recommended_weight_kg': null,
+                    'requires_user_approval': true,
+                    'source': 'ates',
+                    'rule_version': '1.1',
+                  },
+                },
+              ],
+              statusCode: 200,
+            ),
+          );
+        },
+      ),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        intelligenceRepositoryProvider.overrideWithValue(
+          IntelligenceRepository(
+            client: ApiClient(
+              tokenStorage: InMemoryTokenStorage('test-token'),
+              dio: dio,
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          home: AtesRecommendationsScreen(
+            exercise: ExerciseDetail(
+              id: 10,
+              name: 'Bench Press',
+              muscleGroup: 'chest',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Insufficient workout data'), findsOneWidget);
+    expect(find.text(english), findsOneWidget);
+    expect(find.textContaining('→'), findsNothing);
+    await container.read(localeProvider.notifier).setLocale(const Locale('ar'));
+    await tester.pumpAndSettle();
+    expect(find.text('بيانات التمرين غير كافية'), findsOneWidget);
+    expect(
+      find.text(
+        'سجّل حصتين تدريبيتين قابلتين للمقارنة مع ملاحظات كاملة عن مجموعات العمل.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(english), findsNothing);
+    expect(find.textContaining('←'), findsNothing);
+  });
+
   testWidgets(
     'set feedback lets the user clear or explicitly record observations',
     (tester) async {

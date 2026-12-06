@@ -4,14 +4,14 @@ Counts refer to bundled records, independently of any developer database.
 
 | Dataset | Total | Arabic coverage | Missing |
 | --- | ---: | ---: | ---: |
-| Exercise names | 876 | 19 | 857 |
-| Exercise records with translated instructions | 876 | 19 | 857 |
-| Individual instruction steps | 3,738 | 86 | 3,652 |
+| Exercise names | 876 | 21 | 855 |
+| Exercise records with translated instructions | 876 | 21 | 855 |
+| Individual instruction steps | 3,738 | 94 | 3,644 |
 | USDA food names | 8,061 | 29 | 8,032 |
 | Team custom food template rows with complete nutrition | 0 | 0 | 0 |
 
 The 29 team CSV template rows lack complete nutrition fields and are excluded by
-the importer. The three added exercises are Dumbbell Bench Press, Pullups and
+the importer. The first three added exercises are Dumbbell Bench Press, Pullups and
 Romanian Deadlift. Each has five Arabic steps aligned with its original record. Five USDA names were added for plain Greek yogurt, cucumber, lentils and cooked bulgur.
 These translations were prepared against the source text and still need a
 bilingual reviewer. The legacy sidecars contain no record-level review metadata.
@@ -43,3 +43,9 @@ string inventory and native RTL visual review remain open.
    database before an actual import. Exercise sidecars need no schema migration.
 
 Sources and field conventions are described in [bundled data](../backend/data/README.md).
+
+The resumed batch adds Dumbbell Bicep Curl and Dumbbell Lunges, with four translated steps each. The two records require independent bilingual review. The catalog and import suite passed eight tests after the additions.
+
+Flutter localizes the recorded-evidence ATES explanation in Arabic using the
+existing decision and rule code. English continues to display the backend
+reason. Other ATES and ANES explanations still need a string-by-string review.
