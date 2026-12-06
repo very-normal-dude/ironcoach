@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="770" height="515" viewBox="0 0 770 515" role="img">
+<title>Synthetic evaluation MAE by energy estimation method</title>
+<rect width="770" height="515" fill="#ffffff"/>
+<g font-family="system-ui, sans-serif" fill="#17283c">
+<text x="24" y="33" font-size="21">Overall synthetic MAE (kcal/day)</text>
+<text x="24" y="84" font-size="15">Fixed equation</text>
+<rect x="300" y="67" width="362.52" height="22" fill="#24637f"/>
+<text x="672.52" y="84" font-size="15">181.26</text>
+<text x="24" y="137" font-size="15">ANES with equation fallback</text>
+<rect x="300" y="120" width="333.52" height="22" fill="#24637f"/>
+<text x="643.52" y="137" font-size="15">166.76</text>
+<text x="24" y="190" font-size="15">Mean + endpoints with fallback</text>
+<rect x="300" y="173" width="336.90" height="22" fill="#24637f"/>
+<text x="646.90" y="190" font-size="15">168.45</text>
+<text x="24" y="242" font-size="21">ANES overall MAE under extra intake bias</text>
+<text x="24" y="283" font-size="15">No extra bias</text>
+<rect x="300" y="266" width="333.52" height="22" fill="#795427"/>
+<text x="643.52" y="283" font-size="15">166.76</text>
+<text x="24" y="330" font-size="15">5% underreporting</text>
+<rect x="300" y="313" width="348.82" height="22" fill="#795427"/>
+<text x="658.82" y="330" font-size="15">174.41</text>
+<text x="24" y="377" font-size="15">10% underreporting</text>
+<rect x="300" y="360" width="367.74" height="22" fill="#795427"/>
+<text x="677.74" y="377" font-size="15">183.87</text>
+<text x="24" y="424" font-size="15">20% underreporting</text>
+<rect x="300" y="407" width="365.44" height="22" fill="#795427"/>
+<text x="675.44" y="424" font-size="15">182.72</text>
+<text x="24" y="477" font-size="13">Both panels use the same zero baseline and scale in kcal/day.</text>
+</g></svg>

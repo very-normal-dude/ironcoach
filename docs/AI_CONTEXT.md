@@ -122,6 +122,10 @@ Rules the app can rely on:
 
 ## 8. Status
 
+ANES Stage 7.1 adds a disjoint synthetic holdout, factorial baselines and paired comparisons. The original Stage 7 benchmark remains available. [Revised scientific evaluation](ANES_EVALUATION_V2.md)
+
+ANES Stage 7 evaluates the implementation offline with seeded synthetic scenarios, sensitivity checks and regression tests. [Scientific and technical evaluation](ANES_EVALUATION.md)
+
 ANES Stage 6 adds optional English and Arabic explanations of one selected saved ANES result. Each request requires explicit provider consent. [Stage 6 API and privacy](ANES_STAGE6.md)
 
 ANES Stage 5 supports explicit saves, personal history, accept/reject feedback and deletion in the English and Arabic nutrition screen. [Stage 5 contract and privacy](ANES_STAGE5.md)

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="265" role="img">
+<title>Intake bias — overall MAE (kcal/day)</title><rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" fill="#192b3a"><text x="22" y="33" font-size="21">Intake bias — overall MAE (kcal/day)</text>
+<text x="22" y="62" font-size="16">With equation fallback</text>
+<text x="22" y="93" font-size="14">Default</text>
+<rect x="300" y="76" width="364.27" height="22" fill="#24637f"/>
+<text x="674.27" y="93" font-size="14">139.36</text>
+<text x="22" y="131" font-size="14">5% extra bias</text>
+<rect x="300" y="114" width="374.07" height="22" fill="#24637f"/>
+<text x="684.07" y="131" font-size="14">143.11</text>
+<text x="22" y="169" font-size="14">10% extra bias</text>
+<rect x="300" y="152" width="390.00" height="22" fill="#24637f"/>
+<text x="700.00" y="169" font-size="14">149.20</text>
+<text x="22" y="207" font-size="14">20% extra bias</text>
+<rect x="300" y="190" width="384.76" height="22" fill="#24637f"/>
+<text x="694.76" y="207" font-size="14">147.20</text>
+</g></svg>
