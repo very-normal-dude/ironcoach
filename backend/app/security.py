@@ -13,7 +13,8 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
+    encoded = password.encode("utf-8")
+    return len(encoded) <= 72 and bcrypt.checkpw(encoded, password_hash.encode("utf-8"))
 
 
 def create_access_token(user_id: int, auth_version: int = 0) -> str:
@@ -29,7 +30,12 @@ def decode_access_token(token: str) -> int | None:
 
 def decode_session(token: str) -> tuple[int, int] | None:
     try:
-        payload = jwt.decode(token, settings.secret_key.get_secret_value(), algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            token,
+            settings.secret_key.get_secret_value(),
+            algorithms=[ALGORITHM],
+            options={"require": ["exp", "sub"]},
+        )
         return int(payload["sub"]), int(payload.get("ver", 0))
     except (jwt.PyJWTError, KeyError, TypeError, ValueError):
         return None

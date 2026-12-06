@@ -576,6 +576,18 @@ def test_daily_ai_allowance_is_per_user(client, monkeypatch):
     assert client.post("/advice", headers=h2).status_code == 200            # another user is unaffected
 
 
+def test_authentication_handles_bcrypt_utf8_boundary(client):
+    email = "utf8-boundary@example.com"
+    password = "ض" * 36
+    response = client.post("/auth/register", json={"email": email, "password": password + "ض"})
+    assert response.status_code == 422
+    assert password not in response.text
+
+    assert client.post("/auth/register", json={"email": email, "password": password}).status_code == 201
+    assert client.post("/auth/login", data={"username": email, "password": password}).status_code == 200
+    assert client.post("/auth/login", data={"username": email, "password": password + "ض"}).status_code == 401
+
+
 def test_chat_needs_login_and_is_demo_without_provider(client):
     assert client.post("/chat", json={"message": "hi"}).status_code == 401
     headers = register_and_login(client)

@@ -1,5 +1,6 @@
 import secrets
 
+import jwt
 import pytest
 from pydantic import SecretStr, ValidationError
 
@@ -48,3 +49,12 @@ def test_key_rotation_invalidates_old_tokens(monkeypatch):
     monkeypatch.setattr(settings, "secret_key", SecretStr(secrets.token_hex(32)))
     assert decode_access_token(token) is None
     assert decode_access_token(create_access_token(42)) == 42
+
+
+def test_signed_token_requires_expiration():
+    token = jwt.encode(
+        {"sub": "42"},
+        settings.secret_key.get_secret_value(),
+        algorithm="HS256",
+    )
+    assert decode_access_token(token) is None
