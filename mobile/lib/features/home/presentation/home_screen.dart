@@ -372,11 +372,13 @@ class _HomeHeader extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        goalLabel,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: AppColors.offWhite,
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          goalLabel,
+                          style: textTheme.labelMedium?.copyWith(
+                            color: AppColors.offWhite,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],

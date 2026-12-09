@@ -116,6 +116,7 @@ class _LogMealScreenState extends ConsumerState<LogMealScreen> {
     final picked = await showModalBottomSheet<Food>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: AppColors.charcoal,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),

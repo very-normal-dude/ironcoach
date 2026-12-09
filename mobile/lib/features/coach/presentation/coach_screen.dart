@@ -44,122 +44,138 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
     final isGuest = ref.watch(authProvider.select((s) => s.isGuest));
     final chatState = ref.watch(coachChatProvider);
 
+    final header = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          key: ref.read(walkthroughTargetsProvider).coachAreaKey,
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.charcoal,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppColors.kiwiLime.withValues(alpha: 0.4),
+                  ),
+                  boxShadow: IronGlow.robotBadge,
+                ),
+                alignment: Alignment.center,
+                child: const IronCoachRobotIcon(size: 26, active: true),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.navAiCoach,
+                      style: textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      strings.coachSubtitle,
+                      maxLines: 2,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.secondaryGray,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_activeTab == _CoachTab.chat &&
+                  chatState.messages.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: strings.clearChatTooltip,
+                  onPressed: chatState.isSending
+                      ? null
+                      : () => _confirmClearChat(context, strings),
+                  icon: const Icon(Icons.delete_sweep_outlined),
+                  color: AppColors.secondaryGray,
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.charcoal,
+                    side: const BorderSide(color: AppColors.subtleBorder),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: AppColors.charcoal,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.subtleBorder),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _CoachTabButton(
+                    label: strings.coachTabAdvice,
+                    selected: _activeTab == _CoachTab.advice,
+                    onTap: () => setState(() => _activeTab = _CoachTab.advice),
+                  ),
+                ),
+                Expanded(
+                  child: _CoachTabButton(
+                    label: strings.coachTabChat,
+                    selected: _activeTab == _CoachTab.chat,
+                    onTap: () {
+                      setState(() => _activeTab = _CoachTab.chat);
+                      if (isGuest) {
+                        showGuestAuthGateModal(context, ref);
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+
     return Scaffold(
       backgroundColor: AppColors.nearBlack,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              key: ref.read(walkthroughTargetsProvider).coachAreaKey,
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.charcoal,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: AppColors.kiwiLime.withValues(alpha: 0.4),
-                      ),
-                      boxShadow: IronGlow.robotBadge,
-                    ),
-                    alignment: Alignment.center,
-                    child: const IronCoachRobotIcon(size: 26, active: true),
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight:
+                      constraints.maxHeight /
+                      (View.of(context).viewInsets.bottom > 0 ? 3 : 2),
+                ),
+                child: SingleChildScrollView(primary: false, child: header),
+              ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeIn,
+                  child: KeyedSubtree(
+                    key: ValueKey<_CoachTab>(_activeTab),
+                    child: switch (_activeTab) {
+                      _CoachTab.advice => _PersonalAdviceTab(strings: strings),
+                      _CoachTab.chat => _CoachChatTab(strings: strings),
+                    },
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          strings.navAiCoach,
-                          style: textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          strings.coachSubtitle,
-                          maxLines: 2,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.secondaryGray,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_activeTab == _CoachTab.chat &&
-                      chatState.messages.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    IconButton(
-                      tooltip: strings.clearChatTooltip,
-                      onPressed: chatState.isSending
-                          ? null
-                          : () => _confirmClearChat(context, strings),
-                      icon: const Icon(Icons.delete_sweep_outlined),
-                      color: AppColors.secondaryGray,
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.charcoal,
-                        side: const BorderSide(color: AppColors.subtleBorder),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: AppColors.charcoal,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.subtleBorder),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _CoachTabButton(
-                        label: strings.coachTabAdvice,
-                        selected: _activeTab == _CoachTab.advice,
-                        onTap: () =>
-                            setState(() => _activeTab = _CoachTab.advice),
-                      ),
-                    ),
-                    Expanded(
-                      child: _CoachTabButton(
-                        label: strings.coachTabChat,
-                        selected: _activeTab == _CoachTab.chat,
-                        onTap: () {
-                          setState(() => _activeTab = _CoachTab.chat);
-                          if (isGuest) {
-                            showGuestAuthGateModal(context, ref);
-                          }
-                        },
-                      ),
-                    ),
-                  ],
                 ),
               ),
-            ),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 180),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeIn,
-                child: KeyedSubtree(
-                  key: ValueKey<_CoachTab>(_activeTab),
-                  child: switch (_activeTab) {
-                    _CoachTab.advice => _PersonalAdviceTab(strings: strings),
-                    _CoachTab.chat => _CoachChatTab(strings: strings),
-                  },
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -654,198 +670,51 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
         (chatState.isSending ? 1 : 0) +
         (hasOlderToggle ? 1 : 0);
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-          child: Row(
-            children: [
-              _ChatActionChip(
-                icon: Icons.history_rounded,
-                label: strings.chatHistoryTitle,
-                badgeCount: chatState.sessions.length,
-                onTap: isGuest
-                    ? () => showGuestAuthGateModal(context, ref)
-                    : () => _openHistorySheet(strings),
-              ),
-              const SizedBox(width: 8),
-              _ChatActionChip(
-                icon: Icons.add_comment_outlined,
-                label: strings.newChatLabel,
-                highlight: chatState.activeSessionId != null,
-                onTap: isGuest
-                    ? () => showGuestAuthGateModal(context, ref)
-                    : ((chatState.isSending || chatState.isLoadingConversation)
-                          ? null
-                          : () => ref
-                                .read(coachChatProvider.notifier)
-                                .startNewChat()),
-              ),
-              if (chatState.activeSession != null) ...[
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    chatState.activeSession!.title.isNotEmpty
-                        ? chatState.activeSession!.title
-                        : strings.untitledChatTitle,
-                    maxLines: 2,
-                    textAlign: TextAlign.end,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: AppColors.secondaryGray,
-                    ),
-                  ),
-                ),
-              ],
-            ],
+    final historyControls = Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          _ChatActionChip(
+            icon: Icons.history_rounded,
+            label: strings.chatHistoryTitle,
+            badgeCount: chatState.sessions.length,
+            onTap: isGuest
+                ? () => showGuestAuthGateModal(context, ref)
+                : () => _openHistorySheet(strings),
           ),
-        ),
-        Expanded(
-          child: chatState.isLoadingConversation && chatState.messages.isEmpty
-              ? Center(child: IronLoader(message: strings.loadingConversationLabel))
-              : chatState.messages.isEmpty && !chatState.isSending
-              ? ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  children: [
-                    if (isGuest) ...[
-                      GuestModeHeaderCard(
-                        strings: strings,
-                        subtitle: strings.guestCoachBannerSubtitle,
-                        onSignInTap: () => exitGuestAndOpenAuth(context, ref),
-                      ),
-                      const SizedBox(height: 14),
-                    ],
-                    IronCard(
-                      padding: const EdgeInsets.all(22),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 56,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              color: AppColors.charcoalElevated,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: AppColors.kiwiLime.withValues(
-                                  alpha: 0.4,
-                                ),
-                              ),
-                              boxShadow: IronGlow.robotBadge,
-                            ),
-                            alignment: Alignment.center,
-                            child: const IronCoachRobotIcon(
-                              size: 28,
-                              active: true,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            strings.chatEmptyTitle,
-                            textAlign: TextAlign.center,
-                            style: textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            strings.chatEmptySubtitle,
-                            textAlign: TextAlign.center,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: AppColors.secondaryGray,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )
-              : ListView.separated(
-                  controller: _scrollController,
-                  reverse: true,
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                  itemCount: listItemCount,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    if (chatState.isSending && index == 0) {
-                      return Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.charcoal,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: AppColors.subtleBorder),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    AppColors.kiwiLime,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                strings.coachTypingIndicator,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: AppColors.secondaryGray,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
+          _ChatActionChip(
+            icon: Icons.add_comment_outlined,
+            label: strings.newChatLabel,
+            highlight: chatState.activeSessionId != null,
+            onTap: isGuest
+                ? () => showGuestAuthGateModal(context, ref)
+                : ((chatState.isSending || chatState.isLoadingConversation)
+                      ? null
+                      : () => ref
+                            .read(coachChatProvider.notifier)
+                            .startNewChat()),
+          ),
+          if (chatState.activeSession != null)
+            Text(
+              chatState.activeSession!.title.isNotEmpty
+                  ? chatState.activeSession!.title
+                  : strings.untitledChatTitle,
+              maxLines: 2,
+              textAlign: TextAlign.end,
+              style: textTheme.labelSmall?.copyWith(
+                color: AppColors.secondaryGray,
+              ),
+            ),
+        ],
+      ),
+    );
 
-                    if (hasOlderToggle && index == listItemCount - 1) {
-                      return Center(
-                        child: TextButton.icon(
-                          onPressed: chatState.isLoadingOlderMessages
-                              ? null
-                              : () => ref
-                                    .read(coachChatProvider.notifier)
-                                    .loadOlderMessages(),
-                          icon: chatState.isLoadingOlderMessages
-                              ? const SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppColors.kiwiLime,
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.history_rounded,
-                                  size: 16,
-                                  color: AppColors.kiwiLime,
-                                ),
-                          label: Text(
-                            strings.loadOlderMessagesLabel,
-                            style: textTheme.labelMedium?.copyWith(
-                              color: AppColors.kiwiLime,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      );
-                    }
-
-                    final msgIndex =
-                        chatState.messages.length -
-                        1 -
-                        (chatState.isSending ? index - 1 : index);
-                    final item = chatState.messages[msgIndex];
-                    return _ChatBubble(item: item, strings: strings);
-                  },
-                ),
-        ),
+    final composer = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         if (chatState.error != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -951,6 +820,180 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
         ),
       ],
     );
+
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight / 4),
+            child: SingleChildScrollView(
+              primary: false,
+              child: historyControls,
+            ),
+          ),
+          Expanded(
+            child: chatState.isLoadingConversation && chatState.messages.isEmpty
+                ? Center(
+                    child: IronLoader(
+                      message: strings.loadingConversationLabel,
+                    ),
+                  )
+                : chatState.messages.isEmpty && !chatState.isSending
+                ? ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                    children: [
+                      if (isGuest) ...[
+                        GuestModeHeaderCard(
+                          strings: strings,
+                          subtitle: strings.guestCoachBannerSubtitle,
+                          onSignInTap: () => exitGuestAndOpenAuth(context, ref),
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                      IronCard(
+                        padding: const EdgeInsets.all(22),
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 56,
+                              height: 56,
+                              decoration: BoxDecoration(
+                                color: AppColors.charcoalElevated,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: AppColors.kiwiLime.withValues(
+                                    alpha: 0.4,
+                                  ),
+                                ),
+                                boxShadow: IronGlow.robotBadge,
+                              ),
+                              alignment: Alignment.center,
+                              child: const IronCoachRobotIcon(
+                                size: 28,
+                                active: true,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              strings.chatEmptyTitle,
+                              textAlign: TextAlign.center,
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              strings.chatEmptySubtitle,
+                              textAlign: TextAlign.center,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: AppColors.secondaryGray,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                : ListView.separated(
+                    controller: _scrollController,
+                    reverse: true,
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                    itemCount: listItemCount,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      if (chatState.isSending && index == 0) {
+                        return Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.charcoal,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: AppColors.subtleBorder),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      AppColors.kiwiLime,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  strings.coachTypingIndicator,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: AppColors.secondaryGray,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+
+                      if (hasOlderToggle && index == listItemCount - 1) {
+                        return Center(
+                          child: TextButton.icon(
+                            onPressed: chatState.isLoadingOlderMessages
+                                ? null
+                                : () => ref
+                                      .read(coachChatProvider.notifier)
+                                      .loadOlderMessages(),
+                            icon: chatState.isLoadingOlderMessages
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.kiwiLime,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.history_rounded,
+                                    size: 16,
+                                    color: AppColors.kiwiLime,
+                                  ),
+                            label: Text(
+                              strings.loadOlderMessagesLabel,
+                              style: textTheme.labelMedium?.copyWith(
+                                color: AppColors.kiwiLime,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+
+                      final msgIndex =
+                          chatState.messages.length -
+                          1 -
+                          (chatState.isSending ? index - 1 : index);
+                      final item = chatState.messages[msgIndex];
+                      return _ChatBubble(item: item, strings: strings);
+                    },
+                  ),
+          ),
+          ConstrainedBox(
+            // Reserve room for the transcript when the composer grows.
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.7),
+            child: SingleChildScrollView(
+              primary: false,
+              reverse: true,
+              child: composer,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -1003,11 +1046,15 @@ class _ChatActionChip extends StatelessWidget {
                   color: highlight ? AppColors.kiwiLime : AppColors.offWhite,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: textTheme.labelMedium?.copyWith(
-                    color: highlight ? AppColors.kiwiLime : AppColors.offWhite,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Text(
+                    label,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: highlight
+                          ? AppColors.kiwiLime
+                          : AppColors.offWhite,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 if (badgeCount > 0) ...[
@@ -1062,10 +1109,8 @@ class _ChatHistoryBottomSheet extends ConsumerWidget {
   ) async {
     final saved = await showDialog<String>(
       context: context,
-      builder: (_) => _RenameSessionDialog(
-        initialTitle: session.title,
-        strings: strings,
-      ),
+      builder: (_) =>
+          _RenameSessionDialog(initialTitle: session.title, strings: strings),
     );
 
     if (saved != null && saved.trim().isNotEmpty && context.mounted) {

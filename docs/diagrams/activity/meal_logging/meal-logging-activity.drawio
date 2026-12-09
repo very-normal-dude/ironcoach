@@ -1,0 +1,397 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="26.2.2">
+  <diagram id="meal-logging-activity" name="IronCoach meal logging activity">
+    <mxGraphModel grid="0" guides="1" tooltips="1" connect="1" arrows="1" fold="0" page="1" pageScale="1" pageWidth="1460" pageHeight="1512" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell style="rounded=0;arcSize=12;fillColor=#fbfcfe;strokeColor=#a5b9c9;strokeWidth=1.3;movable=0;" value="" parent="1" vertex="1" id="app-lane">
+          <mxGeometry x="43" y="132" width="695" height="1256" as="geometry" />
+        </mxCell>
+        <mxCell style="rounded=0;arcSize=12;fillColor=#f5f9fc;strokeColor=#a5b9c9;strokeWidth=1.3;movable=0;" value="" parent="1" vertex="1" id="api-lane">
+          <mxGeometry x="738" y="132" width="679" height="1256" as="geometry" />
+        </mxCell>
+        <mxCell style="rounded=0;arcSize=12;fillColor=#e5eef7;strokeColor=none;strokeWidth=1;movable=0;" value="" parent="1" vertex="1" id="app-head">
+          <mxGeometry x="44" y="133" width="693" height="44" as="geometry" />
+        </mxCell>
+        <mxCell style="rounded=0;arcSize=12;fillColor=#e5eef7;strokeColor=none;strokeWidth=1;movable=0;" value="" parent="1" vertex="1" id="api-head">
+          <mxGeometry x="739" y="133" width="677" height="44" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=36;fontColor=#142c40;fontStyle=1;" value="IronCoach | Log a Meal" parent="1" vertex="1" id="title">
+          <mxGeometry x="44" y="27.0" width="538.5600000000001" height="42" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontColor=#44627a;fontStyle=0;" value="UML activity diagram for food selection, portion nutrition and the daily diary" parent="1" vertex="1" id="subtitle">
+          <mxGeometry x="46" y="76.0" width="1060.8000000000002" height="26" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=21;fontColor=#22516d;fontStyle=1;" value="User / Flutter" parent="1" vertex="1" id="app-label">
+          <mxGeometry x="49.0" y="141.5" width="678" height="27" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=21;fontColor=#22516d;fontStyle=1;" value="FastAPI / SQLite" parent="1" vertex="1" id="api-label">
+          <mxGeometry x="745.5" y="141.5" width="665" height="27" as="geometry" />
+        </mxCell>
+        <object id="flow-00" label="" tooltip="start -&gt; open">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="start" target="open" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-01" label="" tooltip="open -&gt; source">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="open" target="source" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-02" label="" tooltip="source -&gt; catalog [Food catalog]">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="source" target="catalog" edge="1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="188" y="348" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#22516d;fontStyle=1;" value="[Food catalog]" parent="1" vertex="1" id="flow-02-guard">
+          <mxGeometry x="167.0" y="321.0" width="128" height="20" as="geometry" />
+        </mxCell>
+        <object id="flow-03" label="" tooltip="source -&gt; custom [Saved template]">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="source" target="custom" edge="1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="554" y="348" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#22516d;fontStyle=1;" value="[Saved template]" parent="1" vertex="1" id="flow-03-guard">
+          <mxGeometry x="435.0" y="320.0" width="144" height="20" as="geometry" />
+        </mxCell>
+        <object id="flow-04" label="" tooltip="catalog -&gt; grams">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="catalog" target="grams" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-05" label="" tooltip="custom -&gt; servings">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="custom" target="servings" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-06" label="" tooltip="servings -&gt; quantity">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="servings" target="quantity" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-07" label="" tooltip="quantity -&gt; cached">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="quantity" target="cached" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-08" label="" tooltip="grams -&gt; meal-merge">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" source="grams" target="meal-merge" edge="1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="188" y="841" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="flow-09" label="" tooltip="cached -&gt; custom-merge [Yes]">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="cached" target="custom-merge" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#22516d;fontStyle=1;" value="[Yes]" parent="1" vertex="1" id="flow-09-guard">
+          <mxGeometry x="548.5" y="743.0" width="81" height="20" as="geometry" />
+        </mxCell>
+        <object id="flow-10" label="" tooltip="cached -&gt; private-food [No]">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" source="cached" target="private-food" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#22516d;fontStyle=1;" value="[No]" parent="1" vertex="1" id="flow-10-guard">
+          <mxGeometry x="726.5" y="676.0" width="81" height="20" as="geometry" />
+        </mxCell>
+        <object id="flow-11" label="" tooltip="private-food -&gt; custom-merge">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" source="private-food" target="custom-merge" edge="1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1100" y="779" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="flow-12" label="" tooltip="custom-merge -&gt; meal-merge">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" source="custom-merge" target="meal-merge" edge="1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="554" y="841" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="flow-13" label="" tooltip="meal-merge -&gt; post">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="meal-merge" target="post" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-14" label="" tooltip="post -&gt; check">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" source="post" target="check" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-15" label="" tooltip="check -&gt; valid-api">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="check" target="valid-api" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-16" label="" tooltip="valid-api -&gt; error [No]">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" source="valid-api" target="error" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#22516d;fontStyle=1;" value="[No]" parent="1" vertex="1" id="flow-16-guard">
+          <mxGeometry x="710.5" y="987.0" width="81" height="20" as="geometry" />
+        </mxCell>
+        <object id="flow-17" label="" tooltip="error -&gt; error-end">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="error" target="error-end" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-18" label="" tooltip="valid-api -&gt; commit [Yes]">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="valid-api" target="commit" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#22516d;fontStyle=1;" value="[Yes]" parent="1" vertex="1" id="flow-18-guard">
+          <mxGeometry x="1102.5" y="1049.0" width="81" height="20" as="geometry" />
+        </mxCell>
+        <object id="flow-19" label="" tooltip="commit -&gt; scale">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="commit" target="scale" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-20" label="" tooltip="scale -&gt; reply">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="scale" target="reply" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-21" label="" tooltip="reply -&gt; display">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" source="reply" target="display" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="flow-22" label="" tooltip="display -&gt; end">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#436783;strokeWidth=1.8;startArrow=none;endArrow=block;endFill=1;endSize=9;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" source="display" target="end" edge="1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="ellipse;fillColor=#142c40;strokeColor=#142c40;strokeWidth=1.9;" value="" parent="1" vertex="1" id="start">
+          <mxGeometry x="354.5" y="181.5" width="21" height="21" as="geometry" />
+        </mxCell>
+        <object id="open" label="" tooltip="mobile/lib/features/nutrition/presentation/log_meal_screen.dart:58">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#fff;strokeColor=#a5b9c9;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="196.0" y="222.5" width="338" height="59" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#142c40;fontStyle=1;" value="Open Nutrition" parent="open" vertex="1" id="open-title">
+          <mxGeometry x="7.5" y="8.0" width="323" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="Start a diary entry for the selected date" parent="open" vertex="1" id="open-detail-0">
+          <mxGeometry x="7.5" y="29.0" width="323" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="rhombus;fillColor=#f0f5fa;strokeColor=#436783;strokeWidth=1.45;" value="" parent="1" vertex="1" id="source">
+          <mxGeometry x="265.5" y="310.0" width="199" height="76" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=17;fontColor=#142c40;fontStyle=1;" value="Meal source?" parent="source" vertex="1" id="source-title">
+          <mxGeometry x="7.5" y="26.5" width="184" height="23" as="geometry" />
+        </mxCell>
+        <object id="catalog" label="" tooltip="mobile/lib/features/nutrition/presentation/log_meal_screen.dart:115">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#fff;strokeColor=#a5b9c9;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="46.5" y="400.0" width="283" height="66" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#142c40;fontStyle=1;" value="Search and select a food" parent="catalog" vertex="1" id="catalog-title">
+          <mxGeometry x="7.5" y="11.5" width="268" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="Or use a preselected food" parent="catalog" vertex="1" id="catalog-detail-0">
+          <mxGeometry x="7.5" y="32.5" width="268" height="20" as="geometry" />
+        </mxCell>
+        <object id="custom" label="" tooltip="mobile/lib/features/nutrition/presentation/custom_meals_widgets.dart:805">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#fff;strokeColor=#a5b9c9;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="404.0" y="400.0" width="300" height="66" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#142c40;fontStyle=1;" value="Select a saved custom meal" parent="custom" vertex="1" id="custom-title">
+          <mxGeometry x="7.5" y="11.5" width="285" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="Open its serving and date form" parent="custom" vertex="1" id="custom-detail-0">
+          <mxGeometry x="7.5" y="32.5" width="285" height="20" as="geometry" />
+        </mxCell>
+        <object id="grams" label="" tooltip="mobile/lib/features/nutrition/presentation/log_meal_screen.dart:134">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#fff;strokeColor=#a5b9c9;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="46.5" y="493.0" width="283" height="70" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#142c40;fontStyle=1;" value="Enter and validate grams" parent="grams" vertex="1" id="grams-title">
+          <mxGeometry x="7.5" y="13.5" width="268" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="Choose a date and optional meal type" parent="grams" vertex="1" id="grams-detail-0">
+          <mxGeometry x="7.5" y="34.5" width="268" height="20" as="geometry" />
+        </mxCell>
+        <object id="servings" label="" tooltip="mobile/lib/features/nutrition/presentation/custom_meals_widgets.dart:893">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#fff;strokeColor=#a5b9c9;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="404.0" y="493.0" width="300" height="70" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#142c40;fontStyle=1;" value="Enter and validate servings" parent="servings" vertex="1" id="servings-title">
+          <mxGeometry x="7.5" y="13.5" width="285" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="Choose a date and optional meal type" parent="servings" vertex="1" id="servings-detail-0">
+          <mxGeometry x="7.5" y="34.5" width="285" height="20" as="geometry" />
+        </mxCell>
+        <object id="cached" label="" tooltip="mobile/lib/features/nutrition/application/custom_meals_providers.dart:151">
+          <mxCell style="rhombus;fillColor=#f0f5fa;strokeColor=#436783;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="428.5" y="663.0" width="251" height="76" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=17;fontColor=#142c40;fontStyle=1;" value="Private food ID cached?" parent="cached" vertex="1" id="cached-title">
+          <mxGeometry x="7.5" y="26.5" width="236" height="23" as="geometry" />
+        </mxCell>
+        <object id="private-food" label="" tooltip="backend/app/routers/foods.py:94">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#edf5fb;strokeColor=#22516d;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="911.0" y="668.5" width="378" height="65" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#22516d;fontStyle=1;" value="Create a private food" parent="private-food" vertex="1" id="private-food-title">
+          <mxGeometry x="7.5" y="11.0" width="363" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="POST /foods returns an ID for this account" parent="private-food" vertex="1" id="private-food-detail-0">
+          <mxGeometry x="7.5" y="32.0" width="363" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="rhombus;fillColor=#fff;strokeColor=#436783;strokeWidth=1.45;" value="" parent="1" vertex="1" id="custom-merge">
+          <mxGeometry x="542.5" y="769.0" width="23" height="20" as="geometry" />
+        </mxCell>
+        <object id="quantity" label="" tooltip="mobile/lib/features/nutrition/application/custom_meals_providers.dart:138">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#fff;strokeColor=#a5b9c9;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="403.5" y="585.5" width="301" height="61" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#142c40;fontStyle=1;" value="Derive the quantity in grams" parent="quantity" vertex="1" id="quantity-title">
+          <mxGeometry x="7.5" y="9.0" width="286" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="Scale the template base quantity by servings" parent="quantity" vertex="1" id="quantity-detail-0">
+          <mxGeometry x="7.5" y="30.0" width="286" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="rhombus;fillColor=#fff;strokeColor=#436783;strokeWidth=1.45;" value="" parent="1" vertex="1" id="meal-merge">
+          <mxGeometry x="353.5" y="831.0" width="23" height="20" as="geometry" />
+        </mxCell>
+        <object id="post" label="" tooltip="mobile/lib/features/nutrition/application/nutrition_providers.dart:122">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#edf5fb;strokeColor=#22516d;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="167.5" y="886.5" width="395" height="61" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#22516d;fontStyle=1;" value="Send a validated meal entry" parent="post" vertex="1" id="post-title">
+          <mxGeometry x="7.5" y="9.0" width="380" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="POST /meals with food ID, quantity and date" parent="post" vertex="1" id="post-detail-0">
+          <mxGeometry x="7.5" y="30.0" width="380" height="20" as="geometry" />
+        </mxCell>
+        <object id="check" label="" tooltip="backend/app/routers/meals.py:29">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#fff;strokeColor=#a5b9c9;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="889.0" y="883.0" width="422" height="68" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#142c40;fontStyle=1;" value="Validate account, input and food access" parent="check" vertex="1" id="check-title">
+          <mxGeometry x="7.5" y="12.5" width="407" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="Permit a shared food or one owned by the account" parent="check" vertex="1" id="check-detail-0">
+          <mxGeometry x="7.5" y="33.5" width="407" height="20" as="geometry" />
+        </mxCell>
+        <object id="valid-api" label="" tooltip="backend/app/routers/meals.py:29">
+          <mxCell style="rhombus;fillColor=#f0f5fa;strokeColor=#436783;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="960.0" y="972.0" width="280" height="82" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=17;fontColor=#142c40;fontStyle=1;" value="Request accepted?" parent="valid-api" vertex="1" id="valid-api-title">
+          <mxGeometry x="7.5" y="29.5" width="265" height="23" as="geometry" />
+        </mxCell>
+        <object id="error" label="" tooltip="mobile/lib/features/nutrition/presentation/log_meal_screen.dart:184">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#fff3e0;strokeColor=#85531d;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="169.5" y="982.5" width="391" height="61" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#85531d;fontStyle=1;" value="Show the logging error" parent="error" vertex="1" id="error-title">
+          <mxGeometry x="7.5" y="9.0" width="376" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="The current entry can be corrected" parent="error" vertex="1" id="error-detail-0">
+          <mxGeometry x="7.5" y="30.0" width="376" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="ellipse;fillColor=#fff;strokeColor=#142c40;strokeWidth=1.9;" value="" parent="1" vertex="1" id="error-end">
+          <mxGeometry x="351.0" y="1092.0" width="28" height="28" as="geometry" />
+        </mxCell>
+        <mxCell style="ellipse;fillColor=#142c40;strokeColor=none;connectable=0;" value="" parent="error-end" vertex="1" id="error-end-inner">
+          <mxGeometry x="6" y="6" width="16" height="16" as="geometry" />
+        </mxCell>
+        <object id="commit" label="" tooltip="backend/app/routers/meals.py:41">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#fff;strokeColor=#a5b9c9;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="889.0" y="1067.0" width="422" height="66" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#142c40;fontStyle=1;" value="Save the meal entry" parent="commit" vertex="1" id="commit-title">
+          <mxGeometry x="7.5" y="11.5" width="407" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="Invalidate an existing complete-day confirmation" parent="commit" vertex="1" id="commit-detail-0">
+          <mxGeometry x="7.5" y="32.5" width="407" height="20" as="geometry" />
+        </mxCell>
+        <object id="scale" label="" tooltip="backend/app/services/nutrition.py:10">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#edf5fb;strokeColor=#22516d;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="889.0" y="1152.5" width="422" height="67" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#22516d;fontStyle=1;" value="Calculate calories and macros for the portion" parent="scale" vertex="1" id="scale-title">
+          <mxGeometry x="7.5" y="13.0" width="407" height="22" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="Multiply each per-100 g value by quantity_g / 100" parent="scale" vertex="1" id="scale-detail-0">
+          <mxGeometry x="7.5" y="33.0" width="407" height="20" as="geometry" />
+        </mxCell>
+        <object id="reply" label="" tooltip="backend/app/routers/meals.py:49">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#e5f4ec;strokeColor=#22654f;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="889.0" y="1244.5" width="422" height="63" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#22654f;fontStyle=1;" value="Return the saved meal and its nutrients" parent="reply" vertex="1" id="reply-title">
+          <mxGeometry x="7.5" y="10.0" width="407" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="HTTP 201" parent="reply" vertex="1" id="reply-detail-0">
+          <mxGeometry x="7.5" y="31.0" width="407" height="20" as="geometry" />
+        </mxCell>
+        <object id="display" label="" tooltip="mobile/lib/features/nutrition/application/nutrition_providers.dart:129">
+          <mxCell style="rounded=1;arcSize=12;fillColor=#e5f4ec;strokeColor=#22654f;strokeWidth=1.45;" value="" parent="1" vertex="1">
+            <mxGeometry x="140.5" y="1240.0" width="449" height="72" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#22654f;fontStyle=1;" value="Refresh the diary and display daily totals" parent="display" vertex="1" id="display-title">
+          <mxGeometry x="7.5" y="14.5" width="434" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#44627a;fontStyle=0;" value="Reload totals from GET /meals for the selected date" parent="display" vertex="1" id="display-detail-0">
+          <mxGeometry x="7.5" y="35.5" width="434" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="ellipse;fillColor=#fff;strokeColor=#142c40;strokeWidth=1.9;" value="" parent="1" vertex="1" id="end">
+          <mxGeometry x="351.0" y="1349.0" width="28" height="28" as="geometry" />
+        </mxCell>
+        <mxCell style="ellipse;fillColor=#142c40;strokeColor=none;connectable=0;" value="" parent="end" vertex="1" id="end-inner">
+          <mxGeometry x="6" y="6" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell style="rounded=1;arcSize=12;fillColor=#edf5f2;strokeColor=#a5b9c9;strokeWidth=1.2;movable=0;" value="" parent="1" vertex="1" id="callout">
+          <mxGeometry x="43" y="1409" width="1374" height="75" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#22654f;fontStyle=1;" value="Example" parent="1" vertex="1" id="callout-rule">
+          <mxGeometry x="63" y="1422.0" width="99" height="22" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#142c40;fontStyle=0;" value="A 150 g portion of a food with 200 kcal per 100 g contributes 300 kcal to the diary." parent="1" vertex="1" id="callout-formula">
+          <mxGeometry x="153" y="1422.0" width="1210" height="22" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#44627a;fontStyle=0;" value="If the saved template points to a food the server no longer finds, Flutter recreates it and retries once." parent="1" vertex="1" id="callout-recovery">
+          <mxGeometry x="63" y="1449.5" width="1330" height="21" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

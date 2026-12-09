@@ -61,6 +61,7 @@ class WeeklyPlanTab extends ConsumerWidget {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: AppColors.charcoal,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
@@ -104,6 +105,7 @@ class WeeklyPlanTab extends ConsumerWidget {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: AppColors.charcoal,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
@@ -338,7 +340,10 @@ class _ScheduleDayCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         dayName,
@@ -349,10 +354,7 @@ class _ScheduleDayCard extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      if (isToday) ...[
-                        const SizedBox(width: 8),
-                        _TodayPill(label: strings.todayLabel),
-                      ],
+                      if (isToday) _TodayPill(label: strings.todayLabel),
                     ],
                   ),
                   const SizedBox(height: 3),
@@ -442,32 +444,26 @@ class _ScheduleDayCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Flexible(
-                      child: Text(
-                        dayName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.labelLarge?.copyWith(
-                          color: isToday
-                              ? AppColors.kiwiLime
-                              : AppColors.secondaryGray,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    Text(
+                      dayName,
+                      style: textTheme.labelLarge?.copyWith(
+                        color: isToday
+                            ? AppColors.kiwiLime
+                            : AppColors.secondaryGray,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    if (isToday) ...[
-                      const SizedBox(width: 6),
-                      _TodayPill(label: strings.todayLabel),
-                    ],
-                    if (template!.isCustom) ...[
-                      const SizedBox(width: 6),
+                    if (isToday) _TodayPill(label: strings.todayLabel),
+                    if (template!.isCustom)
                       IronMetaPill(
                         label: strings.customBadgeLabel,
                         accentColor: AppColors.electricBlue,
                       ),
-                    ],
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -480,7 +476,11 @@ class _ScheduleDayCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     IronMetaPill(
                       label: strings.planExercisesCount(
@@ -488,7 +488,6 @@ class _ScheduleDayCard extends StatelessWidget {
                       ),
                       icon: Icons.fitness_center_rounded,
                     ),
-                    const Spacer(),
                     IronTactile(
                       pressedScale: 0.94,
                       child: InkWell(
@@ -513,11 +512,13 @@ class _ScheduleDayCard extends StatelessWidget {
                                 color: AppColors.nearBlack,
                               ),
                               const SizedBox(width: 3),
-                              Text(
-                                strings.startWorkoutShort,
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: AppColors.nearBlack,
-                                  fontWeight: FontWeight.w800,
+                              Flexible(
+                                child: Text(
+                                  strings.startWorkoutShort,
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: AppColors.nearBlack,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
                             ],
@@ -580,6 +581,8 @@ class _DayEditSheet extends ConsumerWidget {
   ) async {
     final targetWeekday = await showModalBottomSheet<int>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: AppColors.charcoal,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -588,7 +591,8 @@ class _DayEditSheet extends ConsumerWidget {
       builder: (sheetCtx) {
         final textTheme = Theme.of(sheetCtx).textTheme;
         return SafeArea(
-          child: Padding(
+          top: false,
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -623,24 +627,28 @@ class _DayEditSheet extends ConsumerWidget {
                       backgroundColor: AppColors.nearBlack,
                       onTap: () => Navigator.of(sheetCtx).pop(other),
                       child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            strings.weekdayFull(other),
-                            style: textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
+                          Flexible(
+                            child: Text(
+                              strings.weekdayFull(other),
+                              style: textTheme.labelLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 12),
                           Flexible(
+                            flex: 2,
                             child: Text(
                               schedule
                                       .templateForWeekday(other)
                                       ?.title(isArabic: strings.isArabic) ??
                                   strings.restDayLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
                               style: textTheme.bodySmall?.copyWith(
-                                color: schedule.templateForWeekday(other) != null
+                                color:
+                                    schedule.templateForWeekday(other) != null
                                     ? AppColors.kiwiLime
                                     : AppColors.secondaryGray,
                                 fontWeight: FontWeight.w600,
@@ -694,10 +702,11 @@ class _DayEditSheet extends ConsumerWidget {
       minChildSize: 0.5,
       maxChildSize: 0.92,
       builder: (sheetCtx, scrollController) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        return SafeArea(
+          top: false,
+          child: ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
             children: [
               Center(
                 child: Container(
@@ -761,8 +770,7 @@ class _DayEditSheet extends ConsumerWidget {
                       variant: IronButtonVariant.secondary,
                       height: 40,
                       expanded: true,
-                      onPressed: () =>
-                          _openSwapPicker(context, ref, schedule),
+                      onPressed: () => _openSwapPicker(context, ref, schedule),
                     ),
                   ),
                   if (currentTemplate != null) ...[
@@ -796,70 +804,63 @@ class _DayEditSheet extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
 
-              Expanded(
-                child: ListView(
-                  controller: scrollController,
-                  children: [
-                    if (schedule.customTemplates.isNotEmpty) ...[
-                      Text(
-                        strings.customRoutinesSectionTitle,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: AppColors.electricBlue,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      for (final template in schedule.customTemplates) ...[
-                        _RoutineOptionTile(
-                          template: template,
-                          selected: currentTemplate?.id == template.id,
-                          strings: strings,
-                          onSelect: () async {
-                            await ref
-                                .read(weeklyScheduleProvider.notifier)
-                                .assignDay(weekday, template.id);
-                            HapticFeedback.selectionClick();
-                            SoundService.instance.playSuccess();
-                            if (context.mounted) Navigator.of(context).pop();
-                          },
-                          onDeleteCustom: () async {
-                            await ref
-                                .read(weeklyScheduleProvider.notifier)
-                                .deleteCustomTemplate(template.id);
-                            HapticFeedback.selectionClick();
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      const SizedBox(height: 8),
-                      Text(
-                        strings.starterRoutinesSectionTitle,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: AppColors.secondaryGray,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    for (final template in StarterWorkoutTemplates.all) ...[
-                      _RoutineOptionTile(
-                        template: template,
-                        selected: currentTemplate?.id == template.id,
-                        strings: strings,
-                        onSelect: () async {
-                          await ref
-                              .read(weeklyScheduleProvider.notifier)
-                              .assignDay(weekday, template.id);
-                          HapticFeedback.selectionClick();
-                          SoundService.instance.playSuccess();
-                          if (context.mounted) Navigator.of(context).pop();
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                  ],
+              if (schedule.customTemplates.isNotEmpty) ...[
+                Text(
+                  strings.customRoutinesSectionTitle,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: AppColors.electricBlue,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
+                const SizedBox(height: 8),
+                for (final template in schedule.customTemplates) ...[
+                  _RoutineOptionTile(
+                    template: template,
+                    selected: currentTemplate?.id == template.id,
+                    strings: strings,
+                    onSelect: () async {
+                      await ref
+                          .read(weeklyScheduleProvider.notifier)
+                          .assignDay(weekday, template.id);
+                      HapticFeedback.selectionClick();
+                      SoundService.instance.playSuccess();
+                      if (context.mounted) Navigator.of(context).pop();
+                    },
+                    onDeleteCustom: () async {
+                      await ref
+                          .read(weeklyScheduleProvider.notifier)
+                          .deleteCustomTemplate(template.id);
+                      HapticFeedback.selectionClick();
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                const SizedBox(height: 8),
+                Text(
+                  strings.starterRoutinesSectionTitle,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: AppColors.secondaryGray,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              for (final template in StarterWorkoutTemplates.all) ...[
+                _RoutineOptionTile(
+                  template: template,
+                  selected: currentTemplate?.id == template.id,
+                  strings: strings,
+                  onSelect: () async {
+                    await ref
+                        .read(weeklyScheduleProvider.notifier)
+                        .assignDay(weekday, template.id);
+                    HapticFeedback.selectionClick();
+                    SoundService.instance.playSuccess();
+                    if (context.mounted) Navigator.of(context).pop();
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
             ],
           ),
         );
@@ -1153,10 +1154,7 @@ class _PlanOptionsSheet extends ConsumerWidget {
       );
   }
 
-  Future<void> _exportPdf(
-    BuildContext context,
-    WeeklySchedule schedule,
-  ) async {
+  Future<void> _exportPdf(BuildContext context, WeeklySchedule schedule) async {
     Navigator.of(context).pop();
     try {
       await PlanPdfExporter.printOrSaveWeeklyPlan(
@@ -1204,7 +1202,8 @@ class _PlanOptionsSheet extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return SafeArea(
-      child: Padding(
+      top: false,
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1223,7 +1222,9 @@ class _PlanOptionsSheet extends ConsumerWidget {
             const SizedBox(height: 14),
             Text(
               strings.planOptionsButtonLabel,
-              style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              style: textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 14),
             _PlanOptionTile(
@@ -1519,9 +1520,7 @@ class _RoutineFromWorkoutSheet extends ConsumerWidget {
       }
 
       final exName =
-          detail?.name ??
-          nameCache[exId] ??
-          strings.exerciseFallbackName(exId);
+          detail?.name ?? nameCache[exId] ?? strings.exerciseFallbackName(exId);
       specs.add(
         TemplateExerciseSpec(
           exerciseId: exId,

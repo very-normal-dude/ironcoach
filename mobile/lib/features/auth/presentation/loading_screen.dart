@@ -53,55 +53,57 @@ class _LoadingScreenState extends ConsumerState<LoadingScreen> {
               ),
               Expanded(
                 child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          strings.appName,
-                          style: Theme.of(context).textTheme.displaySmall
-                              ?.copyWith(
-                                color: AppColors.offWhite,
-                                letterSpacing: 2.0,
-                              ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          strings.appTagline,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: AppColors.secondaryGray),
-                        ),
-                        const SizedBox(height: 32),
-                        if (startupError == null)
-                          IronLoader(message: strings.loading)
-                        else ...[
-                          IronErrorBanner(
-                            message:
-                                '${strings.startupConnectionError}\n${startupError.localizedMessage(strings)}',
+                  child: SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            strings.appName,
+                            style: Theme.of(context).textTheme.displaySmall
+                                ?.copyWith(
+                                  color: AppColors.offWhite,
+                                  letterSpacing: 2.0,
+                                ),
                           ),
-                          const SizedBox(height: 16),
-                          IronButton(
-                            label: strings.retry,
-                            icon: Icons.refresh_rounded,
-                            expanded: true,
-                            onPressed: _isSigningOut
-                                ? null
-                                : () => ref
-                                      .read(authProvider.notifier)
-                                      .retryHydration(),
+                          const SizedBox(height: 8),
+                          Text(
+                            strings.appTagline,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: AppColors.secondaryGray),
                           ),
-                          const SizedBox(height: 10),
-                          IronButton(
-                            label: strings.signOutAndSwitch,
-                            variant: IronButtonVariant.secondary,
-                            expanded: true,
-                            isLoading: _isSigningOut,
-                            onPressed: _handleSignOut,
-                          ),
+                          const SizedBox(height: 32),
+                          if (startupError == null)
+                            IronLoader(message: strings.loading)
+                          else ...[
+                            IronErrorBanner(
+                              message:
+                                  '${strings.startupConnectionError}\n${startupError.localizedMessage(strings)}',
+                            ),
+                            const SizedBox(height: 16),
+                            IronButton(
+                              label: strings.retry,
+                              icon: Icons.refresh_rounded,
+                              expanded: true,
+                              onPressed: _isSigningOut
+                                  ? null
+                                  : () => ref
+                                        .read(authProvider.notifier)
+                                        .retryHydration(),
+                            ),
+                            const SizedBox(height: 10),
+                            IronButton(
+                              label: strings.signOutAndSwitch,
+                              variant: IronButtonVariant.secondary,
+                              expanded: true,
+                              isLoading: _isSigningOut,
+                              onPressed: _handleSignOut,
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),

@@ -1,0 +1,440 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1980" height="2070" viewBox="0 0 1980 2070" role="img">
+  <title>IronCoach Entity-Relationship Diagram</title>
+  <desc>All 17 SQLite v9 tables, 18 declared foreign keys, and a summary of Flutter device storage.</desc>
+  <text id="title" x="63" y="54" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="38" font-weight="700" font-family="Arial">IronCoach | Entity-Relationship Diagram</text>
+  <text id="subtitle" x="65" y="97" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="20" font-weight="400" font-family="Arial">Backend SQLite v9 and Flutter device storage</text>
+  <rect id="key-account" x="510" y="117" width="15" height="15" fill="#e9effa" stroke="#254971" stroke-width="1" />
+  <text id="key-text-account" x="533" y="124" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Account and security</text>
+  <rect id="key-training" x="768" y="117" width="15" height="15" fill="#e4f2ec" stroke="#245e4b" stroke-width="1" />
+  <text id="key-text-training" x="791" y="124" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Training and ATES</text>
+  <rect id="key-nutrition" x="1026" y="117" width="15" height="15" fill="#e3f2f3" stroke="#205860" stroke-width="1" />
+  <text id="key-text-nutrition" x="1049" y="124" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Nutrition, water and ANES</text>
+  <rect id="key-coach" x="1284" y="117" width="15" height="15" fill="#eeebf7" stroke="#584480" stroke-width="1" />
+  <text id="key-text-coach" x="1307" y="124" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Coach and chat</text>
+  <polyline id="fk-workout_sessions-user_id" points="1040,700 1001,700 905,260 862,260" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="workout_sessions.user_id | users.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-training_recommendations-user_id" points="1040,757 1001,757 905,577 862,577" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="training_recommendations.user_id | users.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-chat_conversations-user_id" points="1040,815 1001,815 905,962 862,962" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="chat_conversations.user_id | users.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-daily_recommendations-user_id" points="1040,874 1001,874 905,1208 862,1208" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="daily_recommendations.user_id | users.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-password_reset_codes-user_id" points="1040,931 1001,931 905,1361 862,1361" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="password_reset_codes.user_id | users.id | 1 | 0..1 | CASCADE" />
+  <polyline id="fk-foods-owner_user_id" points="1382,689 1421,689 1537,231 1580,231" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="foods.owner_user_id | users.id | 0..1 | 0..* | NO ACTION" />
+  <polyline id="fk-meal_logs-user_id" points="1382,728 1421,728 1537,585 1580,585" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="meal_logs.user_id | users.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-nutrition_day_confirmations-user_id" points="1382,767 1421,767 1537,805 1580,805" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="nutrition_day_confirmations.user_id | users.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-bodyweight_measurements-user_id" points="1382,806 1421,806 1537,988 1580,988" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="bodyweight_measurements.user_id | users.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-bodyweight_imports-user_id" points="1382,845 1421,845 1537,1201 1580,1201" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="bodyweight_imports.user_id | users.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-water_entries-user_id" points="1382,884 1421,884 1537,1329 1580,1329" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="water_entries.user_id | users.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-nutrition_recommendations-user_id" points="1382,923 1421,923 1537,1505 1580,1505" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="nutrition_recommendations.user_id | users.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-workout_sets-session_id" points="520,247 481,247 449,247 406,247" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="workout_sets.session_id | workout_sessions.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-training_recommendations-exercise_id" points="406,604 445,604 477,604 520,604" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="training_recommendations.exercise_id | exercises.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-chat_messages-conversation_id" points="520,1001 481,1001 449,1001 406,1001" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="chat_messages.conversation_id | chat_conversations.id | 1 | 0..* | CASCADE" />
+  <polyline id="fk-workout_sets-exercise_id" points="235,540 235,480" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="workout_sets.exercise_id | exercises.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-meal_logs-food_id" points="1754,439 1754,517" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="meal_logs.food_id | foods.id | 1 | 0..* | NO ACTION" />
+  <polyline id="fk-chat_conversations-recommendation_id" points="680,720 680,909" fill="none" stroke="#617f98" stroke-width="1.6" stroke-linejoin="round" data-relation="chat_conversations.recommendation_id | training_recommendations.id | 0..1 | 0..* | NO ACTION" />
+  <rect id="workout_sets" x="64" y="174" width="342" height="306" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="workout_sets-header" x="65" y="175" width="340" height="41" fill="#e4f2ec" stroke="none" stroke-width="1" />
+  <text id="workout_sets-name" x="77" y="195.0" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="19" font-weight="700" font-family="Arial">workout_sets</text>
+  <text id="workout_sets-key-id" x="76" y="227.5" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="workout_sets-field-id" x="131" y="227.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="workout_sets-type-id" x="395" y="227.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="workout_sets-key-session_id" x="76" y="250.5" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="workout_sets-field-session_id" x="131" y="250.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">session_id</text>
+  <text id="workout_sets-type-session_id" x="395" y="250.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="workout_sets-key-exercise_id" x="76" y="273.5" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="workout_sets-field-exercise_id" x="131" y="273.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">exercise_id</text>
+  <text id="workout_sets-type-exercise_id" x="395" y="273.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="workout_sets-field-weight_kg" x="131" y="296.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">weight_kg</text>
+  <text id="workout_sets-type-weight_kg" x="395" y="296.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">FLOAT</text>
+  <text id="workout_sets-field-reps" x="131" y="319.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">reps</text>
+  <text id="workout_sets-type-reps" x="395" y="319.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="workout_sets-field-estimated_1rm_kg" x="131" y="342.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">estimated_1rm_kg</text>
+  <text id="workout_sets-type-estimated_1rm_kg" x="395" y="342.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">FLOAT</text>
+  <text id="workout_sets-field-is_pr" x="131" y="365.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">is_pr</text>
+  <text id="workout_sets-type-is_pr" x="395" y="365.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">BOOLEAN</text>
+  <text id="workout_sets-field-rir" x="131" y="388.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">rir</text>
+  <text id="workout_sets-type-rir" x="395" y="388.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER?</text>
+  <text id="workout_sets-field-set_type" x="131" y="411.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">set_type</text>
+  <text id="workout_sets-type-set_type" x="395" y="411.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(20)?</text>
+  <text id="workout_sets-field-technique_ok" x="131" y="434.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">technique_ok</text>
+  <text id="workout_sets-type-technique_ok" x="395" y="434.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">BOOLEAN?</text>
+  <text id="workout_sets-field-pain_reported" x="131" y="457.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">pain_reported</text>
+  <text id="workout_sets-type-pain_reported" x="395" y="457.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">BOOLEAN?</text>
+  <rect id="exercises" x="64" y="540" width="342" height="306" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="exercises-header" x="65" y="541" width="340" height="41" fill="#e4f2ec" stroke="none" stroke-width="1" />
+  <text id="exercises-name" x="77" y="561.0" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="19" font-weight="700" font-family="Arial">exercises</text>
+  <text id="exercises-key-id" x="76" y="593.5" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="exercises-field-id" x="131" y="593.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="exercises-type-id" x="395" y="593.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="exercises-key-source_id" x="76" y="616.5" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="12" font-weight="700" font-family="Arial">UQ</text>
+  <text id="exercises-field-source_id" x="131" y="616.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">source_id</text>
+  <text id="exercises-type-source_id" x="395" y="616.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(150)?</text>
+  <text id="exercises-field-name" x="131" y="639.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">name</text>
+  <text id="exercises-type-name" x="395" y="639.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(150)</text>
+  <text id="exercises-field-muscle_group" x="131" y="662.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">muscle_group</text>
+  <text id="exercises-type-muscle_group" x="395" y="662.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(50)</text>
+  <text id="exercises-field-equipment" x="131" y="685.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">equipment</text>
+  <text id="exercises-type-equipment" x="395" y="685.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(50)?</text>
+  <text id="exercises-field-level" x="131" y="708.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">level</text>
+  <text id="exercises-type-level" x="395" y="708.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(30)?</text>
+  <text id="exercises-field-category" x="131" y="731.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">category</text>
+  <text id="exercises-type-category" x="395" y="731.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(50)?</text>
+  <text id="exercises-field-primary_muscles" x="131" y="754.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">primary_muscles</text>
+  <text id="exercises-type-primary_muscles" x="395" y="754.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">JSON</text>
+  <text id="exercises-field-secondary_muscles" x="131" y="777.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">secondary_muscles</text>
+  <text id="exercises-type-secondary_muscles" x="395" y="777.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">JSON</text>
+  <text id="exercises-field-instructions" x="131" y="800.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">instructions</text>
+  <text id="exercises-type-instructions" x="395" y="800.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">JSON</text>
+  <text id="exercises-field-images" x="131" y="823.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">images</text>
+  <text id="exercises-type-images" x="395" y="823.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">JSON</text>
+  <rect id="chat_messages" x="64" y="911" width="342" height="191" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="chat_messages-header" x="65" y="912" width="340" height="41" fill="#eeebf7" stroke="none" stroke-width="1" />
+  <text id="chat_messages-name" x="77" y="932.0" dominant-baseline="central" text-anchor="start" fill="#584480" font-size="19" font-weight="700" font-family="Arial">chat_messages</text>
+  <text id="chat_messages-key-id" x="76" y="964.5" dominant-baseline="central" text-anchor="start" fill="#584480" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="chat_messages-field-id" x="131" y="964.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="chat_messages-type-id" x="395" y="964.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="chat_messages-key-conversation_id" x="76" y="987.5" dominant-baseline="central" text-anchor="start" fill="#584480" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="chat_messages-field-conversation_id" x="131" y="987.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">conversation_id</text>
+  <text id="chat_messages-type-conversation_id" x="395" y="987.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="chat_messages-field-role" x="131" y="1010.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">role</text>
+  <text id="chat_messages-type-role" x="395" y="1010.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(9)</text>
+  <text id="chat_messages-field-content" x="131" y="1033.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">content</text>
+  <text id="chat_messages-type-content" x="395" y="1033.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">TEXT</text>
+  <text id="chat_messages-field-is_mock" x="131" y="1056.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">is_mock</text>
+  <text id="chat_messages-type-is_mock" x="395" y="1056.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">BOOLEAN?</text>
+  <text id="chat_messages-field-created_at" x="131" y="1079.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">created_at</text>
+  <text id="chat_messages-type-created_at" x="395" y="1079.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATETIME</text>
+  <rect id="password_reset_limits" x="64" y="1312" width="342" height="122" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="password_reset_limits-header" x="65" y="1313" width="340" height="41" fill="#e9effa" stroke="none" stroke-width="1" />
+  <text id="password_reset_limits-name" x="77" y="1333.0" dominant-baseline="central" text-anchor="start" fill="#254971" font-size="19" font-weight="700" font-family="Arial">password_reset_limits</text>
+  <text id="password_reset_limits-key-key" x="76" y="1365.5" dominant-baseline="central" text-anchor="start" fill="#254971" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="password_reset_limits-field-key" x="131" y="1365.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">key</text>
+  <text id="password_reset_limits-type-key" x="395" y="1365.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(64)</text>
+  <text id="password_reset_limits-field-expires_at" x="131" y="1388.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">expires_at</text>
+  <text id="password_reset_limits-type-expires_at" x="395" y="1388.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="password_reset_limits-field-count" x="131" y="1411.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">count</text>
+  <text id="password_reset_limits-type-count" x="395" y="1411.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <rect id="workout_sessions" x="520" y="194" width="342" height="145" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="workout_sessions-header" x="521" y="195" width="340" height="41" fill="#e4f2ec" stroke="none" stroke-width="1" />
+  <text id="workout_sessions-name" x="533" y="215.0" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="19" font-weight="700" font-family="Arial">workout_sessions</text>
+  <text id="workout_sessions-key-id" x="532" y="247.5" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="workout_sessions-field-id" x="587" y="247.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="workout_sessions-type-id" x="851" y="247.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="workout_sessions-key-user_id" x="532" y="270.5" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="workout_sessions-field-user_id" x="587" y="270.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">user_id</text>
+  <text id="workout_sessions-type-user_id" x="851" y="270.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="workout_sessions-field-date" x="587" y="293.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">date</text>
+  <text id="workout_sessions-type-date" x="851" y="293.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATE</text>
+  <text id="workout_sessions-field-notes" x="587" y="316.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">notes</text>
+  <text id="workout_sessions-type-notes" x="851" y="316.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(500)?</text>
+  <rect id="training_recommendations" x="520" y="483" width="342" height="237" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="training_recommendations-header" x="521" y="484" width="340" height="41" fill="#e4f2ec" stroke="none" stroke-width="1" />
+  <text id="training_recommendations-name" x="533" y="504.0" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="19" font-weight="700" font-family="Arial">training_recommendations</text>
+  <text id="training_recommendations-key-id" x="532" y="536.5" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="training_recommendations-field-id" x="587" y="536.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="training_recommendations-type-id" x="851" y="536.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="training_recommendations-key-user_id" x="532" y="559.5" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="training_recommendations-field-user_id" x="587" y="559.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">user_id</text>
+  <text id="training_recommendations-type-user_id" x="851" y="559.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="training_recommendations-key-exercise_id" x="532" y="582.5" dominant-baseline="central" text-anchor="start" fill="#245e4b" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="training_recommendations-field-exercise_id" x="587" y="582.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">exercise_id</text>
+  <text id="training_recommendations-type-exercise_id" x="851" y="582.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="training_recommendations-field-request_data" x="587" y="605.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">request_data</text>
+  <text id="training_recommendations-type-request_data" x="851" y="605.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">JSON</text>
+  <text id="training_recommendations-field-decision_data" x="587" y="628.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">decision_data</text>
+  <text id="training_recommendations-type-decision_data" x="851" y="628.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">JSON</text>
+  <text id="training_recommendations-field-created_at" x="587" y="651.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">created_at</text>
+  <text id="training_recommendations-type-created_at" x="851" y="651.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATETIME</text>
+  <text id="training_recommendations-field-feedback" x="587" y="674.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">feedback</text>
+  <text id="training_recommendations-type-feedback" x="851" y="674.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(20)?</text>
+  <text id="training_recommendations-field-feedback_at" x="587" y="697.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">feedback_at</text>
+  <text id="training_recommendations-type-feedback_at" x="851" y="697.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATETIME?</text>
+  <rect id="chat_conversations" x="520" y="909" width="342" height="191" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="chat_conversations-header" x="521" y="910" width="340" height="41" fill="#eeebf7" stroke="none" stroke-width="1" />
+  <text id="chat_conversations-name" x="533" y="930.0" dominant-baseline="central" text-anchor="start" fill="#584480" font-size="19" font-weight="700" font-family="Arial">chat_conversations</text>
+  <text id="chat_conversations-key-id" x="532" y="962.5" dominant-baseline="central" text-anchor="start" fill="#584480" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="chat_conversations-field-id" x="587" y="962.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="chat_conversations-type-id" x="851" y="962.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="chat_conversations-key-user_id" x="532" y="985.5" dominant-baseline="central" text-anchor="start" fill="#584480" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="chat_conversations-field-user_id" x="587" y="985.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">user_id</text>
+  <text id="chat_conversations-type-user_id" x="851" y="985.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="chat_conversations-key-recommendation_id" x="532" y="1008.5" dominant-baseline="central" text-anchor="start" fill="#584480" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="chat_conversations-field-recommendation_id" x="587" y="1008.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">recommendation_id</text>
+  <text id="chat_conversations-type-recommendation_id" x="851" y="1008.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER?</text>
+  <text id="chat_conversations-field-title" x="587" y="1031.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">title</text>
+  <text id="chat_conversations-type-title" x="851" y="1031.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(100)</text>
+  <text id="chat_conversations-field-created_at" x="587" y="1054.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">created_at</text>
+  <text id="chat_conversations-type-created_at" x="851" y="1054.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATETIME</text>
+  <text id="chat_conversations-field-updated_at" x="587" y="1077.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">updated_at</text>
+  <text id="chat_conversations-type-updated_at" x="851" y="1077.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATETIME</text>
+  <rect id="daily_recommendations" x="520" y="1143" width="342" height="122" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="daily_recommendations-header" x="521" y="1144" width="340" height="41" fill="#eeebf7" stroke="none" stroke-width="1" />
+  <text id="daily_recommendations-name" x="533" y="1164.0" dominant-baseline="central" text-anchor="start" fill="#584480" font-size="19" font-weight="700" font-family="Arial">daily_recommendations</text>
+  <text id="daily_recommendations-key-user_id" x="532" y="1196.5" dominant-baseline="central" text-anchor="start" fill="#584480" font-size="12" font-weight="700" font-family="Arial">PK FK</text>
+  <text id="daily_recommendations-field-user_id" x="587" y="1196.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">user_id</text>
+  <text id="daily_recommendations-type-user_id" x="851" y="1196.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="daily_recommendations-key-date" x="532" y="1219.5" dominant-baseline="central" text-anchor="start" fill="#584480" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="daily_recommendations-field-date" x="587" y="1219.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">date</text>
+  <text id="daily_recommendations-type-date" x="851" y="1219.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATE</text>
+  <text id="daily_recommendations-field-kind" x="587" y="1242.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">kind</text>
+  <text id="daily_recommendations-type-kind" x="851" y="1242.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(24)</text>
+  <rect id="password_reset_codes" x="520" y="1300" width="342" height="145" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="password_reset_codes-header" x="521" y="1301" width="340" height="41" fill="#e9effa" stroke="none" stroke-width="1" />
+  <text id="password_reset_codes-name" x="533" y="1321.0" dominant-baseline="central" text-anchor="start" fill="#254971" font-size="19" font-weight="700" font-family="Arial">password_reset_codes</text>
+  <text id="password_reset_codes-key-user_id" x="532" y="1353.5" dominant-baseline="central" text-anchor="start" fill="#254971" font-size="12" font-weight="700" font-family="Arial">PK FK</text>
+  <text id="password_reset_codes-field-user_id" x="587" y="1353.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">user_id</text>
+  <text id="password_reset_codes-type-user_id" x="851" y="1353.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="password_reset_codes-field-digest" x="587" y="1376.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">digest</text>
+  <text id="password_reset_codes-type-digest" x="851" y="1376.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(64)</text>
+  <text id="password_reset_codes-field-expires_at" x="587" y="1399.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">expires_at</text>
+  <text id="password_reset_codes-type-expires_at" x="851" y="1399.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="password_reset_codes-field-attempts" x="587" y="1422.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">attempts</text>
+  <text id="password_reset_codes-type-attempts" x="851" y="1422.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <rect id="users" x="1040" y="660" width="342" height="306" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="users-header" x="1041" y="661" width="340" height="41" fill="#e9effa" stroke="none" stroke-width="1" />
+  <text id="users-name" x="1053" y="681.0" dominant-baseline="central" text-anchor="start" fill="#254971" font-size="19" font-weight="700" font-family="Arial">users</text>
+  <text id="users-key-id" x="1052" y="713.5" dominant-baseline="central" text-anchor="start" fill="#254971" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="users-field-id" x="1107" y="713.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="users-type-id" x="1371" y="713.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="users-key-email" x="1052" y="736.5" dominant-baseline="central" text-anchor="start" fill="#254971" font-size="12" font-weight="700" font-family="Arial">UQ</text>
+  <text id="users-field-email" x="1107" y="736.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">email</text>
+  <text id="users-type-email" x="1371" y="736.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(255)</text>
+  <text id="users-field-password_hash" x="1107" y="759.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">password_hash</text>
+  <text id="users-type-password_hash" x="1371" y="759.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(255)</text>
+  <text id="users-field-weight_kg" x="1107" y="782.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">weight_kg</text>
+  <text id="users-type-weight_kg" x="1371" y="782.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">FLOAT?</text>
+  <text id="users-field-height_cm" x="1107" y="805.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">height_cm</text>
+  <text id="users-type-height_cm" x="1371" y="805.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">FLOAT?</text>
+  <text id="users-field-age" x="1107" y="828.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">age</text>
+  <text id="users-type-age" x="1371" y="828.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER?</text>
+  <text id="users-field-goal" x="1107" y="851.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">goal</text>
+  <text id="users-type-goal" x="1371" y="851.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(100)?</text>
+  <text id="users-field-created_at" x="1107" y="874.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">created_at</text>
+  <text id="users-type-created_at" x="1371" y="874.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATETIME</text>
+  <text id="users-field-auth_version" x="1107" y="897.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">auth_version</text>
+  <text id="users-type-auth_version" x="1371" y="897.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="users-field-display_name" x="1107" y="920.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">display_name</text>
+  <text id="users-type-display_name" x="1371" y="920.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(100)?</text>
+  <text id="users-field-water_goal_ml" x="1107" y="943.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">water_goal_ml</text>
+  <text id="users-type-water_goal_ml" x="1371" y="943.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <rect id="foods" x="1580" y="156" width="342" height="283" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="foods-header" x="1581" y="157" width="340" height="41" fill="#e3f2f3" stroke="none" stroke-width="1" />
+  <text id="foods-name" x="1593" y="177.0" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="19" font-weight="700" font-family="Arial">foods</text>
+  <text id="foods-key-id" x="1592" y="209.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="foods-field-id" x="1647" y="209.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="foods-type-id" x="1911" y="209.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="foods-field-source" x="1647" y="232.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">source</text>
+  <text id="foods-type-source" x="1911" y="232.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(30)</text>
+  <text id="foods-key-source_id" x="1592" y="255.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">UQ</text>
+  <text id="foods-field-source_id" x="1647" y="255.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">source_id</text>
+  <text id="foods-type-source_id" x="1911" y="255.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(100)?</text>
+  <text id="foods-key-owner_user_id" x="1592" y="278.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="foods-field-owner_user_id" x="1647" y="278.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">owner_user_id</text>
+  <text id="foods-type-owner_user_id" x="1911" y="278.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER?</text>
+  <text id="foods-field-name" x="1647" y="301.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">name</text>
+  <text id="foods-type-name" x="1911" y="301.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(250)</text>
+  <text id="foods-field-name_ar" x="1647" y="324.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">name_ar</text>
+  <text id="foods-type-name_ar" x="1911" y="324.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(250)?</text>
+  <text id="foods-field-calories" x="1647" y="347.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">calories</text>
+  <text id="foods-type-calories" x="1911" y="347.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">FLOAT</text>
+  <text id="foods-field-protein_g" x="1647" y="370.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">protein_g</text>
+  <text id="foods-type-protein_g" x="1911" y="370.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">FLOAT</text>
+  <text id="foods-field-carbs_g" x="1647" y="393.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">carbs_g</text>
+  <text id="foods-type-carbs_g" x="1911" y="393.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">FLOAT</text>
+  <text id="foods-field-fat_g" x="1647" y="416.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">fat_g</text>
+  <text id="foods-type-fat_g" x="1911" y="416.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">FLOAT</text>
+  <rect id="meal_logs" x="1580" y="517" width="342" height="191" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="meal_logs-header" x="1581" y="518" width="340" height="41" fill="#e3f2f3" stroke="none" stroke-width="1" />
+  <text id="meal_logs-name" x="1593" y="538.0" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="19" font-weight="700" font-family="Arial">meal_logs</text>
+  <text id="meal_logs-key-id" x="1592" y="570.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="meal_logs-field-id" x="1647" y="570.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="meal_logs-type-id" x="1911" y="570.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="meal_logs-key-user_id" x="1592" y="593.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="meal_logs-field-user_id" x="1647" y="593.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">user_id</text>
+  <text id="meal_logs-type-user_id" x="1911" y="593.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="meal_logs-key-food_id" x="1592" y="616.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="meal_logs-field-food_id" x="1647" y="616.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">food_id</text>
+  <text id="meal_logs-type-food_id" x="1911" y="616.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="meal_logs-field-quantity_g" x="1647" y="639.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">quantity_g</text>
+  <text id="meal_logs-type-quantity_g" x="1911" y="639.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">FLOAT</text>
+  <text id="meal_logs-field-date" x="1647" y="662.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">date</text>
+  <text id="meal_logs-type-date" x="1911" y="662.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATE</text>
+  <text id="meal_logs-field-meal_type" x="1647" y="685.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">meal_type</text>
+  <text id="meal_logs-type-meal_type" x="1911" y="685.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(20)?</text>
+  <rect id="nutrition_day_confirmations" x="1580" y="749" width="342" height="145" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="nutrition_day_confirmations-header" x="1581" y="750" width="340" height="41" fill="#e3f2f3" stroke="none" stroke-width="1" />
+  <text id="nutrition_day_confirmations-name" x="1593" y="770.0" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="19" font-weight="700" font-family="Arial">nutrition_day_confirmations</text>
+  <text id="nutrition_day_confirmations-key-user_id" x="1592" y="802.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">PK FK</text>
+  <text id="nutrition_day_confirmations-field-user_id" x="1647" y="802.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">user_id</text>
+  <text id="nutrition_day_confirmations-type-user_id" x="1911" y="802.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="nutrition_day_confirmations-key-date" x="1592" y="825.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="nutrition_day_confirmations-field-date" x="1647" y="825.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">date</text>
+  <text id="nutrition_day_confirmations-type-date" x="1911" y="825.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATE</text>
+  <text id="nutrition_day_confirmations-field-status" x="1647" y="848.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">status</text>
+  <text id="nutrition_day_confirmations-type-status" x="1911" y="848.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(10)</text>
+  <text id="nutrition_day_confirmations-field-meal_revision" x="1647" y="871.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">meal_revision</text>
+  <text id="nutrition_day_confirmations-type-meal_revision" x="1911" y="871.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(64)</text>
+  <rect id="bodyweight_measurements" x="1580" y="927" width="342" height="168" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="bodyweight_measurements-header" x="1581" y="928" width="340" height="41" fill="#e3f2f3" stroke="none" stroke-width="1" />
+  <text id="bodyweight_measurements-name" x="1593" y="948.0" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="19" font-weight="700" font-family="Arial">bodyweight_measurements</text>
+  <text id="bodyweight_measurements-key-id" x="1592" y="980.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="bodyweight_measurements-field-id" x="1647" y="980.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="bodyweight_measurements-type-id" x="1911" y="980.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="bodyweight_measurements-key-user_id" x="1592" y="1003.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="bodyweight_measurements-field-user_id" x="1647" y="1003.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">user_id</text>
+  <text id="bodyweight_measurements-type-user_id" x="1911" y="1003.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="bodyweight_measurements-field-date" x="1647" y="1026.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">date</text>
+  <text id="bodyweight_measurements-type-date" x="1911" y="1026.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATE</text>
+  <text id="bodyweight_measurements-field-weight_kg" x="1647" y="1049.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">weight_kg</text>
+  <text id="bodyweight_measurements-type-weight_kg" x="1911" y="1049.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">FLOAT</text>
+  <text id="bodyweight_measurements-unique-0" x="1592" y="1072.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="14" font-weight="700" font-family="Arial">UQ (user_id, date, weight_kg)</text>
+  <rect id="bodyweight_imports" x="1580" y="1137" width="342" height="99" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="bodyweight_imports-header" x="1581" y="1138" width="340" height="41" fill="#e3f2f3" stroke="none" stroke-width="1" />
+  <text id="bodyweight_imports-name" x="1593" y="1158.0" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="19" font-weight="700" font-family="Arial">bodyweight_imports</text>
+  <text id="bodyweight_imports-key-user_id" x="1592" y="1190.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">PK FK</text>
+  <text id="bodyweight_imports-field-user_id" x="1647" y="1190.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">user_id</text>
+  <text id="bodyweight_imports-type-user_id" x="1911" y="1190.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="bodyweight_imports-key-source_id" x="1592" y="1213.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="bodyweight_imports-field-source_id" x="1647" y="1213.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">source_id</text>
+  <text id="bodyweight_imports-type-source_id" x="1911" y="1213.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(100)</text>
+  <rect id="water_entries" x="1580" y="1264" width="342" height="145" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="water_entries-header" x="1581" y="1265" width="340" height="41" fill="#e3f2f3" stroke="none" stroke-width="1" />
+  <text id="water_entries-name" x="1593" y="1285.0" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="19" font-weight="700" font-family="Arial">water_entries</text>
+  <text id="water_entries-key-id" x="1592" y="1317.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="water_entries-field-id" x="1647" y="1317.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="water_entries-type-id" x="1911" y="1317.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="water_entries-key-user_id" x="1592" y="1340.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="water_entries-field-user_id" x="1647" y="1340.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">user_id</text>
+  <text id="water_entries-type-user_id" x="1911" y="1340.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="water_entries-field-date" x="1647" y="1363.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">date</text>
+  <text id="water_entries-type-date" x="1911" y="1363.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATE</text>
+  <text id="water_entries-field-amount_ml" x="1647" y="1386.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">amount_ml</text>
+  <text id="water_entries-type-amount_ml" x="1911" y="1386.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <rect id="nutrition_recommendations" x="1580" y="1440" width="342" height="283" fill="#ffffff" stroke="#a4b8cb" stroke-width="1.3" />
+  <rect id="nutrition_recommendations-header" x="1581" y="1441" width="340" height="41" fill="#e3f2f3" stroke="none" stroke-width="1" />
+  <text id="nutrition_recommendations-name" x="1593" y="1461.0" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="19" font-weight="700" font-family="Arial">nutrition_recommendations</text>
+  <text id="nutrition_recommendations-key-id" x="1592" y="1493.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">PK</text>
+  <text id="nutrition_recommendations-field-id" x="1647" y="1493.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">id</text>
+  <text id="nutrition_recommendations-type-id" x="1911" y="1493.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="nutrition_recommendations-key-user_id" x="1592" y="1516.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="12" font-weight="700" font-family="Arial">FK</text>
+  <text id="nutrition_recommendations-field-user_id" x="1647" y="1516.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">user_id</text>
+  <text id="nutrition_recommendations-type-user_id" x="1911" y="1516.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="nutrition_recommendations-field-receipt_id" x="1647" y="1539.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">receipt_id</text>
+  <text id="nutrition_recommendations-type-receipt_id" x="1911" y="1539.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(32)</text>
+  <text id="nutrition_recommendations-field-expires_at" x="1647" y="1562.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">expires_at</text>
+  <text id="nutrition_recommendations-type-expires_at" x="1911" y="1562.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">INTEGER</text>
+  <text id="nutrition_recommendations-field-previewed_at" x="1647" y="1585.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">previewed_at</text>
+  <text id="nutrition_recommendations-type-previewed_at" x="1911" y="1585.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATETIME</text>
+  <text id="nutrition_recommendations-field-created_at" x="1647" y="1608.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">created_at</text>
+  <text id="nutrition_recommendations-type-created_at" x="1911" y="1608.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATETIME</text>
+  <text id="nutrition_recommendations-field-snapshot" x="1647" y="1631.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">snapshot</text>
+  <text id="nutrition_recommendations-type-snapshot" x="1911" y="1631.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">JSON?</text>
+  <text id="nutrition_recommendations-field-feedback" x="1647" y="1654.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">feedback</text>
+  <text id="nutrition_recommendations-type-feedback" x="1911" y="1654.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">VARCHAR(10)?</text>
+  <text id="nutrition_recommendations-field-feedback_at" x="1647" y="1677.5" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="15" font-weight="400" font-family="Arial">feedback_at</text>
+  <text id="nutrition_recommendations-type-feedback_at" x="1911" y="1677.5" dominant-baseline="central" text-anchor="end" fill="#456078" font-size="14" font-weight="400" font-family="Arial">DATETIME?</text>
+  <text id="nutrition_recommendations-unique-0" x="1592" y="1700.5" dominant-baseline="central" text-anchor="start" fill="#205860" font-size="14" font-weight="700" font-family="Arial">UQ (user_id, receipt_id)</text>
+  <rect x="999.5" y="680.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-workout_sessions-user_id-parent" x="1017" y="690" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="867.5" y="240.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-workout_sessions-user_id-child" x="885" y="250" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="999.5" y="737.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-training_recommendations-user_id-parent" x="1017" y="747" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="867.5" y="557.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-training_recommendations-user_id-child" x="885" y="567" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="999.5" y="795.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-chat_conversations-user_id-parent" x="1017" y="805" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="867.5" y="942.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-chat_conversations-user_id-child" x="885" y="952" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="999.5" y="854.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-daily_recommendations-user_id-parent" x="1017" y="864" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="867.5" y="1188.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-daily_recommendations-user_id-child" x="885" y="1198" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="999.5" y="911.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-password_reset_codes-user_id-parent" x="1017" y="921" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="867.5" y="1341.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-password_reset_codes-user_id-child" x="885" y="1351" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..1</text>
+  <rect x="1387.5" y="669.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-foods-owner_user_id-parent" x="1405" y="679" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..1</text>
+  <rect x="1539.5" y="211.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-foods-owner_user_id-child" x="1557" y="221" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="1387.5" y="708.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-meal_logs-user_id-parent" x="1405" y="718" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="1539.5" y="565.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-meal_logs-user_id-child" x="1557" y="575" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="1387.5" y="747.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-nutrition_day_confirmations-user_id-parent" x="1405" y="757" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="1539.5" y="785.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-nutrition_day_confirmations-user_id-child" x="1557" y="795" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="1387.5" y="786.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-bodyweight_measurements-user_id-parent" x="1405" y="796" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="1539.5" y="968.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-bodyweight_measurements-user_id-child" x="1557" y="978" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="1387.5" y="825.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-bodyweight_imports-user_id-parent" x="1405" y="835" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="1539.5" y="1181.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-bodyweight_imports-user_id-child" x="1557" y="1191" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="1387.5" y="864.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-water_entries-user_id-parent" x="1405" y="874" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="1539.5" y="1309.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-water_entries-user_id-child" x="1557" y="1319" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="1387.5" y="903.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-nutrition_recommendations-user_id-parent" x="1405" y="913" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="1539.5" y="1485.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-nutrition_recommendations-user_id-child" x="1557" y="1495" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="479.5" y="227.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-workout_sets-session_id-parent" x="497" y="237" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="411.5" y="227.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-workout_sets-session_id-child" x="429" y="237" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="411.5" y="584.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-training_recommendations-exercise_id-parent" x="429" y="594" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="479.5" y="584.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-training_recommendations-exercise_id-child" x="497" y="594" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="479.5" y="981.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-chat_messages-conversation_id-parent" x="497" y="991" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="411.5" y="981.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-chat_messages-conversation_id-child" x="429" y="991" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="241.5" y="517.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-workout_sets-exercise_id-parent" x="259" y="527" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="241.5" y="483.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-workout_sets-exercise_id-child" x="259" y="493" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="1760.5" y="442.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-meal_logs-food_id-parent" x="1778" y="452" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">1</text>
+  <rect x="1760.5" y="494.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-meal_logs-food_id-child" x="1778" y="504" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect x="686.5" y="723.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-chat_conversations-recommendation_id-parent" x="704" y="733" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..1</text>
+  <rect x="686.5" y="886.5" width="35" height="19" fill="#ffffff" />
+  <text id="fk-chat_conversations-recommendation_id-child" x="704" y="896" dominant-baseline="central" text-anchor="middle" fill="#617f98" font-size="13" font-weight="700" font-family="Arial">0..*</text>
+  <rect id="read-key" x="1010" y="1086" width="405" height="378" fill="#f5f8fb" stroke="#a4b8cb" stroke-width="1.2" />
+  <text id="read-key-title" x="1032" y="1118" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="21" font-weight="700" font-family="Arial">How to read the ERD</text>
+  <text id="read-key-0" x="1032" y="1153" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">PK  Primary key       FK  Foreign key</text>
+  <text id="read-key-1" x="1032" y="1178" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">UQ  Unique constraint       ?  Nullable column</text>
+  <text id="read-key-2" x="1032" y="1203" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">1  Exactly one       0..1  Zero or one</text>
+  <text id="read-key-3" x="1032" y="1228" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">0..*  Zero or many</text>
+  <text id="read-key-4" x="1032" y="1253" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Multiple PK fields form one composite key.</text>
+  <text id="read-key-5" x="1032" y="1278" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Each line represents a declared SQLite foreign key.</text>
+  <text id="read-key-6" x="1032" y="1303" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Foods can be shared or owned by one account.</text>
+  <text id="read-key-7" x="1032" y="1328" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Chat may reference one saved ATES decision.</text>
+  <text id="read-key-8" x="1032" y="1353" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">ANES explanations load an owned nutrition</text>
+  <text id="read-key-9" x="1032" y="1378" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">snapshot without a conversation foreign key.</text>
+  <text id="read-key-10" x="1032" y="1403" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Password reset limits use an independent key.</text>
+  <rect id="client-panel" x="64" y="1755" width="1858" height="251" fill="#f5f8fb" stroke="#a4b8cb" stroke-width="1.3" />
+  <text id="client-title" x="85" y="1785" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="23" font-weight="700" font-family="Arial">Flutter device storage</text>
+  <text id="client-sub" x="85" y="1818" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="16" font-weight="400" font-family="Arial">Local key-value data, sync queues and bundled assets</text>
+  <text id="card-title-0" x="85" y="1853" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="17" font-weight="700" font-family="Arial">SharedPreferences</text>
+  <text id="card-0-0" x="85" y="1883" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">App settings, locale, server URL and tour state</text>
+  <text id="card-0-1" x="85" y="1904" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Guest state, cached display name and local avatar</text>
+  <text id="card-0-2" x="85" y="1925" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Workout draft, weekly plan and exercise favorites</text>
+  <text id="card-0-3" x="85" y="1946" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Custom meal templates and legacy chat history</text>
+  <text id="card-0-4" x="85" y="1967" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Weight history cache and pending synchronization</text>
+  <text id="card-title-1" x="735" y="1853" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="17" font-weight="700" font-family="Arial">Secure storage and assets</text>
+  <text id="card-1-0" x="735" y="1883" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Native bearer token in Flutter Secure Storage</text>
+  <text id="card-1-1" x="735" y="1904" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Web bearer token in SharedPreferences</text>
+  <text id="card-1-2" x="735" y="1925" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Bundled guest exercise and food samples</text>
+  <text id="card-1-3" x="735" y="1946" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Arabic fonts and interface audio assets</text>
+  <text id="card-title-2" x="1275" y="1853" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="17" font-weight="700" font-family="Arial">How device data reaches SQLite</text>
+  <text id="card-2-0" x="1275" y="1883" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Confirmed workout draft becomes session and sets</text>
+  <text id="card-2-1" x="1275" y="1904" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Custom meal logs use a private food and diary entry</text>
+  <text id="card-2-2" x="1275" y="1925" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">Dated weigh-ins synchronize via bodyweights/import</text>
+  <text id="card-2-3" x="1275" y="1946" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="15" font-weight="400" font-family="Arial">The chat API saves history when requested</text>
+  <text id="figure-note" x="65" y="2040" dominant-baseline="central" text-anchor="start" fill="#456078" font-size="16" font-weight="400" font-family="Arial">IronCoach data model  |  17 SQLite tables  |  18 foreign-key relationships</text>
+</svg>

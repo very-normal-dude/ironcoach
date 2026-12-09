@@ -1,0 +1,191 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1870" height="1474" viewBox="0 0 1870 1474" role="img">
+  <title>IronCoach UML Use Case Diagram</title>
+  <desc>IronCoach use cases for visitors and signed-in users, including workout set logging, portion calculations, ATES and ANES, password reset and external AI.</desc>
+  <rect x="258" y="114" width="1392" height="1262" fill="#fcfdfe" stroke="#a7bacc" stroke-width="1.55" />
+  <text x="48" y="45" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="33" font-weight="700" font-style="normal" font-family="Arial, sans-serif">IronCoach — UML Use Case Diagram</text>
+  <text x="282" y="138" dominant-baseline="central" text-anchor="start" fill="#172c42" font-size="20" font-weight="700" font-style="normal" font-family="Arial, sans-serif">IronCoach system</text>
+  <polyline points="141,233 311.0,184" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-0" />
+  <polyline points="141,233 311.0,235" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-1" />
+  <polyline points="141,233 311.0,286" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-2" />
+  <polyline points="141,433 311.0,356" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-3" />
+  <polyline points="141,433 311.0,407" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-4" />
+  <polyline points="141,433 311.0,458" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-5" />
+  <polyline points="141,433 311.0,509" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-6" />
+  <polyline points="141,875 311.0,576" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-7" />
+  <polyline points="141,875 311.0,626" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-8" />
+  <polyline points="141,875 311.0,676" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-9" />
+  <polyline points="141,875 311.0,726" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-10" />
+  <polyline points="141,875 311.0,776" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-11" />
+  <polyline points="141,875 311.0,826" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-12" />
+  <polyline points="141,875 311.0,876" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-13" />
+  <polyline points="141,875 311.0,926" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-14" />
+  <polyline points="141,875 311.0,976" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-15" />
+  <polyline points="141,875 311.0,1026" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-16" />
+  <polyline points="141,875 311.0,1176" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-17" />
+  <polyline points="141,875 311.0,1126" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-18" />
+  <polyline points="141,875 311.0,1226" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-19" />
+  <polyline points="141,875 311.0,1276" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-20" />
+  <polyline points="141,875 311.0,1326" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-21" />
+  <polyline points="120,198 120,155 1000,155 1000,201" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-22" />
+  <polyline points="1286.0,170 1127.2,210" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-23" />
+  <polyline points="1136.7676417235846,202.94945166323038 1127.2,210 1138.9659765592307,211.67684096074566" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1208" y="173" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«extend»</text>
+  <polyline points="1266.0,222 1155.0,222" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-24" />
+  <polyline points="1166.0,217.5 1155.0,222 1166.0,226.5" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1210" y="210" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«extend»</text>
+  <polyline points="1286.0,274 1127.2,234" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-25" />
+  <polyline points="1138.9659765592307,232.32315903925434 1127.2,234 1136.7676417235846,241.05054833676962" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1210" y="279" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«extend»</text>
+  <polyline points="99,433 53,433 53,233 99,233" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-26" />
+  <polygon points="86.0,240.0 99,233 86.0,226.0" fill="white" stroke="#647a90" stroke-width="1.5" />
+  <polyline points="99,875 24,875 24,208 110,208" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-27" />
+  <polygon points="97.0,215.0 110,208 97.0,201.0" fill="white" stroke="#647a90" stroke-width="1.5" />
+  <polyline points="621.0,458 1721,458" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-28" />
+  <polyline points="1580.0,1037 1721,1037" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-29" />
+  <polyline points="621.0,1176 1640,1176 1664,1135 1664,1068 1727,1068" fill="none" stroke="#647a90" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" id="edge-30" />
+  <polyline points="1179.0,926 1353.1,1023" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-31" />
+  <polyline points="1341.3006014575178,1021.5772582681064 1353.1,1023 1345.6809701118752,1013.715173910131" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1263" y="949" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«include»</text>
+  <polyline points="1179.0,1026 1320.0,1037" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-32" />
+  <polyline points="1308.683321786875,1040.630811785342 1320.0,1037 1309.3833225010887,1031.6580753576907" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1248" y="1015" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«include»</text>
+  <polyline points="621.0,1126 1165,1126 1353.1,1051" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-33" />
+  <polyline points="1344.5489264243831,1059.2540378424376 1353.1,1051 1341.2156077228694,1050.8940745390407" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1243" y="1068" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«include»</text>
+  <polyline points="621.0,676 851.0,676" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-34" />
+  <polyline points="840.0,680.5 851.0,676 840.0,671.5" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="741" y="664" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«include»</text>
+  <polyline points="621.0,776 851.0,776" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-35" />
+  <polyline points="840.0,780.5 851.0,776 840.0,771.5" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="741" y="764" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«include»</text>
+  <polyline points="621.0,876 851.0,876" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-36" />
+  <polyline points="840.0,880.5 851.0,876 840.0,871.5" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="741" y="864" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«include»</text>
+  <polyline points="851,622 727,622 727,651 596,664" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-37" />
+  <polyline points="606.5018511543814,658.4357280502102 596,664 607.3906154112079,667.3917370997694" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="737" y="613" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«extend»</text>
+  <polyline points="851.0,926 621.0,926" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-38" />
+  <polyline points="632.0,921.5 621.0,926 632.0,930.5" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="741" y="914" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«extend»</text>
+  <polyline points="851.0,976 621.0,976" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-39" />
+  <polyline points="632.0,971.5 621.0,976 632.0,980.5" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="741" y="964" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«extend»</text>
+  <polyline points="851.0,1026 621.0,1026" fill="none" stroke="#205b7a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" id="edge-40" />
+  <polyline points="632.0,1021.5 621.0,1026 632.0,1030.5" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="741" y="1014" dominant-baseline="central" text-anchor="middle" fill="#205b7a" font-size="15" font-weight="700" font-style="normal" font-family="Arial, sans-serif">«extend»</text>
+  <ellipse id="ex" cx="466" cy="184" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="184" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Browse exercise catalog</text>
+  <ellipse id="food" cx="466" cy="235" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="235" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Browse food catalog</text>
+  <ellipse id="1rm" cx="466" cy="286" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="286" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Estimate one-rep max (1RM)</text>
+  <ellipse id="reg" cx="466" cy="356" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="356" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Create an account</text>
+  <ellipse id="login" cx="466" cy="407" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="407" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Sign in</text>
+  <ellipse id="resetreq" cx="466" cy="458" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="458" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Request a password reset code</text>
+  <ellipse id="reset" cx="466" cy="509" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="509" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Reset password with a code</text>
+  <ellipse id="profile" cx="466" cy="576" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="576" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Set up or update profile</text>
+  <ellipse id="plan" cx="466" cy="626" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="626" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Plan weekly workouts</text>
+  <ellipse id="workout" cx="466" cy="676" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="676" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Log a workout</text>
+  <ellipse id="progress" cx="466" cy="726" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="726" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Track training and body progress</text>
+  <ellipse id="meal" cx="466" cy="776" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="776" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Log a meal</text>
+  <ellipse id="water" cx="466" cy="826" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="826" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Track water intake</text>
+  <ellipse id="ates" cx="466" cy="876" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="876" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Get and save an ATES decision</text>
+  <ellipse id="atesreview" cx="466" cy="926" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="926" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Review saved ATES decisions</text>
+  <ellipse id="anes" cx="466" cy="976" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="976" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Preview ANES nutrition estimates</text>
+  <ellipse id="anesreview" cx="466" cy="1026" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="1026" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Review saved ANES results</text>
+  <ellipse id="advice" cx="466" cy="1176" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="1176" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Get weekly coaching advice</text>
+  <ellipse id="chat" cx="466" cy="1126" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="1126" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Chat with the AI coach</text>
+  <ellipse id="daily" cx="466" cy="1226" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="1226" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">View daily recommendation</text>
+  <ellipse id="setfeedback" cx="1015" cy="622" rx="164.0" ry="21.0" fill="#f5f8fb" stroke="#172c42" stroke-width="1.3" />
+  <text x="1015" y="622" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Record optional set feedback</text>
+  <ellipse id="sets" cx="1015" cy="676" rx="164.0" ry="21.0" fill="#f5f8fb" stroke="#172c42" stroke-width="1.3" />
+  <text x="1015" y="676" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Record sets, loads and reps</text>
+  <ellipse id="portion" cx="1015" cy="776" rx="164.0" ry="21.0" fill="#f5f8fb" stroke="#172c42" stroke-width="1.3" />
+  <text x="1015" y="776" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Calculate portion nutrients</text>
+  <ellipse id="ateseval" cx="1015" cy="876" rx="164.0" ry="21.0" fill="#f5f8fb" stroke="#172c42" stroke-width="1.3" />
+  <text x="1015" y="876" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Evaluate recorded ATES evidence</text>
+  <ellipse id="atesexplain" cx="1015" cy="926" rx="164.0" ry="21.0" fill="#f5f8fb" stroke="#172c42" stroke-width="1.3" />
+  <text x="1015" y="926" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Ask AI to explain an ATES decision</text>
+  <ellipse id="anessave" cx="1015" cy="976" rx="164.0" ry="21.0" fill="#f5f8fb" stroke="#172c42" stroke-width="1.3" />
+  <text x="1015" y="976" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Save an eligible ANES preview</text>
+  <ellipse id="anesexplain" cx="1015" cy="1026" rx="164.0" ry="21.0" fill="#f5f8fb" stroke="#172c42" stroke-width="1.3" />
+  <text x="1015" y="1026" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Ask AI to explain an ANES result</text>
+  <ellipse id="reply" cx="1450" cy="1037" rx="130.0" ry="21.0" fill="#eaf2f8" stroke="#172c42" stroke-width="1.3" />
+  <text x="1450" y="1037" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Provide a coach reply</text>
+  <ellipse id="settings" cx="1000" cy="222" rx="155.0" ry="21.0" fill="#eaf2f8" stroke="#172c42" stroke-width="1.3" />
+  <text x="1000" y="222" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Manage app settings</text>
+  <ellipse id="language" cx="1450" cy="170" rx="164.0" ry="21.0" fill="#f5f8fb" stroke="#172c42" stroke-width="1.3" />
+  <text x="1450" y="170" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Change app language</text>
+  <ellipse id="preferences" cx="1450" cy="222" rx="184.0" ry="21.0" fill="#f5f8fb" stroke="#172c42" stroke-width="1.3" />
+  <text x="1450" y="222" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Adjust workout and display preferences</text>
+  <ellipse id="tour" cx="1450" cy="274" rx="164.0" ry="21.0" fill="#f5f8fb" stroke="#172c42" stroke-width="1.3" />
+  <text x="1450" y="274" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Replay the app tour</text>
+  <ellipse id="accountsession" cx="466" cy="1276" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="1276" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Sign out or switch account</text>
+  <ellipse id="clearlocal" cx="466" cy="1326" rx="155.0" ry="21.0" fill="white" stroke="#172c42" stroke-width="1.3" />
+  <text x="466" y="1326" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="17" font-family="Arial, sans-serif">Clear local account data</text>
+  <circle cx="120" cy="208" r="10" fill="white" stroke="#172c42" stroke-width="2" />
+  <polyline points="120,218 120,244" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="99,233 141,233" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="120,244 104,266" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="120,244 136,266" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="120" y="282" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="18" font-weight="700" font-style="italic" font-family="Arial, sans-serif">App user</text>
+  <text x="120" y="303" dominant-baseline="central" text-anchor="middle" fill="#4b6178" font-size="14" font-weight="400" font-style="normal" font-family="Arial, sans-serif">abstract role</text>
+  <circle cx="120" cy="408" r="10" fill="white" stroke="#172c42" stroke-width="2" />
+  <polyline points="120,418 120,444" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="99,433 141,433" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="120,444 104,466" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="120,444 136,466" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="120" y="482" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="18" font-weight="700" font-style="normal" font-family="Arial, sans-serif">Visitor</text>
+  <text x="120" y="503" dominant-baseline="central" text-anchor="middle" fill="#4b6178" font-size="14" font-weight="400" font-style="normal" font-family="Arial, sans-serif">signed out or guest</text>
+  <circle cx="120" cy="850" r="10" fill="white" stroke="#172c42" stroke-width="2" />
+  <polyline points="120,860 120,886" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="99,875 141,875" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="120,886 104,908" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="120,886 136,908" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="89" y="924" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="18" font-weight="700" font-style="normal" font-family="Arial, sans-serif">Registered user</text>
+  <text x="89" y="945" dominant-baseline="central" text-anchor="middle" fill="#4b6178" font-size="14" font-weight="400" font-style="normal" font-family="Arial, sans-serif">signed in</text>
+  <circle cx="1742" cy="433" r="10" fill="white" stroke="#172c42" stroke-width="2" />
+  <polyline points="1742,443 1742,469" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="1721,458 1763,458" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="1742,469 1726,491" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="1742,469 1758,491" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1742" y="507" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="18" font-weight="700" font-style="normal" font-family="Arial, sans-serif">Email service</text>
+  <text x="1742" y="528" dominant-baseline="central" text-anchor="middle" fill="#4b6178" font-size="14" font-weight="400" font-style="normal" font-family="Arial, sans-serif">when SMTP is configured</text>
+  <circle cx="1742" cy="1012" r="10" fill="white" stroke="#172c42" stroke-width="2" />
+  <polyline points="1742,1022 1742,1048" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="1721,1037 1763,1037" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="1742,1048 1726,1070" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="1742,1048 1758,1070" fill="none" stroke="#172c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1742" y="1086" dominant-baseline="central" text-anchor="middle" fill="#172c42" font-size="18" font-weight="700" font-style="normal" font-family="Arial, sans-serif">LLM provider</text>
+  <text x="1742" y="1107" dominant-baseline="central" text-anchor="middle" fill="#4b6178" font-size="14" font-weight="400" font-style="normal" font-family="Arial, sans-serif">when configured</text>
+  <polyline points="258,1427 298,1427" fill="none" stroke="#647a90" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="310" y="1427" dominant-baseline="central" text-anchor="start" fill="#4b6178" font-size="14" font-weight="400" font-style="normal" font-family="Arial, sans-serif">Actor association</text>
+  <polyline points="475,1427 515,1427" fill="none" stroke="#205b7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" />
+  <polyline points="504.0,1431.5 515,1427 504.0,1422.5" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="527" y="1427" dominant-baseline="central" text-anchor="start" fill="#4b6178" font-size="14" font-weight="400" font-style="normal" font-family="Arial, sans-serif">«include»  Required behavior</text>
+  <polyline points="781,1427 821,1427" fill="none" stroke="#205b7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" />
+  <polyline points="810.0,1431.5 821,1427 810.0,1422.5" fill="none" stroke="#205b7a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="833" y="1427" dominant-baseline="central" text-anchor="start" fill="#4b6178" font-size="14" font-weight="400" font-style="normal" font-family="Arial, sans-serif">«extend»  Optional behavior</text>
+  <polyline points="1087,1427 1127,1427" fill="none" stroke="#647a90" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  <polygon points="1114.0,1434.0 1127,1427 1114.0,1420.0" fill="white" stroke="#647a90" stroke-width="1.5" />
+  <text x="1139" y="1427" dominant-baseline="central" text-anchor="start" fill="#4b6178" font-size="14" font-weight="400" font-style="normal" font-family="Arial, sans-serif">Actor generalization</text>
+</svg>

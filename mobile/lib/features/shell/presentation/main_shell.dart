@@ -103,7 +103,7 @@ class MainShell extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: Container(
             key: const ValueKey<String>('floating_nav_capsule'),
-            height: 68,
+            constraints: const BoxConstraints(minHeight: 68),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             decoration: BoxDecoration(
               color: AppColors.charcoal.withValues(alpha: 0.96),
@@ -186,6 +186,7 @@ class _FloatingNavItem extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
+            constraints: const BoxConstraints(minHeight: 54),
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
             decoration: BoxDecoration(
               color: selected
@@ -195,6 +196,7 @@ class _FloatingNavItem extends StatelessWidget {
               boxShadow: selected ? IronGlow.navPill : null,
             ),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 icon,

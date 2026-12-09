@@ -63,6 +63,7 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Column(
@@ -86,13 +87,15 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  IronButton(
-                    label: strings.logWorkoutCta,
-                    icon: Icons.add_rounded,
-                    height: 44,
-                    onPressed: isGuest
-                        ? () => showGuestAuthGateModal(context, ref)
-                        : () => context.push(AppRoutes.logWorkout),
+                  Flexible(
+                    child: IronButton(
+                      label: strings.logWorkoutCta,
+                      icon: Icons.add_rounded,
+                      height: 44,
+                      onPressed: isGuest
+                          ? () => showGuestAuthGateModal(context, ref)
+                          : () => context.push(AppRoutes.logWorkout),
+                    ),
                   ),
                 ],
               ),

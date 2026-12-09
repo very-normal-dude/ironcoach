@@ -1034,6 +1034,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
   Widget build(BuildContext context) {
     final strings = widget.strings;
     return AlertDialog(
+      scrollable: true,
       backgroundColor: AppColors.charcoal,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),

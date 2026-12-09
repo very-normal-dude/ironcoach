@@ -1,0 +1,108 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="1460" viewBox="0 0 1460 1460" role="img">
+  <title>IronCoach workout logging activity</title>
+  <desc>UML activity diagram for resuming a workout draft, fetching the latest sets, validating, calculating 1RM and recording personal records.</desc>
+  <rect id="app-lane" x="43" y="132" width="695" height="1192" fill="#fbfcfe" stroke="#a5b9c9" stroke-width="1.3" rx="0" />
+  <rect id="api-lane" x="738" y="132" width="679" height="1192" fill="#f5f9fc" stroke="#a5b9c9" stroke-width="1.3" rx="0" />
+  <rect id="app-head" x="44" y="133" width="693" height="44" fill="#e5eef7" stroke="none" stroke-width="1" rx="0" />
+  <rect id="api-head" x="739" y="133" width="677" height="44" fill="#e5eef7" stroke="none" stroke-width="1" rx="0" />
+  <text id="title" x="44" y="48" dominant-baseline="central" text-anchor="start" fill="#142c40" font-size="36" font-weight="700" font-family="Arial, sans-serif">IronCoach | Log a Workout</text>
+  <text id="subtitle" x="46" y="89" dominant-baseline="central" text-anchor="start" fill="#44627a" font-size="20" font-weight="400" font-family="Arial, sans-serif">UML activity diagram for workout drafts, set validation, 1RM and personal records</text>
+  <text id="app-label" x="388" y="155" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="21" font-weight="700" font-family="Arial, sans-serif">User / Flutter</text>
+  <text id="api-label" x="1078" y="155" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="21" font-weight="700" font-family="Arial, sans-serif">FastAPI / SQLite</text>
+  <text id="correct" x="525" y="636" dominant-baseline="central" text-anchor="start" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Correct or continue editing</text>
+  <polyline id="flow-00" points="363,208.5 363,234.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="start" data-target="open" data-guard="" />
+  <polygon points="358.4,224.0 363,234.0 367.6,224.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-01" points="363,296.0 363,331.5" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="open" data-target="choose" data-guard="" />
+  <polygon points="358.4,321.5 363,331.5 367.6,321.5" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-02" points="546.0,365 899.0,365" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="choose" data-target="last" data-guard="" />
+  <polygon points="889.0,369.6 899.0,365 889.0,360.4" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-03" points="1100,399.5 1100,469 508.0,469" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="last" data-target="prefill" data-guard="" />
+  <polygon points="518.0,464.4 508.0,469 518.0,473.6" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-04" points="363,510.0 363,534.5" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="prefill" data-target="copy" data-guard="[Yes]" />
+  <polygon points="358.4,524.5 363,534.5 367.6,524.5" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-04-guard" x="406" y="524" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[Yes]</text>
+  <polyline id="flow-05" points="218.0,469 95,469 95,650 351.5,650" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="prefill" data-target="edit-merge" data-guard="[No or unavailable]" />
+  <polygon points="341.5,654.6 351.5,650 341.5,645.4" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-05-guard" x="164" y="453" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[No or unavailable]</text>
+  <polyline id="flow-06" points="363,597.5 363,640.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="copy" data-target="edit-merge" data-guard="" />
+  <polygon points="358.4,630.0 363,640.0 367.6,630.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-07" points="363,660.0 363,679.5" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="edit-merge" data-target="edit" data-guard="" />
+  <polygon points="358.4,669.5 363,679.5 367.6,669.5" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-08" points="363,752.5 363,773.5" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="edit" data-target="valid-ui" data-guard="" />
+  <polygon points="358.4,763.5 363,773.5 367.6,763.5" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-09" points="363,866.5 363,891.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="valid-ui" data-target="post" data-guard="[Yes]" />
+  <polygon points="358.4,881.0 363,891.0 367.6,881.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-09-guard" x="401" y="878" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[Yes]</text>
+  <polyline id="flow-10" points="523.5,820 663,820 663,650 374.5,650" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="valid-ui" data-target="edit-merge" data-guard="[No]" />
+  <polygon points="384.5,645.4 374.5,650 384.5,654.6" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-10-guard" x="601" y="803" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[No]</text>
+  <polyline id="flow-11" points="545.5,921 899.0,921" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="post" data-target="check" data-guard="" />
+  <polygon points="889.0,925.6 899.0,921 889.0,916.4" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-12" points="1100,954.0 1100,971.5" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="check" data-target="valid-api" data-guard="" />
+  <polygon points="1095.4,961.5 1100,971.5 1104.6,961.5" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-13" points="958.0,1013 542.0,1013" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="valid-api" data-target="error" data-guard="[No]" />
+  <polygon points="552.0,1008.4 542.0,1013 552.0,1017.6" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-13-guard" x="755" y="997" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[No]</text>
+  <polyline id="flow-14" points="363,1046.5 363,1086.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="error" data-target="error-end" data-guard="" />
+  <polygon points="358.4,1076.0 363,1086.0 367.6,1076.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-15" points="1100,1054.5 1100,1067.5" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="valid-api" data-target="stats" data-guard="[Yes]" />
+  <polygon points="1095.4,1057.5 1100,1067.5 1104.6,1057.5" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-15-guard" x="1143" y="1059" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[Yes]</text>
+  <polyline id="flow-16" points="1100,1132.5 1100,1157.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="stats" data-target="commit" data-guard="" />
+  <polygon points="1095.4,1147.0 1100,1157.0 1104.6,1147.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-17" points="872.0,1192 590.0,1192" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="commit" data-target="summary" data-guard="" />
+  <polygon points="600.0,1187.4 590.0,1192 600.0,1196.6" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-18" points="363,1230.0 363,1286.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="summary" data-target="end" data-guard="" />
+  <polygon points="358.4,1276.0 363,1286.0 367.6,1276.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <circle id="start" cx="363" cy="198" r="10.5" fill="#142c40" stroke="#142c40" stroke-width="1.9" />
+  <rect id="open" x="180.0" y="234.0" width="366" height="62" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="open-title" x="363" y="255.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Open the workout logger</text>
+  <text id="open-detail-0" x="363" y="274.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Start a session or resume the active local draft</text>
+  <rect id="choose" x="180.0" y="331.5" width="366" height="67" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="choose-title" x="363" y="355.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Choose or add an exercise</text>
+  <text id="choose-detail-0" x="363" y="374.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Existing draft entries remain available for editing</text>
+  <rect id="last" x="899.0" y="330.5" width="402" height="69" rx="12" fill="#edf5fb" stroke="#22516d" stroke-width="1.45" />
+  <text id="last-title" x="1100" y="355.5" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="18" font-weight="700" font-family="Arial, sans-serif">Look up the last session for this exercise</text>
+  <text id="last-detail-0" x="1100" y="374.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">GET /exercises/{exercise_id}/last-session</text>
+  <polygon id="prefill" points="363,428.0 508.0,469 363,510.0 218.0,469" fill="#f0f5fa" stroke="#436783" stroke-width="1.45" />
+  <text id="prefill-title" x="363" y="469.0" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="17" font-weight="700" font-family="Arial, sans-serif">Use earlier sets?</text>
+  <rect id="copy" x="180.5" y="534.5" width="365" height="63" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="copy-title" x="363" y="556.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Pre-fill weights and repetitions</text>
+  <text id="copy-detail-0" x="363" y="575.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="13" font-weight="400" font-family="Arial, sans-serif">Keep completed draft sets if manually applying history</text>
+  <polygon id="edit-merge" points="363,640.0 374.5,650 363,660.0 351.5,650" fill="#fff" stroke="#436783" stroke-width="1.45" />
+  <rect id="edit" x="158.0" y="679.5" width="410" height="73" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="edit-title" x="363" y="706.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Record weights and repetitions</text>
+  <text id="edit-detail-0" x="363" y="725.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="13" font-weight="400" font-family="Arial, sans-serif">Optional: RIR, working or warm-up, technique and pain</text>
+  <polygon id="valid-ui" points="363,773.5 523.5,820 363,866.5 202.5,820" fill="#f0f5fa" stroke="#436783" stroke-width="1.45" />
+  <text id="valid-ui-title" x="363" y="810.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="17" font-weight="700" font-family="Arial, sans-serif">Ready to submit?</text>
+  <text id="valid-ui-detail-0" x="363" y="829.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="13" font-weight="400" font-family="Arial, sans-serif">Valid sets and any required confirmation</text>
+  <rect id="post" x="180.5" y="891.0" width="365" height="60" rx="12" fill="#edf5fb" stroke="#22516d" stroke-width="1.45" />
+  <text id="post-title" x="363" y="911.5" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="18" font-weight="700" font-family="Arial, sans-serif">Submit the workout</text>
+  <text id="post-detail-0" x="363" y="930.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">POST /workouts</text>
+  <rect id="check" x="899.0" y="888.0" width="402" height="66" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="check-title" x="1100" y="911.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Authenticate and validate the session</text>
+  <text id="check-detail-0" x="1100" y="930.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Require at least one set and valid exercise IDs</text>
+  <polygon id="valid-api" points="1100,971.5 1242.0,1013 1100,1054.5 958.0,1013" fill="#f0f5fa" stroke="#436783" stroke-width="1.45" />
+  <text id="valid-api-title" x="1100" y="1013.0" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="17" font-weight="700" font-family="Arial, sans-serif">Request accepted?</text>
+  <rect id="error" x="184.0" y="979.5" width="358" height="67" rx="12" fill="#fff3e0" stroke="#85531d" stroke-width="1.45" />
+  <text id="error-title" x="363" y="1003.5" dominant-baseline="central" text-anchor="middle" fill="#85531d" font-size="18" font-weight="700" font-family="Arial, sans-serif">Display the save error</text>
+  <text id="error-detail-0" x="363" y="1022.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Keep the draft available</text>
+  <circle id="error-end" cx="363" cy="1100" r="14.0" fill="#fff" stroke="#142c40" stroke-width="1.9" />
+  <circle id="error-end-inner" cx="363" cy="1100" r="8" fill="#142c40" />
+  <rect id="stats" x="872.0" y="1067.5" width="456" height="65" rx="12" fill="#edf5fb" stroke="#22516d" stroke-width="1.45" />
+  <text id="stats-title" x="1100" y="1090.5" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="18" font-weight="700" font-family="Arial, sans-serif">Estimate 1RM and evaluate PR for each set</text>
+  <text id="stats-detail-0" x="1100" y="1109.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="13" font-weight="400" font-family="Arial, sans-serif">Use Epley and compare against the best 1RM known so far</text>
+  <rect id="commit" x="872.0" y="1157.0" width="456" height="70" rx="12" fill="#e5f4ec" stroke="#22654f" stroke-width="1.45" />
+  <text id="commit-title" x="1100" y="1182.5" dominant-baseline="central" text-anchor="middle" fill="#22654f" font-size="18" font-weight="700" font-family="Arial, sans-serif">Save the session and its sets</text>
+  <text id="commit-detail-0" x="1100" y="1201.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Commit to SQLite and return HTTP 201</text>
+  <rect id="summary" x="136.0" y="1154.0" width="454" height="76" rx="12" fill="#e5f4ec" stroke="#22654f" stroke-width="1.45" />
+  <text id="summary-title" x="363" y="1182.5" dominant-baseline="central" text-anchor="middle" fill="#22654f" font-size="16" font-weight="700" font-family="Arial, sans-serif">Clear the draft and show the workout summary</text>
+  <text id="summary-detail-0" x="363" y="1201.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Refresh workout history and progress data</text>
+  <circle id="end" cx="363" cy="1300" r="14.0" fill="#fff" stroke="#142c40" stroke-width="1.9" />
+  <circle id="end-inner" cx="363" cy="1300" r="8" fill="#142c40" />
+  <rect id="callout" x="43" y="1350" width="1374" height="82" fill="#edf5f2" stroke="#a5b9c9" stroke-width="1.2" rx="9" />
+  <text id="callout-rule" x="62" y="1375" dominant-baseline="central" text-anchor="start" fill="#22654f" font-size="16" font-weight="700" font-family="Arial, sans-serif">PR rule</text>
+  <text id="callout-pr" x="148" y="1375" dominant-baseline="central" text-anchor="start" fill="#142c40" font-size="16" font-weight="400" font-family="Arial, sans-serif">A set is a PR only when it beats an existing best. Earlier sets in the same submission can update that best.</text>
+  <text id="callout-select" x="62" y="1405" dominant-baseline="central" text-anchor="start" fill="#44627a" font-size="15" font-weight="400" font-family="Arial, sans-serif">If completed sets and blank unfinished rows coexist, Flutter asks whether to submit only the completed sets.</text>
+</svg>

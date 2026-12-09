@@ -1,0 +1,690 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="26.2.2">
+  <diagram id="ironcoach-use-case" name="Use Case">
+    <mxGraphModel grid="0" guides="1" tooltips="1" connect="1" arrows="1" fold="0" page="1" pageScale="1" pageWidth="1870" pageHeight="1474" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell style="rounded=0;fillColor=#fcfdfe;strokeColor=#a7bacc;strokeWidth=1.55;movable=0;" value="" parent="1" vertex="1" id="system">
+          <mxGeometry x="258" y="114" width="1392" height="1262" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=33;fontColor=#172c42;fontStyle=1;" value="IronCoach — UML Use Case Diagram" parent="1" vertex="1" id="title">
+          <mxGeometry x="48" y="25.5" width="390" height="39" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontColor=#172c42;fontStyle=1;" value="IronCoach system" parent="1" vertex="1" id="system-title">
+          <mxGeometry x="282" y="125.0" width="390" height="26" as="geometry" />
+        </mxCell>
+        <object id="edge-0" label="" tooltip="assoc: appuser -&gt; ex">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="appuser" target="ex">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-1" label="" tooltip="assoc: appuser -&gt; food">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="appuser" target="food">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-2" label="" tooltip="assoc: appuser -&gt; 1rm">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="appuser" target="1rm">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-3" label="" tooltip="assoc: visitor -&gt; reg">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="visitor" target="reg">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-4" label="" tooltip="assoc: visitor -&gt; login">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="visitor" target="login">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-5" label="" tooltip="assoc: visitor -&gt; resetreq">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="visitor" target="resetreq">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-6" label="" tooltip="assoc: visitor -&gt; reset">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="visitor" target="reset">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-7" label="" tooltip="assoc: member -&gt; profile">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="profile">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-8" label="" tooltip="assoc: member -&gt; plan">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="plan">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-9" label="" tooltip="assoc: member -&gt; workout">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="workout">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-10" label="" tooltip="assoc: member -&gt; progress">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="progress">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-11" label="" tooltip="assoc: member -&gt; meal">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="meal">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-12" label="" tooltip="assoc: member -&gt; water">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="water">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-13" label="" tooltip="assoc: member -&gt; ates">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="ates">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-14" label="" tooltip="assoc: member -&gt; atesreview">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="atesreview">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-15" label="" tooltip="assoc: member -&gt; anes">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="anes">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-16" label="" tooltip="assoc: member -&gt; anesreview">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="anesreview">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-17" label="" tooltip="assoc: member -&gt; advice">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="advice">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-18" label="" tooltip="assoc: member -&gt; chat">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="chat">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-19" label="" tooltip="assoc: member -&gt; daily">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="daily">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-20" label="" tooltip="assoc: member -&gt; accountsession">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="accountsession">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-21" label="" tooltip="assoc: member -&gt; clearlocal">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.85;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="clearlocal">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-22" label="" tooltip="assoc: appuser -&gt; settings">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=0.5;exitY=0.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" value="" parent="1" edge="1" source="appuser" target="settings">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="120" y="155" />
+                <mxPoint x="1000" y="155" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="edge-23" label="" tooltip="extend: language -&gt; settings">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=0.9103225806451615;entryY=0.21428571428571427;entryPerimeter=0;" value="" parent="1" edge="1" source="language" target="settings">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«extend»" parent="1" vertex="1" id="edge-label-23">
+          <mxGeometry x="1053.0" y="162.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-24" label="" tooltip="extend: preferences -&gt; settings">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="preferences" target="settings">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«extend»" parent="1" vertex="1" id="edge-label-24">
+          <mxGeometry x="1055.0" y="199.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-25" label="" tooltip="extend: tour -&gt; settings">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=0.9103225806451615;entryY=0.7857142857142857;entryPerimeter=0;" value="" parent="1" edge="1" source="tour" target="settings">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«extend»" parent="1" vertex="1" id="edge-label-25">
+          <mxGeometry x="1055.0" y="268.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-26" label="" tooltip="general: visitor -&gt; appuser">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=block;endFill=0;endSize=13;dashed=0;dashPattern=7 5;exitX=0.15;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.15;entryY=0.5072463768115942;entryPerimeter=0;" value="" parent="1" edge="1" source="visitor" target="appuser">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="53" y="433" />
+                <mxPoint x="53" y="233" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="edge-27" label="" tooltip="general: member -&gt; appuser">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=block;endFill=0;endSize=13;dashed=0;dashPattern=7 5;exitX=0.15;exitY=0.5072463768115942;exitPerimeter=0;entryX=0.3333333333333333;entryY=0.14492753623188406;entryPerimeter=0;" value="" parent="1" edge="1" source="member" target="appuser">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="24" y="875" />
+                <mxPoint x="24" y="208" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="edge-28" label="" tooltip="assoc: resetreq -&gt; smtp">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.15;entryY=0.5072463768115942;entryPerimeter=0;" value="" parent="1" edge="1" source="resetreq" target="smtp">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-29" label="" tooltip="assoc: reply -&gt; llm">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.15;entryY=0.5072463768115942;entryPerimeter=0;" value="" parent="1" edge="1" source="reply" target="llm">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="edge-30" label="" tooltip="assoc: advice -&gt; llm">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#647a90;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=0;endSize=10;dashed=0;dashPattern=7 5;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.25;entryY=0.9565217391304348;entryPerimeter=0;" value="" parent="1" edge="1" source="advice" target="llm">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1640" y="1176" />
+                <mxPoint x="1664" y="1135" />
+                <mxPoint x="1664" y="1068" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <object id="edge-31" label="" tooltip="include: atesexplain -&gt; reply">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.12730769230769196;entryY=0.16666666666666666;entryPerimeter=0;" value="" parent="1" edge="1" source="atesexplain" target="reply">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«include»" parent="1" vertex="1" id="edge-label-31">
+          <mxGeometry x="1108.0" y="938.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-32" label="" tooltip="include: anesexplain -&gt; reply">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="anesexplain" target="reply">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«include»" parent="1" vertex="1" id="edge-label-32">
+          <mxGeometry x="1093.0" y="1004.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-33" label="" tooltip="include: chat -&gt; reply">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.12730769230769196;entryY=0.8333333333333334;entryPerimeter=0;" value="" parent="1" edge="1" source="chat" target="reply">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1165" y="1126" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«include»" parent="1" vertex="1" id="edge-label-33">
+          <mxGeometry x="1088.0" y="1057.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-34" label="" tooltip="include: workout -&gt; sets">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="workout" target="sets">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«include»" parent="1" vertex="1" id="edge-label-34">
+          <mxGeometry x="586.0" y="653.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-35" label="" tooltip="include: meal -&gt; portion">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="meal" target="portion">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«include»" parent="1" vertex="1" id="edge-label-35">
+          <mxGeometry x="586.0" y="753.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-36" label="" tooltip="include: ates -&gt; ateseval">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="ates" target="ateseval">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«include»" parent="1" vertex="1" id="edge-label-36">
+          <mxGeometry x="586.0" y="853.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-37" label="" tooltip="extend: setfeedback -&gt; workout">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=0.9193548387096774;entryY=0.21428571428571427;entryPerimeter=0;" value="" parent="1" edge="1" source="setfeedback" target="workout">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="727" y="622" />
+                <mxPoint x="727" y="651" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«extend»" parent="1" vertex="1" id="edge-label-37">
+          <mxGeometry x="582.0" y="602.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-38" label="" tooltip="extend: atesexplain -&gt; atesreview">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="atesexplain" target="atesreview">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«extend»" parent="1" vertex="1" id="edge-label-38">
+          <mxGeometry x="586.0" y="903.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-39" label="" tooltip="extend: anessave -&gt; anes">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="anessave" target="anes">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«extend»" parent="1" vertex="1" id="edge-label-39">
+          <mxGeometry x="586.0" y="953.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="edge-40" label="" tooltip="extend: anesexplain -&gt; anesreview">
+          <mxCell style="edgeStyle=none;rounded=0;strokeColor=#205b7a;strokeWidth=1.7;startArrow=none;endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=7 5;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" value="" parent="1" edge="1" source="anesexplain" target="anesreview">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#205b7a;fontStyle=1;" value="«extend»" parent="1" vertex="1" id="edge-label-40">
+          <mxGeometry x="586.0" y="1003.5" width="310" height="21" as="geometry" />
+        </mxCell>
+        <object id="ex" label="Browse exercise catalog" tooltip="mobile/lib/features/workouts/application/workouts_providers.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="163.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="food" label="Browse food catalog" tooltip="mobile/lib/features/nutrition/application/nutrition_providers.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="214.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="1rm" label="Estimate one-rep max (1RM)" tooltip="mobile/lib/features/workouts/presentation/one_rm_calculator_tab.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="265.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="reg" label="Create an account" tooltip="backend/app/routers/auth.py:42">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="335.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="login" label="Sign in" tooltip="backend/app/routers/auth.py:58">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="386.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="resetreq" label="Request a password reset code" tooltip="backend/app/routers/auth.py:85">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="437.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="reset" label="Reset password with a code" tooltip="backend/app/routers/auth.py:101">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="488.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="profile" label="Set up or update profile" tooltip="mobile/lib/features/auth/application/auth_provider.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="555.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="plan" label="Plan weekly workouts" tooltip="mobile/lib/features/home/application/home_plan_provider.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="605.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="workout" label="Log a workout" tooltip="backend/app/routers/workouts.py:100">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="655.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="progress" label="Track training and body progress" tooltip="mobile/lib/features/progress/presentation/progress_screen.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="705.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="meal" label="Log a meal" tooltip="backend/app/routers/meals.py:29">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="755.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="water" label="Track water intake" tooltip="backend/app/routers/water.py">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="805.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="ates" label="Get and save an ATES decision" tooltip="backend/app/routers/intelligence.py:130">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="855.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="atesreview" label="Review saved ATES decisions" tooltip="mobile/lib/features/workouts/presentation/ates_recommendations_screen.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="905.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="anes" label="Preview ANES nutrition estimates" tooltip="backend/app/routers/nutrition_intelligence.py">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="955.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="anesreview" label="Review saved ANES results" tooltip="mobile/lib/features/nutrition/presentation/saved_nutrition_dialog.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="1005.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="advice" label="Get weekly coaching advice" tooltip="backend/app/routers/advice.py:85">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="1155.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="chat" label="Chat with the AI coach" tooltip="backend/app/routers/chat.py:120">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="1105.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="daily" label="View daily recommendation" tooltip="backend/app/routers/advice.py:56">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="1205.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="setfeedback" label="Record optional set feedback" tooltip="mobile/lib/features/workouts/presentation/ates_set_feedback_dialog.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#f5f8fb;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="851.0" y="601.0" width="328" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="sets" label="Record sets, loads and reps" tooltip="backend/app/schemas.py:110">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#f5f8fb;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="851.0" y="655.0" width="328" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="portion" label="Calculate portion nutrients" tooltip="backend/app/services/nutrition.py:10">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#f5f8fb;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="851.0" y="755.0" width="328" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="ateseval" label="Evaluate recorded ATES evidence" tooltip="backend/app/routers/intelligence.py:77">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#f5f8fb;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="851.0" y="855.0" width="328" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="atesexplain" label="Ask AI to explain an ATES decision" tooltip="backend/app/routers/chat.py:141">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#f5f8fb;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="851.0" y="905.0" width="328" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="anessave" label="Save an eligible ANES preview" tooltip="backend/app/routers/nutrition_recommendations.py:63">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#f5f8fb;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="851.0" y="955.0" width="328" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="anesexplain" label="Ask AI to explain an ANES result" tooltip="backend/app/routers/chat.py:232">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#f5f8fb;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="851.0" y="1005.0" width="328" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="reply" label="Provide a coach reply" tooltip="backend/app/routers/chat.py:163">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#eaf2f8;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="1320.0" y="1016.0" width="260" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="settings" label="Manage app settings" tooltip="mobile/lib/features/settings/presentation/settings_screen.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#eaf2f8;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="845.0" y="201.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="language" label="Change app language" tooltip="mobile/lib/core/l10n/locale_provider.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#f5f8fb;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="1286.0" y="149.0" width="328" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="preferences" label="Adjust workout and display preferences" tooltip="mobile/lib/features/settings/application/settings_provider.dart">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#f5f8fb;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="1266.0" y="201.0" width="368" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="tour" label="Replay the app tour" tooltip="mobile/lib/features/settings/presentation/settings_screen.dart:107">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=#f5f8fb;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="1286.0" y="253.0" width="328" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="accountsession" label="Sign out or switch account" tooltip="mobile/lib/features/settings/presentation/settings_screen.dart:169">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="1255.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="clearlocal" label="Clear local account data" tooltip="mobile/lib/features/auth/application/auth_provider.dart:313">
+          <mxCell style="ellipse;whiteSpace=wrap;html=0;aspect=variable;strokeWidth=1.3;strokeColor=#172c42;fillColor=white;fontColor=#172c42;fontSize=17;fontFamily=Arial;" value="" parent="1" vertex="1">
+            <mxGeometry x="311.0" y="1305.0" width="310" height="42" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="appuser" label="" tooltip="mobile/lib/core/router/app_router.dart">
+          <mxCell style="group;html=0;connectable=1;" value="" parent="1" vertex="1">
+            <mxGeometry x="90" y="198" width="60" height="69" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="ellipse;fillColor=#ffffff;strokeColor=#172c42;strokeWidth=2;connectable=0;" value="" parent="appuser" vertex="1" id="appuser-head">
+          <mxGeometry x="20" y="0" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="appuser" edge="1" id="appuser-body-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="20" as="sourcePoint" />
+            <mxPoint x="30" y="46" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="appuser" edge="1" id="appuser-body-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="9" y="35" as="sourcePoint" />
+            <mxPoint x="51" y="35" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="appuser" edge="1" id="appuser-body-2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="46" as="sourcePoint" />
+            <mxPoint x="14" y="68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="appuser" edge="1" id="appuser-body-3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="46" as="sourcePoint" />
+            <mxPoint x="46" y="68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#172c42;fontStyle=3;" value="App user" parent="appuser" vertex="1" id="appuser-name">
+          <mxGeometry x="-125.0" y="72.0" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#4b6178;fontStyle=0;" value="abstract role" parent="appuser" vertex="1" id="appuser-role">
+          <mxGeometry x="-125.0" y="95.0" width="310" height="20" as="geometry" />
+        </mxCell>
+        <object id="visitor" label="" tooltip="mobile/lib/core/router/app_router.dart">
+          <mxCell style="group;html=0;connectable=1;" value="" parent="1" vertex="1">
+            <mxGeometry x="90" y="398" width="60" height="69" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="ellipse;fillColor=#ffffff;strokeColor=#172c42;strokeWidth=2;connectable=0;" value="" parent="visitor" vertex="1" id="visitor-head">
+          <mxGeometry x="20" y="0" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="visitor" edge="1" id="visitor-body-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="20" as="sourcePoint" />
+            <mxPoint x="30" y="46" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="visitor" edge="1" id="visitor-body-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="9" y="35" as="sourcePoint" />
+            <mxPoint x="51" y="35" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="visitor" edge="1" id="visitor-body-2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="46" as="sourcePoint" />
+            <mxPoint x="14" y="68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="visitor" edge="1" id="visitor-body-3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="46" as="sourcePoint" />
+            <mxPoint x="46" y="68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#172c42;fontStyle=1;" value="Visitor" parent="visitor" vertex="1" id="visitor-name">
+          <mxGeometry x="-125.0" y="72.0" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#4b6178;fontStyle=0;" value="signed out or guest" parent="visitor" vertex="1" id="visitor-role">
+          <mxGeometry x="-125.0" y="95.0" width="310" height="20" as="geometry" />
+        </mxCell>
+        <object id="member" label="" tooltip="mobile/lib/features/auth/application/auth_provider.dart">
+          <mxCell style="group;html=0;connectable=1;" value="" parent="1" vertex="1">
+            <mxGeometry x="90" y="840" width="60" height="69" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="ellipse;fillColor=#ffffff;strokeColor=#172c42;strokeWidth=2;connectable=0;" value="" parent="member" vertex="1" id="member-head">
+          <mxGeometry x="20" y="0" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="member" edge="1" id="member-body-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="20" as="sourcePoint" />
+            <mxPoint x="30" y="46" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="member" edge="1" id="member-body-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="9" y="35" as="sourcePoint" />
+            <mxPoint x="51" y="35" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="member" edge="1" id="member-body-2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="46" as="sourcePoint" />
+            <mxPoint x="14" y="68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="member" edge="1" id="member-body-3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="46" as="sourcePoint" />
+            <mxPoint x="46" y="68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#172c42;fontStyle=1;" value="Registered user" parent="member" vertex="1" id="member-name">
+          <mxGeometry x="-156.0" y="72.0" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#4b6178;fontStyle=0;" value="signed in" parent="member" vertex="1" id="member-role">
+          <mxGeometry x="-156.0" y="95.0" width="310" height="20" as="geometry" />
+        </mxCell>
+        <object id="smtp" label="" tooltip="backend/app/services/reset_mail.py">
+          <mxCell style="group;html=0;connectable=1;" value="" parent="1" vertex="1">
+            <mxGeometry x="1712" y="423" width="60" height="69" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="ellipse;fillColor=#ffffff;strokeColor=#172c42;strokeWidth=2;connectable=0;" value="" parent="smtp" vertex="1" id="smtp-head">
+          <mxGeometry x="20" y="0" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="smtp" edge="1" id="smtp-body-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="20" as="sourcePoint" />
+            <mxPoint x="30" y="46" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="smtp" edge="1" id="smtp-body-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="9" y="35" as="sourcePoint" />
+            <mxPoint x="51" y="35" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="smtp" edge="1" id="smtp-body-2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="46" as="sourcePoint" />
+            <mxPoint x="14" y="68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="smtp" edge="1" id="smtp-body-3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="46" as="sourcePoint" />
+            <mxPoint x="46" y="68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#172c42;fontStyle=1;" value="Email service" parent="smtp" vertex="1" id="smtp-name">
+          <mxGeometry x="-125.0" y="72.0" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#4b6178;fontStyle=0;" value="when SMTP is configured" parent="smtp" vertex="1" id="smtp-role">
+          <mxGeometry x="-125.0" y="95.0" width="310" height="20" as="geometry" />
+        </mxCell>
+        <object id="llm" label="" tooltip="backend/app/services/llm.py">
+          <mxCell style="group;html=0;connectable=1;" value="" parent="1" vertex="1">
+            <mxGeometry x="1712" y="1002" width="60" height="69" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell style="ellipse;fillColor=#ffffff;strokeColor=#172c42;strokeWidth=2;connectable=0;" value="" parent="llm" vertex="1" id="llm-head">
+          <mxGeometry x="20" y="0" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="llm" edge="1" id="llm-body-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="20" as="sourcePoint" />
+            <mxPoint x="30" y="46" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="llm" edge="1" id="llm-body-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="9" y="35" as="sourcePoint" />
+            <mxPoint x="51" y="35" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="llm" edge="1" id="llm-body-2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="46" as="sourcePoint" />
+            <mxPoint x="14" y="68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="edgeStyle=none;startArrow=none;endArrow=none;strokeColor=#172c42;strokeWidth=2;" value="" parent="llm" edge="1" id="llm-body-3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="46" as="sourcePoint" />
+            <mxPoint x="46" y="68" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#172c42;fontStyle=1;" value="LLM provider" parent="llm" vertex="1" id="llm-name">
+          <mxGeometry x="-125.0" y="72.0" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#4b6178;fontStyle=0;" value="when configured" parent="llm" vertex="1" id="llm-role">
+          <mxGeometry x="-125.0" y="95.0" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="edgeStyle=none;strokeColor=#647a90;strokeWidth=1.5;startArrow=none;endArrow=none;endFill=0;dashed=0;dashPattern=7 5;" value="" parent="1" edge="1" id="association-legend">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="258" y="1427" as="sourcePoint" />
+            <mxPoint x="298" y="1427" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#4b6178;fontStyle=0;" value="Actor association" parent="1" vertex="1" id="association-legend-text">
+          <mxGeometry x="310" y="1417.0" width="390" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="edgeStyle=none;strokeColor=#205b7a;strokeWidth=1.5;startArrow=none;endArrow=open;endFill=0;dashed=1;dashPattern=7 5;" value="" parent="1" edge="1" id="include-legend">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="475" y="1427" as="sourcePoint" />
+            <mxPoint x="515" y="1427" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#4b6178;fontStyle=0;" value="«include»  Required behavior" parent="1" vertex="1" id="include-legend-text">
+          <mxGeometry x="527" y="1417.0" width="390" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="edgeStyle=none;strokeColor=#205b7a;strokeWidth=1.5;startArrow=none;endArrow=open;endFill=0;dashed=1;dashPattern=7 5;" value="" parent="1" edge="1" id="extend-legend">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="781" y="1427" as="sourcePoint" />
+            <mxPoint x="821" y="1427" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#4b6178;fontStyle=0;" value="«extend»  Optional behavior" parent="1" vertex="1" id="extend-legend-text">
+          <mxGeometry x="833" y="1417.0" width="390" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="edgeStyle=none;strokeColor=#647a90;strokeWidth=1.5;startArrow=none;endArrow=block;endFill=0;dashed=0;dashPattern=7 5;" value="" parent="1" edge="1" id="generalization-legend">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1087" y="1427" as="sourcePoint" />
+            <mxPoint x="1127" y="1427" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#4b6178;fontStyle=0;" value="Actor generalization" parent="1" vertex="1" id="generalization-legend-text">
+          <mxGeometry x="1139" y="1417.0" width="390" height="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

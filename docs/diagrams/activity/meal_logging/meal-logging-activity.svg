@@ -1,0 +1,124 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="1512" viewBox="0 0 1460 1512" role="img">
+  <title>IronCoach meal logging activity</title>
+  <desc>UML activity diagram for logging food by grams or logging a saved custom meal, scaling nutrients and refreshing the diary.</desc>
+  <rect id="app-lane" x="43" y="132" width="695" height="1256" fill="#fbfcfe" stroke="#a5b9c9" stroke-width="1.3" rx="0" />
+  <rect id="api-lane" x="738" y="132" width="679" height="1256" fill="#f5f9fc" stroke="#a5b9c9" stroke-width="1.3" rx="0" />
+  <rect id="app-head" x="44" y="133" width="693" height="44" fill="#e5eef7" stroke="none" stroke-width="1" rx="0" />
+  <rect id="api-head" x="739" y="133" width="677" height="44" fill="#e5eef7" stroke="none" stroke-width="1" rx="0" />
+  <text id="title" x="44" y="48" dominant-baseline="central" text-anchor="start" fill="#142c40" font-size="36" font-weight="700" font-family="Arial, sans-serif">IronCoach | Log a Meal</text>
+  <text id="subtitle" x="46" y="89" dominant-baseline="central" text-anchor="start" fill="#44627a" font-size="20" font-weight="400" font-family="Arial, sans-serif">UML activity diagram for food selection, portion nutrition and the daily diary</text>
+  <text id="app-label" x="388" y="155" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="21" font-weight="700" font-family="Arial, sans-serif">User / Flutter</text>
+  <text id="api-label" x="1078" y="155" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="21" font-weight="700" font-family="Arial, sans-serif">FastAPI / SQLite</text>
+  <polyline id="flow-00" points="365,202.5 365,222.5" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="start" data-target="open" data-guard="" />
+  <polygon points="360.4,212.5 365,222.5 369.6,212.5" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-01" points="365,281.5 365,310.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="open" data-target="source" data-guard="" />
+  <polygon points="360.4,300.0 365,310.0 369.6,300.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-02" points="265.5,348 188,348 188,400.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="source" data-target="catalog" data-guard="[Food catalog]" />
+  <polygon points="183.4,390.0 188,400.0 192.6,390.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-02-guard" x="231" y="331" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[Food catalog]</text>
+  <polyline id="flow-03" points="464.5,348 554,348 554,400.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="source" data-target="custom" data-guard="[Saved template]" />
+  <polygon points="549.4,390.0 554,400.0 558.6,390.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-03-guard" x="507" y="330" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[Saved template]</text>
+  <polyline id="flow-04" points="188,466.0 188,493.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="catalog" data-target="grams" data-guard="" />
+  <polygon points="183.4,483.0 188,493.0 192.6,483.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-05" points="554,466.0 554,493.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="custom" data-target="servings" data-guard="" />
+  <polygon points="549.4,483.0 554,493.0 558.6,483.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-06" points="554,563.0 554,585.5" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="servings" data-target="quantity" data-guard="" />
+  <polygon points="549.4,575.5 554,585.5 558.6,575.5" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-07" points="554,646.5 554,663.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="quantity" data-target="cached" data-guard="" />
+  <polygon points="549.4,653.0 554,663.0 558.6,653.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-08" points="188,563.0 188,841 353.5,841" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="grams" data-target="meal-merge" data-guard="" />
+  <polygon points="343.5,845.6 353.5,841 343.5,836.4" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-09" points="554,739.0 554,769.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="cached" data-target="custom-merge" data-guard="[Yes]" />
+  <polygon points="549.4,759.0 554,769.0 558.6,759.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-09-guard" x="589" y="753" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[Yes]</text>
+  <polyline id="flow-10" points="679.5,701 911.0,701" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="cached" data-target="private-food" data-guard="[No]" />
+  <polygon points="901.0,705.6 911.0,701 901.0,696.4" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-10-guard" x="767" y="686" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[No]</text>
+  <polyline id="flow-11" points="1100,733.5 1100,779 565.5,779" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="private-food" data-target="custom-merge" data-guard="" />
+  <polygon points="575.5,774.4 565.5,779 575.5,783.6" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-12" points="554,789.0 554,841 376.5,841" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="custom-merge" data-target="meal-merge" data-guard="" />
+  <polygon points="386.5,836.4 376.5,841 386.5,845.6" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-13" points="365,851.0 365,886.5" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="meal-merge" data-target="post" data-guard="" />
+  <polygon points="360.4,876.5 365,886.5 369.6,876.5" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-14" points="562.5,917 889.0,917" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="post" data-target="check" data-guard="" />
+  <polygon points="879.0,921.6 889.0,917 879.0,912.4" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-15" points="1100,951.0 1100,972.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="check" data-target="valid-api" data-guard="" />
+  <polygon points="1095.4,962.0 1100,972.0 1104.6,962.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-16" points="960.0,1013 560.5,1013" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="valid-api" data-target="error" data-guard="[No]" />
+  <polygon points="570.5,1008.4 560.5,1013 570.5,1017.6" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-16-guard" x="751" y="997" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[No]</text>
+  <polyline id="flow-17" points="365,1043.5 365,1092.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="error" data-target="error-end" data-guard="" />
+  <polygon points="360.4,1082.0 365,1092.0 369.6,1082.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-18" points="1100,1054.0 1100,1067.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="valid-api" data-target="commit" data-guard="[Yes]" />
+  <polygon points="1095.4,1057.0 1100,1067.0 1104.6,1057.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <text id="flow-18-guard" x="1143" y="1059" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="14" font-weight="700" font-family="Arial, sans-serif">[Yes]</text>
+  <polyline id="flow-19" points="1100,1133.0 1100,1152.5" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="commit" data-target="scale" data-guard="" />
+  <polygon points="1095.4,1142.5 1100,1152.5 1104.6,1142.5" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-20" points="1100,1219.5 1100,1244.5" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="scale" data-target="reply" data-guard="" />
+  <polygon points="1095.4,1234.5 1100,1244.5 1104.6,1234.5" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-21" points="889.0,1276 589.5,1276" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="reply" data-target="display" data-guard="" />
+  <polygon points="599.5,1271.4 589.5,1276 599.5,1280.6" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <polyline id="flow-22" points="365,1312.0 365,1349.0" fill="none" stroke="#436783" stroke-width="1.8" stroke-linejoin="round" data-source="display" data-target="end" data-guard="" />
+  <polygon points="360.4,1339.0 365,1349.0 369.6,1339.0" fill="#436783" stroke="#436783" stroke-width="0.6" />
+  <circle id="start" cx="365" cy="192" r="10.5" fill="#142c40" stroke="#142c40" stroke-width="1.9" />
+  <rect id="open" x="196.0" y="222.5" width="338" height="59" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="open-title" x="365" y="242.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Open Nutrition</text>
+  <text id="open-detail-0" x="365" y="261.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Start a diary entry for the selected date</text>
+  <polygon id="source" points="365,310.0 464.5,348 365,386.0 265.5,348" fill="#f0f5fa" stroke="#436783" stroke-width="1.45" />
+  <text id="source-title" x="365" y="348.0" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="17" font-weight="700" font-family="Arial, sans-serif">Meal source?</text>
+  <rect id="catalog" x="46.5" y="400.0" width="283" height="66" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="catalog-title" x="188" y="423.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Search and select a food</text>
+  <text id="catalog-detail-0" x="188" y="442.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Or use a preselected food</text>
+  <rect id="custom" x="404.0" y="400.0" width="300" height="66" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="custom-title" x="554" y="423.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Select a saved custom meal</text>
+  <text id="custom-detail-0" x="554" y="442.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Open its serving and date form</text>
+  <rect id="grams" x="46.5" y="493.0" width="283" height="70" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="grams-title" x="188" y="518.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Enter and validate grams</text>
+  <text id="grams-detail-0" x="188" y="537.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Choose a date and optional meal type</text>
+  <rect id="servings" x="404.0" y="493.0" width="300" height="70" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="servings-title" x="554" y="518.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Enter and validate servings</text>
+  <text id="servings-detail-0" x="554" y="537.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Choose a date and optional meal type</text>
+  <polygon id="cached" points="554,663.0 679.5,701 554,739.0 428.5,701" fill="#f0f5fa" stroke="#436783" stroke-width="1.45" />
+  <text id="cached-title" x="554" y="701.0" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="17" font-weight="700" font-family="Arial, sans-serif">Private food ID cached?</text>
+  <rect id="private-food" x="911.0" y="668.5" width="378" height="65" rx="12" fill="#edf5fb" stroke="#22516d" stroke-width="1.45" />
+  <text id="private-food-title" x="1100" y="691.5" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="18" font-weight="700" font-family="Arial, sans-serif">Create a private food</text>
+  <text id="private-food-detail-0" x="1100" y="710.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">POST /foods returns an ID for this account</text>
+  <polygon id="custom-merge" points="554,769.0 565.5,779 554,789.0 542.5,779" fill="#fff" stroke="#436783" stroke-width="1.45" />
+  <rect id="quantity" x="403.5" y="585.5" width="301" height="61" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="quantity-title" x="554" y="606.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Derive the quantity in grams</text>
+  <text id="quantity-detail-0" x="554" y="625.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Scale the template base quantity by servings</text>
+  <polygon id="meal-merge" points="365,831.0 376.5,841 365,851.0 353.5,841" fill="#fff" stroke="#436783" stroke-width="1.45" />
+  <rect id="post" x="167.5" y="886.5" width="395" height="61" rx="12" fill="#edf5fb" stroke="#22516d" stroke-width="1.45" />
+  <text id="post-title" x="365" y="907.5" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="18" font-weight="700" font-family="Arial, sans-serif">Send a validated meal entry</text>
+  <text id="post-detail-0" x="365" y="926.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">POST /meals with food ID, quantity and date</text>
+  <rect id="check" x="889.0" y="883.0" width="422" height="68" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="check-title" x="1100" y="907.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Validate account, input and food access</text>
+  <text id="check-detail-0" x="1100" y="926.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Permit a shared food or one owned by the account</text>
+  <polygon id="valid-api" points="1100,972.0 1240.0,1013 1100,1054.0 960.0,1013" fill="#f0f5fa" stroke="#436783" stroke-width="1.45" />
+  <text id="valid-api-title" x="1100" y="1013.0" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="17" font-weight="700" font-family="Arial, sans-serif">Request accepted?</text>
+  <rect id="error" x="169.5" y="982.5" width="391" height="61" rx="12" fill="#fff3e0" stroke="#85531d" stroke-width="1.45" />
+  <text id="error-title" x="365" y="1003.5" dominant-baseline="central" text-anchor="middle" fill="#85531d" font-size="18" font-weight="700" font-family="Arial, sans-serif">Show the logging error</text>
+  <text id="error-detail-0" x="365" y="1022.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">The current entry can be corrected</text>
+  <circle id="error-end" cx="365" cy="1106" r="14.0" fill="#fff" stroke="#142c40" stroke-width="1.9" />
+  <circle id="error-end-inner" cx="365" cy="1106" r="8" fill="#142c40" />
+  <rect id="commit" x="889.0" y="1067.0" width="422" height="66" rx="12" fill="#fff" stroke="#a5b9c9" stroke-width="1.45" />
+  <text id="commit-title" x="1100" y="1090.5" dominant-baseline="central" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700" font-family="Arial, sans-serif">Save the meal entry</text>
+  <text id="commit-detail-0" x="1100" y="1109.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Invalidate an existing complete-day confirmation</text>
+  <rect id="scale" x="889.0" y="1152.5" width="422" height="67" rx="12" fill="#edf5fb" stroke="#22516d" stroke-width="1.45" />
+  <text id="scale-title" x="1100" y="1176.5" dominant-baseline="central" text-anchor="middle" fill="#22516d" font-size="16" font-weight="700" font-family="Arial, sans-serif">Calculate calories and macros for the portion</text>
+  <text id="scale-detail-0" x="1100" y="1195.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Multiply each per-100 g value by quantity_g / 100</text>
+  <rect id="reply" x="889.0" y="1244.5" width="422" height="63" rx="12" fill="#e5f4ec" stroke="#22654f" stroke-width="1.45" />
+  <text id="reply-title" x="1100" y="1266.5" dominant-baseline="central" text-anchor="middle" fill="#22654f" font-size="18" font-weight="700" font-family="Arial, sans-serif">Return the saved meal and its nutrients</text>
+  <text id="reply-detail-0" x="1100" y="1285.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">HTTP 201</text>
+  <rect id="display" x="140.5" y="1240.0" width="449" height="72" rx="12" fill="#e5f4ec" stroke="#22654f" stroke-width="1.45" />
+  <text id="display-title" x="365" y="1266.5" dominant-baseline="central" text-anchor="middle" fill="#22654f" font-size="18" font-weight="700" font-family="Arial, sans-serif">Refresh the diary and display daily totals</text>
+  <text id="display-detail-0" x="365" y="1285.5" dominant-baseline="central" text-anchor="middle" fill="#44627a" font-size="14" font-weight="400" font-family="Arial, sans-serif">Reload totals from GET /meals for the selected date</text>
+  <circle id="end" cx="365" cy="1363" r="14.0" fill="#fff" stroke="#142c40" stroke-width="1.9" />
+  <circle id="end-inner" cx="365" cy="1363" r="8" fill="#142c40" />
+  <rect id="callout" x="43" y="1409" width="1374" height="75" fill="#edf5f2" stroke="#a5b9c9" stroke-width="1.2" rx="9" />
+  <text id="callout-rule" x="63" y="1433" dominant-baseline="central" text-anchor="start" fill="#22654f" font-size="16" font-weight="700" font-family="Arial, sans-serif">Example</text>
+  <text id="callout-formula" x="153" y="1433" dominant-baseline="central" text-anchor="start" fill="#142c40" font-size="16" font-weight="400" font-family="Arial, sans-serif">A 150 g portion of a food with 200 kcal per 100 g contributes 300 kcal to the diary.</text>
+  <text id="callout-recovery" x="63" y="1460" dominant-baseline="central" text-anchor="start" fill="#44627a" font-size="15" font-weight="400" font-family="Arial, sans-serif">If the saved template points to a food the server no longer finds, Flutter recreates it and retries once.</text>
+</svg>

@@ -47,52 +47,54 @@ class FoodPickerSheet extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     final strings = AppStrings.forLocale(locale);
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.86,
-      minChildSize: 0.55,
-      maxChildSize: 0.95,
-      expand: false,
-      builder: (context, _) {
-        return Column(
-          children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.subtleBorder,
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      strings.pickFoodModalTitle,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: DraggableScrollableSheet(
+          initialChildSize: 0.86,
+          minChildSize: 0.55,
+          maxChildSize: 0.95,
+          expand: false,
+          builder: (context, scrollController) => FoodsBrowserContent(
+            scrollController: scrollController,
+            onSelectFood: (food) => Navigator.of(context).pop(food),
+            header: Column(
+              children: [
+                const SizedBox(height: 10),
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.subtleBorder,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          strings.pickFoodModalTitle,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
                       ),
-                    ),
+                      IconButton(
+                        tooltip: strings.close,
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close_rounded),
+                        color: AppColors.secondaryGray,
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    tooltip: strings.close,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                    color: AppColors.secondaryGray,
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Expanded(
-              child: FoodsBrowserContent(
-                onSelectFood: (food) => Navigator.of(context).pop(food),
-              ),
-            ),
-          ],
-        );
-      },
+          ),
+        ),
+      ),
     );
   }
 }
@@ -102,9 +104,16 @@ enum FoodCategoryFilter { all, highProtein, highCarb, healthyFats, lowCalorie }
 
 /// Shared searchable, filterable, paginated food browser body (`GET /foods`).
 class FoodsBrowserContent extends ConsumerStatefulWidget {
-  const FoodsBrowserContent({super.key, required this.onSelectFood});
+  const FoodsBrowserContent({
+    super.key,
+    required this.onSelectFood,
+    this.header,
+    this.scrollController,
+  });
 
   final ValueChanged<Food> onSelectFood;
+  final Widget? header;
+  final ScrollController? scrollController;
 
   @override
   ConsumerState<FoodsBrowserContent> createState() =>
@@ -113,7 +122,6 @@ class FoodsBrowserContent extends ConsumerStatefulWidget {
 
 class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
   late final TextEditingController _searchController;
-  late final ScrollController _scrollController;
   FoodCategoryFilter _selectedCategory = FoodCategoryFilter.all;
 
   @override
@@ -121,24 +129,12 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
     super.initState();
     final initialQuery = ref.read(foodsBrowserProvider).query;
     _searchController = TextEditingController(text: initialQuery);
-    _scrollController = ScrollController()..addListener(_onScroll);
   }
 
   @override
   void dispose() {
-    _scrollController
-      ..removeListener(_onScroll)
-      ..dispose();
     _searchController.dispose();
     super.dispose();
-  }
-
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
-    final position = _scrollController.position;
-    if (position.pixels >= position.maxScrollExtent - 240) {
-      ref.read(foodsBrowserProvider.notifier).loadMore();
-    }
   }
 
   bool _matchesCategory(Food food, FoodCategoryFilter category) {
@@ -176,10 +172,16 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
     final isGuest = ref.watch(authProvider.select((s) => s.isGuest));
     final browserState = ref.watch(foodsBrowserProvider);
     final notifier = ref.read(foodsBrowserProvider.notifier);
+    final filteredItems = _selectedCategory == FoodCategoryFilter.all
+        ? browserState.items
+        : browserState.items
+              .where((food) => _matchesCategory(food, _selectedCategory))
+              .toList(growable: false);
 
-    return Column(
+    final controls = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.header != null) widget.header!,
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
           child: TextField(
@@ -212,14 +214,16 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-          child: Row(
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _FoodFilterPill(
                 label: strings.foodFilterAllFrequent,
                 selected: !browserState.mineOnly,
                 onTap: () => notifier.setMineOnly(false),
               ),
-              const SizedBox(width: 8),
               _FoodFilterPill(
                 label: strings.foodFilterMineOnly,
                 selected: !isGuest && browserState.mineOnly,
@@ -227,97 +231,130 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
                     ? () => showGuestAuthGateModal(context, ref)
                     : () => notifier.setMineOnly(true),
               ),
-              if (isGuest) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: GuestModeBadge(
-                      strings: strings,
-                      onTap: () => showGuestAuthGateModal(context, ref),
-                    ),
-                  ),
+              if (isGuest)
+                GuestModeBadge(
+                  strings: strings,
+                  onTap: () => showGuestAuthGateModal(context, ref),
                 ),
-              ],
             ],
           ),
         ),
-        SizedBox(
-          height: 36,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: FoodCategoryFilter.values.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, index) {
-              final category = FoodCategoryFilter.values[index];
-              final selected = _selectedCategory == category;
-              return IronTactile(
-                pressedScale: 0.95,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => setState(() => _selectedCategory = category),
-                    borderRadius: BorderRadius.circular(999),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 13,
-                        vertical: 7,
-                      ),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? AppColors.kiwiLime.withValues(alpha: 0.16)
-                            : AppColors.charcoal,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: FoodCategoryFilter.values
+                .map((category) {
+                  final selected = _selectedCategory == category;
+                  return IronTactile(
+                    pressedScale: 0.95,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () =>
+                            setState(() => _selectedCategory = category),
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: selected
-                              ? AppColors.kiwiLime
-                              : AppColors.subtleBorder,
-                        ),
-                      ),
-                      child: Text(
-                        _categoryLabel(category, strings),
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: selected
-                              ? AppColors.kiwiLime
-                              : AppColors.offWhite,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          constraints: const BoxConstraints(minHeight: 36),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 13,
+                            vertical: 7,
+                          ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? AppColors.kiwiLime.withValues(alpha: 0.16)
+                                : AppColors.charcoal,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: selected
+                                  ? AppColors.kiwiLime
+                                  : AppColors.subtleBorder,
+                            ),
+                          ),
+                          child: Text(
+                            _categoryLabel(category, strings),
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: selected
+                                      ? AppColors.kiwiLime
+                                      : AppColors.offWhite,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              );
-            },
+                  );
+                })
+                .toList(growable: false),
           ),
         ),
         const SizedBox(height: 10),
-        Expanded(child: _buildBody(context, strings, browserState, notifier)),
       ],
+    );
+
+    return RefreshIndicator(
+      color: AppColors.kiwiLime,
+      backgroundColor: AppColors.charcoal,
+      onRefresh: notifier.refresh,
+      notificationPredicate: (notification) =>
+          filteredItems.isNotEmpty &&
+          defaultScrollNotificationPredicate(notification),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (notification) {
+          if (notification.depth == 0 &&
+              notification.metrics.extentAfter <= 240 &&
+              filteredItems.isNotEmpty) {
+            notifier.loadMore();
+          }
+          return false;
+        },
+        child: CustomScrollView(
+          controller: widget.scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(child: controls),
+            _buildContentSliver(
+              context,
+              strings,
+              browserState,
+              notifier,
+              filteredItems,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildBody(
+  Widget _buildContentSliver(
     BuildContext context,
     AppStrings strings,
     FoodsBrowserState state,
     FoodsBrowserNotifier notifier,
+    List<Food> filteredItems,
   ) {
     if (state.isLoading && state.items.isEmpty) {
-      return IronLoader(message: strings.loading);
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: IronLoader(message: strings.loading),
+      );
     }
 
     if (state.error != null && state.items.isEmpty) {
       final message = state.error is ApiException
           ? (state.error as ApiException).localizedMessage(strings)
           : strings.errorForStatus(null);
-      return ListView(
+      return SliverPadding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        children: [
-          IronCard(
+        sliver: SliverToBoxAdapter(
+          child: IronCard(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -334,24 +371,17 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
               ],
             ),
           ),
-        ],
+        ),
       );
     }
 
-    final filteredItems = _selectedCategory == FoodCategoryFilter.all
-        ? state.items
-        : state.items
-              .where((food) => _matchesCategory(food, _selectedCategory))
-              .toList(growable: false);
-
     if (filteredItems.isEmpty) {
       final hasAnyFilter =
-          state.hasActiveFilters ||
-          _selectedCategory != FoodCategoryFilter.all;
-      return ListView(
+          state.hasActiveFilters || _selectedCategory != FoodCategoryFilter.all;
+      return SliverPadding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        children: [
-          IronCard(
+        sliver: SliverToBoxAdapter(
+          child: IronCard(
             padding: const EdgeInsets.all(24),
             child: Column(
               children: [
@@ -383,7 +413,9 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
                     variant: IronButtonVariant.secondary,
                     onPressed: () {
                       _searchController.clear();
-                      setState(() => _selectedCategory = FoodCategoryFilter.all);
+                      setState(
+                        () => _selectedCategory = FoodCategoryFilter.all,
+                      );
                       notifier.clearFilters();
                     },
                   ),
@@ -391,18 +423,13 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
               ],
             ),
           ),
-        ],
+        ),
       );
     }
 
-    return RefreshIndicator(
-      color: AppColors.kiwiLime,
-      backgroundColor: AppColors.charcoal,
-      onRefresh: notifier.refresh,
-      child: ListView.separated(
-        controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+      sliver: SliverList.separated(
         itemCount:
             filteredItems.length +
             (state.isLoadingMore || state.hasMore ? 1 : 0),
@@ -476,11 +503,15 @@ class _FoodFilterPill extends StatelessWidget {
                   ),
                   const SizedBox(width: 5),
                 ],
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: selected ? AppColors.nearBlack : AppColors.offWhite,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                Flexible(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: selected
+                          ? AppColors.nearBlack
+                          : AppColors.offWhite,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
                   ),
                 ),
               ],

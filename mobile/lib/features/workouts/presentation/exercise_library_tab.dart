@@ -51,7 +51,7 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
   }
 
   void _onScroll() {
-    if (!_scrollController.hasClients) return;
+    if (_favoritesOnly || !_scrollController.hasClients) return;
     final position = _scrollController.position;
     if (position.pixels >= position.maxScrollExtent - 240) {
       ref.read(exerciseLibraryProvider.notifier).loadMore();
@@ -73,7 +73,7 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
     final favorites = ref.watch(exerciseFavoritesProvider);
     final favoriteIds = ref.watch(favoriteExerciseIdsProvider);
 
-    return Column(
+    final filters = Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
@@ -139,8 +139,24 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
           onSelect: notifier.toggleEquipment,
         ),
         const SizedBox(height: 10),
-        Expanded(
-          child: _buildBody(
+      ],
+    );
+
+    return RefreshIndicator(
+      color: AppColors.kiwiLime,
+      backgroundColor: AppColors.charcoal,
+      onRefresh: notifier.refresh,
+      notificationPredicate: (notification) =>
+          !_favoritesOnly &&
+          libraryState.items.isNotEmpty &&
+          defaultScrollNotificationPredicate(notification),
+      child: CustomScrollView(
+        controller: _scrollController,
+        cacheExtent: 320,
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(child: filters),
+          _buildContentSliver(
             context,
             strings,
             pillStrings,
@@ -149,8 +165,8 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
             favorites,
             favoriteIds,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -199,7 +215,7 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
         .toList(growable: false);
   }
 
-  Widget _buildBody(
+  Widget _buildContentSliver(
     BuildContext context,
     AppStrings strings,
     AppStrings pillStrings,
@@ -211,10 +227,10 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
     if (_favoritesOnly) {
       final filteredFavorites = _filterFavorites(favorites, state);
       if (favorites.isEmpty) {
-        return ListView(
+        return SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-          children: [
-            IronCard(
+          sliver: SliverToBoxAdapter(
+            child: IronCard(
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
@@ -242,15 +258,15 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
                 ],
               ),
             ),
-          ],
+          ),
         );
       }
 
       if (filteredFavorites.isEmpty) {
-        return ListView(
+        return SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-          children: [
-            IronCard(
+          sliver: SliverToBoxAdapter(
+            child: IronCard(
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
@@ -289,42 +305,46 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
                 ],
               ),
             ),
-          ],
+          ),
         );
       }
 
-      return ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),
+      return SliverPadding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-        itemCount: filteredFavorites.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 10),
-        itemBuilder: (context, index) {
-          final exercise = filteredFavorites[index];
-          return _ExerciseListCard(
-            exercise: exercise,
-            strings: pillStrings,
-            isFavorite: true,
-            favoriteTooltip: strings.toggleFavoriteTooltip,
-            onToggleFavorite: () => _toggleFavorite(exercise, strings),
-            onTap: () =>
-                context.push(AppRoutes.exerciseDetailPath(exercise.id)),
-          );
-        },
+        sliver: SliverList.separated(
+          itemCount: filteredFavorites.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
+          itemBuilder: (context, index) {
+            final exercise = filteredFavorites[index];
+            return _ExerciseListCard(
+              exercise: exercise,
+              strings: pillStrings,
+              isFavorite: true,
+              favoriteTooltip: strings.toggleFavoriteTooltip,
+              onToggleFavorite: () => _toggleFavorite(exercise, strings),
+              onTap: () =>
+                  context.push(AppRoutes.exerciseDetailPath(exercise.id)),
+            );
+          },
+        ),
       );
     }
 
     if (state.isLoading && state.items.isEmpty) {
-      return IronLoader(message: strings.loading);
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: IronLoader(message: strings.loading),
+      );
     }
 
     if (state.error != null && state.items.isEmpty) {
       final message = state.error is ApiException
           ? (state.error as ApiException).localizedMessage(strings)
           : strings.errorForStatus(null);
-      return ListView(
+      return SliverPadding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        children: [
-          IronCard(
+        sliver: SliverToBoxAdapter(
+          child: IronCard(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -341,15 +361,15 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
               ],
             ),
           ),
-        ],
+        ),
       );
     }
 
     if (state.items.isEmpty) {
-      return ListView(
+      return SliverPadding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        children: [
-          IronCard(
+        sliver: SliverToBoxAdapter(
+          child: IronCard(
             padding: const EdgeInsets.all(24),
             child: Column(
               children: [
@@ -388,19 +408,13 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
               ],
             ),
           ),
-        ],
+        ),
       );
     }
 
-    return RefreshIndicator(
-      color: AppColors.kiwiLime,
-      backgroundColor: AppColors.charcoal,
-      onRefresh: notifier.refresh,
-      child: ListView.separated(
-        controller: _scrollController,
-        cacheExtent: 320,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+      sliver: SliverList.separated(
         itemCount: state.items.length + (state.isLoadingMore ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {

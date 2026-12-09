@@ -168,6 +168,7 @@ class _AvatarCropDialogState extends State<_AvatarCropDialog> {
     final textTheme = Theme.of(context).textTheme;
 
     return AlertDialog(
+      scrollable: true,
       backgroundColor: AppColors.charcoal,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
@@ -190,52 +191,54 @@ class _AvatarCropDialogState extends State<_AvatarCropDialog> {
             ),
           ),
           const SizedBox(height: 14),
-          SizedBox(
-            width: _cropBoxSize,
-            height: _cropBoxSize,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  RepaintBoundary(
-                    key: _cropBoundaryKey,
-                    child: SizedBox(
-                      width: _cropBoxSize,
-                      height: _cropBoxSize,
-                      child: ClipRect(
-                        child: ColoredBox(
-                          color: AppColors.nearBlack,
-                          child: _isDecoding
-                              ? const Center(
-                                  child: CircularProgressIndicator(
-                                    color: AppColors.kiwiLime,
-                                    strokeWidth: 2.5,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox.square(
+              dimension: _cropBoxSize,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    RepaintBoundary(
+                      key: _cropBoundaryKey,
+                      child: SizedBox(
+                        width: _cropBoxSize,
+                        height: _cropBoxSize,
+                        child: ClipRect(
+                          child: ColoredBox(
+                            color: AppColors.nearBlack,
+                            child: _isDecoding
+                                ? const Center(
+                                    child: CircularProgressIndicator(
+                                      color: AppColors.kiwiLime,
+                                      strokeWidth: 2.5,
+                                    ),
+                                  )
+                                : InteractiveViewer(
+                                    transformationController:
+                                        _transformController,
+                                    constrained: false,
+                                    boundaryMargin: EdgeInsets.zero,
+                                    minScale: _minScale,
+                                    maxScale: _maxScale,
+                                    child: Image.memory(
+                                      widget.imageBytes,
+                                      width: _displayW,
+                                      height: _displayH,
+                                      fit: BoxFit.fill,
+                                      gaplessPlayback: true,
+                                    ),
                                   ),
-                                )
-                              : InteractiveViewer(
-                                  transformationController:
-                                      _transformController,
-                                  constrained: false,
-                                  boundaryMargin: EdgeInsets.zero,
-                                  minScale: _minScale,
-                                  maxScale: _maxScale,
-                                  child: Image.memory(
-                                    widget.imageBytes,
-                                    width: _displayW,
-                                    height: _displayH,
-                                    fit: BoxFit.fill,
-                                    gaplessPlayback: true,
-                                  ),
-                                ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const IgnorePointer(
-                    child: CustomPaint(painter: _CircularCropGuidePainter()),
-                  ),
-                ],
+                    const IgnorePointer(
+                      child: CustomPaint(painter: _CircularCropGuidePainter()),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
