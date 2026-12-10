@@ -204,11 +204,6 @@ class FoodListTileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final displayName = food.displayName(isArabic: strings.isArabic);
-    final showEnglishSub =
-        strings.isArabic &&
-        food.nameAr != null &&
-        food.nameAr!.trim().isNotEmpty &&
-        food.nameAr!.trim() != food.name.trim();
 
     final showCustomBadge = food.source.trim().toLowerCase() == 'user';
 
@@ -222,34 +217,13 @@ class FoodListTileCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      displayName,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (showEnglishSub) ...[
-                      const SizedBox(height: 2),
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          food.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.start,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.secondaryGray,
-                            fontSize: 11.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                child: Text(
+                  displayName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),

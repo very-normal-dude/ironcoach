@@ -140,10 +140,15 @@ final progressQuickExercisesProvider = Provider<List<Exercise>>((ref) {
   for (final workout in workouts) {
     for (final set in workout.sets) {
       if (seen.add(set.exerciseId)) {
-        final cachedName = nameCache[set.exerciseId];
-        if (cachedName != null && cachedName.trim().isNotEmpty) {
+        final names = nameCache[set.exerciseId];
+        if (names != null && names.name.trim().isNotEmpty) {
           logged.add(
-            Exercise(id: set.exerciseId, name: cachedName, muscleGroup: ''),
+            Exercise(
+              id: set.exerciseId,
+              name: names.name,
+              nameAr: names.nameAr,
+              muscleGroup: '',
+            ),
           );
         }
       }

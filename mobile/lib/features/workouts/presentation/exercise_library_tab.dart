@@ -14,8 +14,6 @@ import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_loader.dart';
 import '../../../core/widgets/iron_tactile.dart';
 import '../../../data/models/exercise.dart';
-import '../../../data/repositories/local_settings_repository.dart';
-import '../../settings/application/settings_provider.dart';
 import '../application/exercise_favorites_provider.dart';
 import '../application/workouts_providers.dart';
 import 'workout_widgets.dart';
@@ -62,12 +60,6 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
   Widget build(BuildContext context) {
     final locale = ref.watch(localeProvider);
     final strings = AppStrings.forLocale(locale);
-    final displayMode = ref.watch(
-      settingsProvider.select((s) => s.exerciseDisplayMode),
-    );
-    final pillStrings = displayMode == ExerciseDisplayMode.englishOnly
-        ? AppStrings.forLocale(const Locale('en'))
-        : strings;
     final libraryState = ref.watch(exerciseLibraryProvider);
     final notifier = ref.read(exerciseLibraryProvider.notifier);
     final favorites = ref.watch(exerciseFavoritesProvider);
@@ -159,7 +151,7 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
           _buildContentSliver(
             context,
             strings,
-            pillStrings,
+
             libraryState,
             notifier,
             favorites,
@@ -197,7 +189,9 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
     final q = state.query.trim().toLowerCase();
     return favorites
         .where((e) {
-          if (q.isNotEmpty && !e.name.toLowerCase().contains(q)) {
+          if (q.isNotEmpty &&
+              !e.name.toLowerCase().contains(q) &&
+              !(e.nameAr?.contains(q) ?? false)) {
             return false;
           }
           if (state.selectedMuscle != null &&
@@ -218,7 +212,7 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
   Widget _buildContentSliver(
     BuildContext context,
     AppStrings strings,
-    AppStrings pillStrings,
+
     ExerciseLibraryState state,
     ExerciseLibraryNotifier notifier,
     List<Exercise> favorites,
@@ -318,7 +312,7 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
             final exercise = filteredFavorites[index];
             return _ExerciseListCard(
               exercise: exercise,
-              strings: pillStrings,
+              strings: strings,
               isFavorite: true,
               favoriteTooltip: strings.toggleFavoriteTooltip,
               onToggleFavorite: () => _toggleFavorite(exercise, strings),
@@ -428,7 +422,7 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
           final exercise = state.items[index];
           return _ExerciseListCard(
             exercise: exercise,
-            strings: pillStrings,
+            strings: strings,
             isFavorite: favoriteIds.contains(exercise.id),
             favoriteTooltip: strings.toggleFavoriteTooltip,
             onToggleFavorite: () => _toggleFavorite(exercise, strings),

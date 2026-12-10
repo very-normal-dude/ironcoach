@@ -357,41 +357,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          strings.exerciseDisplayModeLabel,
-                          style: textTheme.labelLarge?.copyWith(
-                            color: AppColors.secondaryGray,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _SettingsChoiceChip(
-                                label: strings.exerciseDisplayEnglishOnly,
-                                selected:
-                                    settings.exerciseDisplayMode ==
-                                    ExerciseDisplayMode.englishOnly,
-                                onTap: () => notifier.setExerciseDisplayMode(
-                                  ExerciseDisplayMode.englishOnly,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _SettingsChoiceChip(
-                                label: strings.exerciseDisplayEnglishWithArabic,
-                                selected:
-                                    settings.exerciseDisplayMode ==
-                                    ExerciseDisplayMode.englishWithArabic,
-                                onTap: () => notifier.setExerciseDisplayMode(
-                                  ExerciseDisplayMode.englishWithArabic,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
                           strings.experienceLevelLabel,
                           style: textTheme.labelLarge?.copyWith(
                             color: AppColors.secondaryGray,

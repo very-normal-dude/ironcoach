@@ -8,16 +8,22 @@ to the images hosted by that project.
 
 ## Arabic catalog
 
-Arabic exercise names and steps are read from `exercises_ar.json` using the upstream exercise ID.
-Exercise list and detail responses include `name_ar`. Details also include `instructions_ar`.
-Missing translations are null and Flutter uses the original English text. Exercise translations
-are available on existing databases without a schema update.
+The `exercises_ar.json` sidecar covers all 876 bundled exercise names and all 3,736
+non-empty source instructions. The API reads it by upstream exercise ID and returns
+`name_ar` on list and detail responses and `instructions_ar` on detail responses.
+English source text remains available in `name` and `instructions`.
 
-`foods_ar.json` maps USDA source IDs to Arabic names. For an existing SQLite installation, take
-a backup using the procedure in the backend README, then run `python scripts/import_foods.py`
-from the backend directory. It updates existing rows by source ID and uses the existing
-`name_ar` column. USDA FoodData Central is the source of the nutrition data and English names
-(https://fdc.nal.usda.gov/api-guide/, CC0 1.0). Exercise attribution is above.
+`foods_ar.json` covers the 8,061 USDA foods in the seed. The backend imports these
+names on a fresh installation and refreshes the `name_ar` column on existing shared
+USDA rows at startup. The update matches source IDs and preserves food IDs, English names,
+nutrition values, and meal references. The 29 bilingual entries in `custom_foods.csv` need
+nutrition values before they can be imported.
+
+The Arabic sidecars combine the team's existing translations with locally generated
+translations reviewed using terminology corrections, targeted samples, and automated
+coverage checks. The application reads the sidecars directly. The original food
+names and nutrition values come from [USDA FoodData Central](https://fdc.nal.usda.gov/api-guide/)
+(CC0 1.0).
 
 Run `python -m pytest -q -s tests/test_catalog_ar.py` from the backend directory to verify sidecar
 keys and step counts and print bundled translation coverage.

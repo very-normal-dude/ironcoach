@@ -14,33 +14,41 @@ import '../../home/application/home_dashboard_provider.dart';
 import '../../home/application/home_plan_provider.dart';
 import '../../progress/application/progress_providers.dart';
 
-/// Lightweight cache mapping `exercise_id` -> English exercise name.
+/// Lightweight cache of both localized names per exercise ID.
 ///
 /// Seeded automatically when exercises are loaded in the library or picker,
 /// and lazily fetches `GET /exercises/{id}` for workout history items.
-class ExerciseNameCacheNotifier extends Notifier<Map<int, String>> {
+class ExerciseNameCacheNotifier extends Notifier<Map<int, ExerciseNames>> {
   final Set<int> _attemptedIds = <int>{};
 
   @override
-  Map<int, String> build() => const <int, String>{};
+  Map<int, ExerciseNames> build() => const {};
 
   void seedExercises(Iterable<Exercise> exercises) {
-    final updates = <int, String>{};
+    final updates = <int, ExerciseNames>{};
     for (final exercise in exercises) {
-      if (state[exercise.id] != exercise.name) {
-        updates[exercise.id] = exercise.name;
+      final names = (
+        name: exercise.name,
+        nameAr: exercise.nameAr ?? state[exercise.id]?.nameAr,
+      );
+      if (state[exercise.id] != names) {
+        updates[exercise.id] = names;
       }
       _attemptedIds.add(exercise.id);
     }
     if (updates.isNotEmpty) {
-      state = <int, String>{...state, ...updates};
+      state = {...state, ...updates};
     }
   }
 
   void seedDetail(ExerciseDetail detail) {
     _attemptedIds.add(detail.id);
-    if (state[detail.id] != detail.name) {
-      state = <int, String>{...state, detail.id: detail.name};
+    final names = (
+      name: detail.name,
+      nameAr: detail.nameAr ?? state[detail.id]?.nameAr,
+    );
+    if (state[detail.id] != names) {
+      state = {...state, detail.id: names};
     }
   }
 
@@ -52,13 +60,16 @@ class ExerciseNameCacheNotifier extends Notifier<Map<int, String>> {
 
     _attemptedIds.addAll(missing);
     final repo = ref.read(exerciseRepositoryProvider);
-    final resolved = <int, String>{};
+    final resolved = <int, ExerciseNames>{};
 
     await Future.wait(
       missing.map((id) async {
         try {
           final detail = await repo.getExercise(id);
-          resolved[id] = detail.name;
+          resolved[id] = (
+            name: detail.name,
+            nameAr: detail.nameAr ?? state[id]?.nameAr,
+          );
         } catch (_) {
           // Keep graceful fallback when an individual lookup fails.
         }
@@ -66,13 +77,13 @@ class ExerciseNameCacheNotifier extends Notifier<Map<int, String>> {
     );
 
     if (resolved.isNotEmpty) {
-      state = <int, String>{...state, ...resolved};
+      state = {...state, ...resolved};
     }
   }
 }
 
 final exerciseNameCacheProvider =
-    NotifierProvider<ExerciseNameCacheNotifier, Map<int, String>>(
+    NotifierProvider<ExerciseNameCacheNotifier, Map<int, ExerciseNames>>(
       ExerciseNameCacheNotifier.new,
     );
 

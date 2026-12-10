@@ -151,7 +151,8 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [x] Exercise library (876, free-exercise-db), search/filter, detail
 - [x] Last-session pre-fill, PR flag, activity heatmap data, muscle volume
 - [x] Foods, meal logging, nutrition stats (code + tests done)
-- [ ] Build the real USDA seed (`scripts/build_foods_seed.py`) and fill `backend/data/custom_foods.csv`
+- [x] USDA seed includes 8,061 foods. Arabic sidecars cover all seeded foods and all 876 bundled exercises and their instructions. Flutter selects the catalog language using the application locale.
+- [ ] Fill the missing nutrition values in `backend/data/custom_foods.csv`
 - [x] Real LLM call in /advice and a /chat endpoint (provider-agnostic, code + 82 tests done)
 - [x] Helper commands: `scripts/check_setup.py` (checks the whole setup) and `scripts/check_ai.py` (tests the AI key)
 - [x] `scripts/eval_ai.py`: 14 fixed AI questions (advice, chat, safety) with a readable report; to be run once a provider key exists
@@ -162,6 +163,8 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-10 — Use the app locale for catalog names and instructions, including the bundled guest catalog. The backend refreshes Arabic names for existing shared USDA rows by source ID on startup, preserving nutrition data, identifiers and meal references.
 
 - 2026-12-06 — Whole-app widget tests advance finite Home transitions while its decorative animations continue. Restart tests unmount the previous app and reuse the preferences whose persistence they verify.
 

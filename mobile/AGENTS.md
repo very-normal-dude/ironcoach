@@ -44,7 +44,7 @@
 ## Bilingual Experience (Arabic + English)
 - Support BOTH `Locale('ar')` (RTL, default) and `Locale('en')` (LTR) with instant in-app switching persisted via `shared_preferences`.
 - Typography: `IBM Plex Sans Arabic` via `google_fonts`.
-- Exercise names and instructions (from the 876-exercise English-only dataset) MUST render with explicit LTR `Directionality` even in Arabic mode.
+- Catalog exercise names and instructions follow the app locale. Render Arabic translations RTL and English source text LTR, including English fallback from an older server.
 - UI labels, muscle groups, equipment, levels, meal types, and API error messages are translated in both Arabic and English.
 - Foods display `nameAr` (falling back to `name`) in Arabic mode, and `name` in English mode.
 

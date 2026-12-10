@@ -1,3 +1,9 @@
+typedef ExerciseNames = ({String name, String? nameAr});
+
+extension LocalizedExerciseNames on ExerciseNames {
+  String localizedName(bool arabic) => arabic ? nameAr ?? name : name;
+}
+
 /// Short exercise model returned by `GET /exercises`.
 class Exercise {
   const Exercise({

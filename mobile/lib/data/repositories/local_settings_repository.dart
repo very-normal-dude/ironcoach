@@ -6,9 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/locale_provider.dart';
 
-/// How English-only dataset exercise names are presented in the UI.
-enum ExerciseDisplayMode { englishOnly, englishWithArabic }
-
 /// Preferred display weight unit for workout summaries and targets.
 enum PreferredWeightUnit {
   kg('kg'),
@@ -48,7 +45,6 @@ enum TrainingExperienceLevel {
 /// Immutable user preferences stored locally and swappable with a backend API.
 class AppSettings {
   const AppSettings({
-    this.exerciseDisplayMode = ExerciseDisplayMode.englishWithArabic,
     this.experienceLevel = TrainingExperienceLevel.beginner,
     this.preferredWeightUnit = PreferredWeightUnit.kg,
     this.weightPrecisionKg = 0.5,
@@ -61,7 +57,6 @@ class AppSettings {
     this.streakFreezeWeeks = 1,
   });
 
-  final ExerciseDisplayMode exerciseDisplayMode;
   final TrainingExperienceLevel experienceLevel;
   final PreferredWeightUnit preferredWeightUnit;
   final double weightPrecisionKg;
@@ -76,7 +71,6 @@ class AppSettings {
   static const double _kgToLbsFactor = 2.20462262185;
 
   AppSettings copyWith({
-    ExerciseDisplayMode? exerciseDisplayMode,
     TrainingExperienceLevel? experienceLevel,
     PreferredWeightUnit? preferredWeightUnit,
     double? weightPrecisionKg,
@@ -89,7 +83,6 @@ class AppSettings {
     int? streakFreezeWeeks,
   }) {
     return AppSettings(
-      exerciseDisplayMode: exerciseDisplayMode ?? this.exerciseDisplayMode,
       experienceLevel: experienceLevel ?? this.experienceLevel,
       preferredWeightUnit: preferredWeightUnit ?? this.preferredWeightUnit,
       weightPrecisionKg: weightPrecisionKg ?? this.weightPrecisionKg,
@@ -152,11 +145,6 @@ class AppSettings {
   }
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
-    final rawMode = json['exercise_display_mode'] as String?;
-    final mode = rawMode == ExerciseDisplayMode.englishOnly.name
-        ? ExerciseDisplayMode.englishOnly
-        : ExerciseDisplayMode.englishWithArabic;
-
     final rawPrecision = (json['weight_precision_kg'] as num?)?.toDouble();
     final precision = rawPrecision == 0.25 ? 0.25 : 0.5;
 
@@ -169,7 +157,6 @@ class AppSettings {
     final freezeWeeks = rawFreezeWeeks.clamp(1, 4);
 
     return AppSettings(
-      exerciseDisplayMode: mode,
       experienceLevel: TrainingExperienceLevel.fromString(
         json['experience_level'] as String?,
       ),
@@ -189,7 +176,6 @@ class AppSettings {
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
-      'exercise_display_mode': exerciseDisplayMode.name,
       'experience_level': experienceLevel.apiValue,
       'preferred_weight_unit': preferredWeightUnit.apiValue,
       'weight_precision_kg': weightPrecisionKg,

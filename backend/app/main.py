@@ -10,7 +10,7 @@ from app.routers import intelligence, nutrition_history, nutrition_intelligence,
 from app.routers import advice, auth, chat, foods, meals, stats, water, workouts
 from app.services.exercise_import import import_exercises
 from app.migrations import initialize_database
-from app.services.food_import import import_foods
+from app.services.food_import import import_foods, sync_food_translations
 
 
 def seed_exercises() -> None:
@@ -21,11 +21,12 @@ def seed_exercises() -> None:
 
 
 def seed_foods() -> None:
-    """On first run (empty table) load foods_seed.json (USDA) and custom_foods.csv, if present.
-    After building a new seed later, run: python scripts/import_foods.py"""
+    """Seed an empty catalog or refresh translated names on existing USDA foods."""
     with SessionLocal() as db:
         if db.scalar(select(models.Food.id).limit(1)) is None:
             import_foods(db)
+        else:
+            sync_food_translations(db)
 
 
 @asynccontextmanager

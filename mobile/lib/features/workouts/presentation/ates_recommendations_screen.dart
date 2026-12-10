@@ -174,7 +174,7 @@ class _AtesRecommendationsScreenState
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            widget.exercise.name,
+            widget.exercise.localizedName(strings.isArabic),
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 12),

@@ -454,9 +454,8 @@ class _MuscleMapTabState extends ConsumerState<MuscleMapTab> {
             _MuscleExerciseActionCard(
               exercise: exercises[i],
               strings: strings,
-              onOpenDetail: () => context.push(
-                AppRoutes.exerciseDetailPath(exercises[i].id),
-              ),
+              onOpenDetail: () =>
+                  context.push(AppRoutes.exerciseDetailPath(exercises[i].id)),
               onTrainNow: isGuest
                   ? () => showGuestAuthGateModal(context, ref)
                   : () => context.push(
@@ -581,9 +580,11 @@ class _MuscleExerciseActionCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Directionality(
-                  textDirection: TextDirection.ltr,
+                  textDirection: strings.isArabic && exercise.nameAr != null
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
                   child: Text(
-                    exercise.name,
+                    exercise.localizedName(strings.isArabic),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.titleSmall?.copyWith(

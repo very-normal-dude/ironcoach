@@ -123,7 +123,7 @@ def test_import_foods_with_missing_files_does_nothing(tmp_path):
     assert report == {"added": 0, "updated": 0, "skipped": []}
 
 
-def test_startup_seeding_only_runs_on_an_empty_foods_table(monkeypatch):
+def test_startup_seeds_empty_catalog_and_backfills_existing_foods(monkeypatch):
     from app import main
 
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -131,6 +131,7 @@ def test_startup_seeding_only_runs_on_an_empty_foods_table(monkeypatch):
     monkeypatch.setattr(main, "SessionLocal", sessionmaker(bind=engine))
     calls = []
     monkeypatch.setattr(main, "import_foods", lambda db: calls.append("import"))  # never reads the real files
+    monkeypatch.setattr(main, "sync_food_translations", lambda db: calls.append("translate"))
 
     main.seed_foods()
     assert calls == ["import"]                                   # empty table: seeds
@@ -139,7 +140,7 @@ def test_startup_seeding_only_runs_on_an_empty_foods_table(monkeypatch):
         db.add(models.Food(name="Egg", calories=143, protein_g=12.6, carbs_g=0.7, fat_g=9.5, source="custom"))
         db.commit()
     main.seed_foods()
-    assert calls == ["import"]                                   # table has foods: left alone
+    assert calls == ["import", "translate"]
 
 def test_arabic_food_reimport_preserves_food_and_user_records(tmp_path, monkeypatch):
     from app.services import food_import
@@ -170,3 +171,36 @@ def test_arabic_food_reimport_preserves_food_and_user_records(tmp_path, monkeypa
         meal = db.scalar(select(models.MealLog))
         assert (meal.food_id, meal.quantity_g) == (food_id, 150)
         assert private.name == "My breakfast" and private.name_ar is None
+
+
+def test_backfill_only_refreshes_translations_of_known_shared_usda_foods(monkeypatch):
+    from app.services import food_import
+
+    monkeypatch.setattr(food_import, "FOODS_AR", {"usda:example": "بيض نيئ"})
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(bind=engine)
+    with sessionmaker(bind=engine)() as db:
+        eggs = models.Food(
+            name="Egg, raw", source="usda_foundation", source_id="usda:example",
+            calories=143, protein_g=12.6, carbs_g=0.7, fat_g=9.5,
+        )
+        custom = models.Food(
+            name="Team eggs", source="custom", source_id="custom:eggs", name_ar="بيض منزلي",
+            calories=170, protein_g=10, carbs_g=1, fat_g=14,
+        )
+        user = models.User(email="example@example.test", password_hash="test")
+        db.add_all([eggs, custom, user])
+        db.flush()
+        food_id = eggs.id
+        meal = models.MealLog(user_id=user.id, food_id=food_id, quantity_g=150)
+        db.add(meal)
+        db.commit()
+
+        assert food_import.sync_food_translations(db) == 1
+        assert eggs.name_ar == "بيض نيئ"
+        assert (eggs.id, eggs.name, eggs.calories, eggs.protein_g, eggs.carbs_g, eggs.fat_g) == (
+            food_id, "Egg, raw", 143, 12.6, 0.7, 9.5,
+        )
+        assert meal.food_id == food_id and meal.quantity_g == 150
+        assert custom.name_ar == "بيض منزلي"
+        assert food_import.sync_food_translations(db) == 0

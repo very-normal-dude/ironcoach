@@ -109,11 +109,6 @@ class _FoodDetailBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final displayName = food.displayName(isArabic: strings.isArabic);
-    final showEnglishSecondary =
-        strings.isArabic &&
-        food.nameAr != null &&
-        food.nameAr!.trim().isNotEmpty &&
-        food.nameAr!.trim() != food.name.trim();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -131,21 +126,11 @@ class _FoodDetailBody extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (showEnglishSecondary) ...[
-                  const SizedBox(height: 6),
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Text(
-                      food.name,
-                      textAlign: TextAlign.start,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: AppColors.secondaryGray,
-                      ),
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 12),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       '${strings.sourceLabel}:',
@@ -153,7 +138,6 @@ class _FoodDetailBody extends StatelessWidget {
                         color: AppColors.secondaryGray,
                       ),
                     ),
-                    const SizedBox(width: 8),
                     FoodSourceBadge(source: food.source, strings: strings),
                   ],
                 ),

@@ -36,9 +36,6 @@ class SettingsNotifier extends Notifier<AppSettings> {
     await ref.read(localSettingsRepositoryProvider).saveSettings(next);
   }
 
-  Future<void> setExerciseDisplayMode(ExerciseDisplayMode mode) =>
-      _persist(state.copyWith(exerciseDisplayMode: mode));
-
   Future<void> setExperienceLevel(TrainingExperienceLevel level) =>
       _persist(state.copyWith(experienceLevel: level));
 

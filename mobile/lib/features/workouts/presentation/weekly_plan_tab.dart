@@ -1436,7 +1436,7 @@ class _RoutineFromWorkoutSheet extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     Workout workout,
-    Map<int, String> nameCache,
+    Map<int, ExerciseNames> nameCache,
   ) async {
     final nameController = TextEditingController(
       text: (workout.notes != null && workout.notes!.trim().isNotEmpty)
@@ -1520,7 +1520,9 @@ class _RoutineFromWorkoutSheet extends ConsumerWidget {
       }
 
       final exName =
-          detail?.name ?? nameCache[exId] ?? strings.exerciseFallbackName(exId);
+          detail?.name ??
+          nameCache[exId]?.name ??
+          AppStrings.forLocale(const Locale('en')).exerciseFallbackName(exId);
       specs.add(
         TemplateExerciseSpec(
           exerciseId: exId,
@@ -1530,6 +1532,7 @@ class _RoutineFromWorkoutSheet extends ConsumerWidget {
           defaultSets: sets.length.clamp(1, 15),
           defaultReps: avgReps.clamp(1, 30),
           fallbackName: exName,
+          fallbackNameAr: detail?.nameAr ?? nameCache[exId]?.nameAr,
         ),
       );
     }
@@ -1636,7 +1639,9 @@ class _RoutineFromWorkoutSheet extends ConsumerWidget {
                             .take(3)
                             .map(
                               (id) =>
-                                  nameCache[id] ??
+                                  nameCache[id]?.localizedName(
+                                    strings.isArabic,
+                                  ) ??
                                   strings.exerciseFallbackName(id),
                             )
                             .join(' • ');

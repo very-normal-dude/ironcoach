@@ -314,6 +314,7 @@ abstract final class GuestCatalogData {
     ExerciseDetail(
       id: 9001,
       name: 'Barbell Bench Press - Medium Grip',
+      nameAr: 'ضغط صدر بالبار على بنش مستوٍ بقبضة متوسطة',
       muscleGroup: 'chest',
       equipment: 'barbell',
       level: 'intermediate',
@@ -325,10 +326,16 @@ abstract final class GuestCatalogData {
         'Breathe in and bring the bar down slowly until it touches your middle chest.',
         'After a brief pause, push the bar back to the starting position as you breathe out.',
       ],
+      instructionsAr: <String>[
+        'استلقِ على بنش مستوٍ. أمسك البار بقبضة متوسطة وارفعه عن الحامل، ثم ثبّته فوقك مباشرة مع فرد ذراعيك.',
+        'خذ شهيقًا واخفض البار ببطء حتى يلامس منتصف صدرك.',
+        'توقّف لحظة، ثم ازفر وادفع البار إلى وضع البداية.',
+      ],
     ),
     ExerciseDetail(
       id: 9002,
       name: 'Barbell Squat',
+      nameAr: 'سكوات بالبار',
       muscleGroup: 'quadriceps',
       equipment: 'barbell',
       level: 'intermediate',
@@ -340,10 +347,16 @@ abstract final class GuestCatalogData {
         'Sit back and down by bending your hips and knees until your thighs are at least parallel to the floor.',
         'Drive through your mid-foot to stand back up to the starting position.',
       ],
+      instructionsAr: <String>[
+        'ضع البار على أعلى ظهرك، وابتعد عن الحامل واجعل قدميك بعرض الكتفين.',
+        'حرّك وركيك إلى الخلف والأسفل واثنِ الركبتين حتى يصبح الفخذان موازيين للأرض على الأقل.',
+        'اضغط بمنتصف القدم للوقوف مجددًا والعودة إلى وضع البداية.',
+      ],
     ),
     ExerciseDetail(
       id: 9003,
       name: 'Barbell Deadlift',
+      nameAr: 'رفعة ميتة بالبار',
       muscleGroup: 'lower back',
       equipment: 'barbell',
       level: 'intermediate',
@@ -355,10 +368,16 @@ abstract final class GuestCatalogData {
         'Brace your core, keep your chest proud, and lift by driving your hips forward until standing tall.',
         'Lower the bar under control by hinging at the hips first.',
       ],
+      instructionsAr: <String>[
+        'قف بحيث يكون البار فوق منتصف قدميك، وأمسكه بيديك إلى جانبي ساقيك مباشرة.',
+        'شدّ عضلات الجذع وحافظ على صدرك مرفوعًا، ثم ادفع وركيك إلى الأمام لترفع البار حتى تقف منتصبًا.',
+        'اخفض البار بتحكّم، وابدأ بثني الوركين.',
+      ],
     ),
     ExerciseDetail(
       id: 9004,
       name: 'Wide-Grip Lat Pulldown',
+      nameAr: 'سحب علوي للظهر بقبضة واسعة',
       muscleGroup: 'lats',
       equipment: 'cable',
       level: 'beginner',
@@ -370,10 +389,16 @@ abstract final class GuestCatalogData {
         'Grasp the wide bar with an overhand grip and pull the bar down toward your upper chest while squeezing your shoulder blades.',
         'Return the bar slowly to the top until your lats are fully stretched.',
       ],
+      instructionsAr: <String>[
+        'اجلس على جهاز السحب العلوي وثبّت ركبتيك تحت الوسادات.',
+        'أمسك البار العريض وراحتا يديك متجهتان إلى الأمام. اسحب البار نحو أعلى صدرك مع تقريب لوحي الكتف.',
+        'أعد البار إلى الأعلى ببطء حتى تتمدّد عضلات ظهرك العريضة بالكامل.',
+      ],
     ),
     ExerciseDetail(
       id: 9005,
       name: 'Seated Dumbbell Shoulder Press',
+      nameAr: 'ضغط أكتاف بالدمبل جلوسًا',
       muscleGroup: 'shoulders',
       equipment: 'dumbbell',
       level: 'beginner',
@@ -385,10 +410,16 @@ abstract final class GuestCatalogData {
         'Press the weights overhead until your arms are extended without locking your elbows forcefully.',
         'Lower the dumbbells smoothly back to shoulder height.',
       ],
+      instructionsAr: <String>[
+        'اجلس على بنش بمسند عمودي وأمسك الدمبلين عند مستوى الكتفين مع توجيه راحتي اليدين إلى الأمام.',
+        'ادفع الدمبلين فوق رأسك حتى تمتد ذراعاك، وتجنّب فرد المرفقين بقوة حتى الإقفال.',
+        'اخفض الدمبلين بسلاسة إلى مستوى الكتفين.',
+      ],
     ),
     ExerciseDetail(
       id: 9006,
       name: 'Dumbbell Bicep Curl',
+      nameAr: 'ثني المرفق بالدمبل للبايسبس',
       muscleGroup: 'biceps',
       equipment: 'dumbbell',
       level: 'beginner',
@@ -400,10 +431,16 @@ abstract final class GuestCatalogData {
         'Curl the weights up while keeping your upper arms stationary and squeeze your biceps at the top.',
         'Lower the dumbbells back down under control.',
       ],
+      instructionsAr: <String>[
+        'قف وذراعاك ممدودتان، وأمسك دمبلًا في كل يد مع إبقاء المرفقين قريبين من الجذع.',
+        'اثنِ المرفقين لرفع الدمبلين مع تثبيت العضدين، وشدّ عضلتي البايسبس عند أعلى الحركة.',
+        'اخفض الدمبلين من جديد بتحكّم.',
+      ],
     ),
     ExerciseDetail(
       id: 9007,
       name: 'Triceps Pushdown',
+      nameAr: 'دفع الكابل للأسفل للترايسبس',
       muscleGroup: 'triceps',
       equipment: 'cable',
       level: 'beginner',
@@ -415,10 +452,16 @@ abstract final class GuestCatalogData {
         'Keep your elbows tucked at your sides and press the bar down until your arms are fully extended.',
         'Slowly raise the bar back to chest height.',
       ],
+      instructionsAr: <String>[
+        'ثبّت مقبضًا مستقيمًا أو مائلًا في بكرة علوية، وأمسكه وراحتا يديك متجهتان إلى الأسفل.',
+        'أبقِ مرفقيك بمحاذاة جانبيك وادفع المقبض إلى الأسفل حتى تمتد ذراعاك بالكامل.',
+        'أعد المقبض ببطء إلى مستوى الصدر.',
+      ],
     ),
     ExerciseDetail(
       id: 9008,
       name: 'Bent Over Barbell Row',
+      nameAr: 'تجديف بالبار مع انحناء الجذع',
       muscleGroup: 'middle back',
       equipment: 'barbell',
       level: 'intermediate',
@@ -430,10 +473,16 @@ abstract final class GuestCatalogData {
         'Pull the barbell toward your lower ribs while squeezing your shoulder blades together.',
         'Lower the bar smoothly with full control.',
       ],
+      instructionsAr: <String>[
+        'اثنِ الوركين وأمل جذعك إلى الأمام مع ثني الركبتين قليلًا وإبقاء الظهر مستقيمًا.',
+        'اسحب البار نحو أسفل أضلاعك مع تقريب لوحي الكتف.',
+        'اخفض البار بسلاسة وتحكّم.',
+      ],
     ),
     ExerciseDetail(
       id: 9009,
       name: 'Leg Press',
+      nameAr: 'ضغط الأرجل على الجهاز',
       muscleGroup: 'quadriceps',
       equipment: 'machine',
       level: 'beginner',
@@ -445,10 +494,16 @@ abstract final class GuestCatalogData {
         'Lower the platform slowly until your knees reach about a 90-degree angle.',
         'Push through your heels back to the starting position without locking your knees.',
       ],
+      instructionsAr: <String>[
+        'ضع قدميك على المنصّة بعرض الكتفين وحرّر أقفال الأمان.',
+        'اخفض المنصّة ببطء حتى تصل ركبتاك إلى زاوية تقارب 90 درجة.',
+        'ادفع بكعبيك لتعود إلى وضع البداية وتجنّب إقفال الركبتين.',
+      ],
     ),
     ExerciseDetail(
       id: 9010,
       name: 'Romanian Deadlift',
+      nameAr: 'رفعة ميتة رومانية',
       muscleGroup: 'hamstrings',
       equipment: 'barbell',
       level: 'intermediate',
@@ -460,10 +515,16 @@ abstract final class GuestCatalogData {
         'Push your hips straight back while lowering the bar along your thighs until you feel a stretch in your hamstrings.',
         'Drive your hips forward to return to standing.',
       ],
+      instructionsAr: <String>[
+        'أمسك البار عند مستوى الوركين مع ثني الركبتين قليلًا.',
+        'ادفع وركيك إلى الخلف واخفض البار بمحاذاة فخذيك حتى تشعر بتمدد عضلات الفخذ الخلفية.',
+        'ادفع وركيك إلى الأمام للعودة إلى الوقوف.',
+      ],
     ),
     ExerciseDetail(
       id: 9011,
       name: 'Barbell Hip Thrust',
+      nameAr: 'دفع الوركين بالبار',
       muscleGroup: 'glutes',
       equipment: 'barbell',
       level: 'intermediate',
@@ -475,10 +536,16 @@ abstract final class GuestCatalogData {
         'Drive through your heels to lift your hips until your torso is parallel to the floor.',
         'Pause and squeeze your glutes at the top before lowering under control.',
       ],
+      instructionsAr: <String>[
+        'أسند أعلى ظهرك إلى بنش وضع البار المبطن فوق وركيك.',
+        'ادفع بكعبيك لرفع وركيك حتى يصبح جذعك موازيًا للأرض.',
+        'توقّف عند أعلى الحركة وشدّ عضلات الأرداف، ثم انزل بتحكّم.',
+      ],
     ),
     ExerciseDetail(
       id: 9012,
       name: 'Plank',
+      nameAr: 'بلانك على الساعدين',
       muscleGroup: 'abdominals',
       equipment: 'body only',
       level: 'beginner',
@@ -489,6 +556,11 @@ abstract final class GuestCatalogData {
         'Position your forearms on the floor with elbows aligned under your shoulders.',
         'Brace your core and glutes so your body forms a straight line from head to heels.',
         'Hold steadily while breathing rhythmically.',
+      ],
+      instructionsAr: <String>[
+        'ضع ساعديك على الأرض واجعل مرفقيك مباشرة تحت كتفيك.',
+        'شدّ عضلات الجذع والأرداف حتى يشكّل جسمك خطًا مستقيمًا من الرأس إلى الكعبين.',
+        'اثبت في هذا الوضع وتنفس بانتظام.',
       ],
     ),
   ];
@@ -506,7 +578,9 @@ abstract final class GuestCatalogData {
 
     final filtered = exerciseDetails
         .where((ex) {
-          if (query.isNotEmpty && !ex.name.toLowerCase().contains(query)) {
+          if (query.isNotEmpty &&
+              !ex.name.toLowerCase().contains(query) &&
+              !(ex.nameAr?.contains(query) ?? false)) {
             return false;
           }
           if (muscleFilter != null &&
@@ -525,6 +599,7 @@ abstract final class GuestCatalogData {
           (d) => Exercise(
             id: d.id,
             name: d.name,
+            nameAr: d.nameAr,
             muscleGroup: d.muscleGroup,
             equipment: d.equipment,
             level: d.level,

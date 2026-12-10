@@ -81,6 +81,7 @@ class _ExerciseSummaryItem {
   const _ExerciseSummaryItem({
     required this.exerciseId,
     required this.exerciseName,
+    required this.nameDirection,
     required this.muscleGroup,
     required this.todaySets,
     required this.previousSets,
@@ -91,6 +92,7 @@ class _ExerciseSummaryItem {
 
   final int exerciseId;
   final String exerciseName;
+  final TextDirection nameDirection;
   final String muscleGroup;
   final List<WorkoutSet> todaySets;
   final List<({double weightKg, int reps})> previousSets;
@@ -221,11 +223,8 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
       'triceps long head' ||
       'lateral & medial heads' ||
       'anconeus' => const <BodyMuscleGroup>{BodyMuscleGroup.triceps},
-      'forearms' ||
-      'brachioradialis' ||
-      'wrist flexors & extensors' => const <BodyMuscleGroup>{
-        BodyMuscleGroup.forearms,
-      },
+      'forearms' || 'brachioradialis' || 'wrist flexors & extensors' =>
+        const <BodyMuscleGroup>{BodyMuscleGroup.forearms},
       'abdominals' ||
       'abs' ||
       'core' ||
@@ -282,7 +281,9 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
     if (key.contains('forearm')) {
       result.add(BodyMuscleGroup.forearms);
     }
-    if (key.contains('abdom') || key.contains('core') || key.contains('obliq')) {
+    if (key.contains('abdom') ||
+        key.contains('core') ||
+        key.contains('obliq')) {
       result.add(BodyMuscleGroup.abs);
     }
     if (key.contains('lat') ||
@@ -303,7 +304,9 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
     if (key.contains('glute')) {
       result.add(BodyMuscleGroup.glutes);
     }
-    if (key.contains('calf') || key.contains('calves') || key.contains('soleus')) {
+    if (key.contains('calf') ||
+        key.contains('calves') ||
+        key.contains('soleus')) {
       result.add(BodyMuscleGroup.calves);
     }
     return result;
@@ -352,10 +355,7 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
     return (primary: primary, secondary: secondary);
   }
 
-  ({
-    List<_PrAchievement> prs,
-    List<_ExerciseSummaryItem> exerciseItems,
-  })
+  ({List<_PrAchievement> prs, List<_ExerciseSummaryItem> exerciseItems})
   _computeAnalysis(AppStrings strings, AppSettings settings) {
     final groupedSets = <int, List<WorkoutSet>>{};
     for (final set in widget.input.workout.sets) {
@@ -404,9 +404,12 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
       final todaySets = entry.value;
       final inputItem = inputById[exId];
       final detail = _resolvedDetails[exId];
+      final englishName = inputItem?.exercise.name ?? detail?.name;
+      final arabicName = inputItem?.exercise.nameAr ?? detail?.nameAr;
+      final useArabic =
+          strings.isArabic && (arabicName != null || englishName == null);
       final exName =
-          inputItem?.exercise.name ??
-          detail?.name ??
+          (useArabic ? arabicName : englishName) ??
           strings.exerciseFallbackName(exId);
       final muscleGroup =
           inputItem?.exercise.muscleGroup ?? detail?.muscleGroup ?? '';
@@ -511,6 +514,7 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
         _ExerciseSummaryItem(
           exerciseId: exId,
           exerciseName: exName,
+          nameDirection: useArabic ? TextDirection.rtl : TextDirection.ltr,
           muscleGroup: muscleGroup,
           todaySets: todaySets,
           previousSets: previousSets,
@@ -531,8 +535,7 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
     required AppStrings strings,
     required String unitLabel,
   }) {
-    final isBodyweight =
-        (equipment ?? '').trim().toLowerCase() == 'body only';
+    final isBodyweight = (equipment ?? '').trim().toLowerCase() == 'body only';
     final currentWeightPref = settings.toPreferredWeight(topSet.weightKg);
     final increment = settings.preferredWeightStep();
 
@@ -570,10 +573,7 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
     String unitLabel,
   ) {
     final parts = sets
-        .map(
-          (s) =>
-              '${s.reps}×${settings.formatPreferredWeight(s.weightKg)}',
-        )
+        .map((s) => '${s.reps}×${settings.formatPreferredWeight(s.weightKg)}')
         .join(' • ');
     return '$parts $unitLabel';
   }
@@ -998,10 +998,7 @@ class _StatGridCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           if (forceLtrValue)
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: valueWidget,
-            )
+            Directionality(textDirection: TextDirection.ltr, child: valueWidget)
           else
             valueWidget,
         ],
@@ -1033,9 +1030,7 @@ class _PrAchievementRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.kiwiLime.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.kiwiLime.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: AppColors.kiwiLime.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
@@ -1320,7 +1315,7 @@ class _OverloadExerciseCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Directionality(
-                      textDirection: TextDirection.ltr,
+                      textDirection: item.nameDirection,
                       child: Text(
                         item.exerciseName,
                         textAlign: TextAlign.start,

@@ -554,9 +554,9 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
         _selectedDate = date;
         _errorMessage = null;
       });
-      ref.read(exerciseNameCacheProvider.notifier).seedExercises(
-        blocks.map((block) => block.exercise),
-      );
+      ref
+          .read(exerciseNameCacheProvider.notifier)
+          .seedExercises(blocks.map((block) => block.exercise));
       for (final block in blocks) {
         _fetchLastSessionForBlock(block, allowAutoPrefill: false);
       }
@@ -804,7 +804,9 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     if (block.hasRecordedOrCompletedData) {
       final confirmed = await _showConfirmDialog(
         title: strings.removeExerciseConfirmTitle,
-        body: strings.removeExerciseConfirmBody(block.exercise.name),
+        body: strings.removeExerciseConfirmBody(
+          block.exercise.localizedName(strings.isArabic),
+        ),
         confirmLabel: strings.delete,
         isDanger: true,
       );
@@ -853,8 +855,8 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
             ),
             content: Text(
               strings.replaceExerciseConfirmBody(
-                block.exercise.name,
-                selected.name,
+                block.exercise.localizedName(strings.isArabic),
+                selected.localizedName(strings.isArabic),
               ),
               style: Theme.of(
                 dialogContext,
@@ -1032,10 +1034,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text(message),
-        ),
+        SnackBar(behavior: SnackBarBehavior.floating, content: Text(message)),
       );
   }
 
@@ -1956,7 +1955,8 @@ class _ExerciseLogCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Directionality(
-                      textDirection: strings.isArabic && block.exercise.nameAr != null
+                      textDirection:
+                          strings.isArabic && block.exercise.nameAr != null
                           ? TextDirection.rtl
                           : TextDirection.ltr,
                       child: Text(
@@ -2243,8 +2243,9 @@ class _ExerciseLogCard extends StatelessWidget {
                                       ),
                                       errorMaxLines: 1,
                                       label: Directionality(
-                                        textDirection:
-                                            Directionality.of(context),
+                                        textDirection: Directionality.of(
+                                          context,
+                                        ),
                                         child: FittedBox(
                                           fit: BoxFit.scaleDown,
                                           child: Text(
@@ -2309,8 +2310,9 @@ class _ExerciseLogCard extends StatelessWidget {
                                       ),
                                       errorMaxLines: 1,
                                       label: Directionality(
-                                        textDirection:
-                                            Directionality.of(context),
+                                        textDirection: Directionality.of(
+                                          context,
+                                        ),
                                         child: FittedBox(
                                           fit: BoxFit.scaleDown,
                                           child: Text(
@@ -2887,11 +2889,15 @@ class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Directionality(
-                                      textDirection: strings.isArabic && exercise.nameAr != null
+                                      textDirection:
+                                          strings.isArabic &&
+                                              exercise.nameAr != null
                                           ? TextDirection.rtl
                                           : TextDirection.ltr,
                                       child: Text(
-                                        exercise.localizedName(strings.isArabic),
+                                        exercise.localizedName(
+                                          strings.isArabic,
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: textTheme.titleSmall?.copyWith(

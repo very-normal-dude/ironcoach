@@ -16,9 +16,7 @@ import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_loader.dart';
 import '../../../data/models/exercise.dart';
 import '../../../data/models/stats.dart';
-import '../../../data/repositories/local_settings_repository.dart';
 import '../../auth/application/auth_provider.dart';
-import '../../settings/application/settings_provider.dart';
 import '../application/exercise_favorites_provider.dart';
 import '../application/workouts_providers.dart';
 import 'workout_widgets.dart';
@@ -35,12 +33,6 @@ class ExerciseDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider);
     final strings = AppStrings.forLocale(locale);
-    final displayMode = ref.watch(
-      settingsProvider.select((s) => s.exerciseDisplayMode),
-    );
-    final metaStrings = displayMode == ExerciseDisplayMode.englishOnly
-        ? AppStrings.forLocale(const Locale('en'))
-        : strings;
     final detailAsync = ref.watch(exerciseDetailProvider(exerciseId));
     final progressAsync = ref.watch(exerciseProgressProvider(exerciseId));
     final isGuest = ref.watch(authProvider.select((s) => s.isGuest));
@@ -129,7 +121,6 @@ class ExerciseDetailScreen extends ConsumerWidget {
           detail: detail,
           progressAsync: progressAsync,
           strings: strings,
-          metaStrings: metaStrings,
         ),
       ),
       bottomNavigationBar: detailAsync.maybeWhen(
@@ -169,19 +160,19 @@ class _ExerciseDetailBody extends StatelessWidget {
     required this.detail,
     required this.progressAsync,
     required this.strings,
-    required this.metaStrings,
   });
 
   final ExerciseDetail detail;
   final AsyncValue<List<OneRMPoint>> progressAsync;
   final AppStrings strings;
-  final AppStrings metaStrings;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final useArabicSteps = detail.hasLocalizedInstructions(metaStrings.isArabic);
-    final instructions = useArabicSteps ? detail.instructionsAr : detail.instructions;
+    final useArabicSteps = detail.hasLocalizedInstructions(strings.isArabic);
+    final instructions = useArabicSteps
+        ? detail.instructionsAr
+        : detail.instructions;
     final primaryMuscles = detail.primaryMuscles.isNotEmpty
         ? detail.primaryMuscles
         : <String>[detail.muscleGroup];
@@ -194,11 +185,11 @@ class _ExerciseDetailBody extends StatelessWidget {
           _ExerciseImageCarousel(imageUrls: detail.imageUrls),
           const SizedBox(height: 18),
           Directionality(
-            textDirection: metaStrings.isArabic && detail.nameAr != null
+            textDirection: strings.isArabic && detail.nameAr != null
                 ? TextDirection.rtl
                 : TextDirection.ltr,
             child: Text(
-              detail.localizedName(metaStrings.isArabic),
+              detail.localizedName(strings.isArabic),
               textAlign: TextAlign.start,
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -213,18 +204,16 @@ class _ExerciseDetailBody extends StatelessWidget {
               if (detail.equipment != null &&
                   detail.equipment!.trim().isNotEmpty)
                 IronMetaPill(
-                  label: metaStrings.translateEquipment(detail.equipment),
+                  label: strings.translateEquipment(detail.equipment),
                   icon: Icons.fitness_center_rounded,
                 ),
               if (detail.level != null && detail.level!.trim().isNotEmpty)
                 IronMetaPill(
-                  label: metaStrings.translateLevel(detail.level),
+                  label: strings.translateLevel(detail.level),
                   accentColor: AppColors.electricBlue,
                 ),
               if (detail.category != null && detail.category!.trim().isNotEmpty)
-                IronMetaPill(
-                  label: metaStrings.translateCategory(detail.category),
-                ),
+                IronMetaPill(label: strings.translateCategory(detail.category)),
             ],
           ),
           const SizedBox(height: 16),
@@ -247,7 +236,7 @@ class _ExerciseDetailBody extends StatelessWidget {
                   children: [
                     for (final muscle in primaryMuscles)
                       IronMetaPill(
-                        label: metaStrings.translateMuscle(muscle),
+                        label: strings.translateMuscle(muscle),
                         accentColor: AppColors.kiwiLime,
                       ),
                   ],
@@ -267,9 +256,7 @@ class _ExerciseDetailBody extends StatelessWidget {
                     runSpacing: 6,
                     children: [
                       for (final muscle in detail.secondaryMuscles)
-                        IronMetaPill(
-                          label: metaStrings.translateMuscle(muscle),
-                        ),
+                        IronMetaPill(label: strings.translateMuscle(muscle)),
                     ],
                   ),
                 ],
@@ -308,15 +295,13 @@ class _ExerciseDetailBody extends StatelessWidget {
                   )
                 else
                   Directionality(
-                    textDirection: useArabicSteps ? TextDirection.rtl : TextDirection.ltr,
+                    textDirection: useArabicSteps
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (
-                          var i = 0;
-                          i < instructions.length;
-                          i++
-                        ) ...[
+                        for (var i = 0; i < instructions.length; i++) ...[
                           if (i > 0) const SizedBox(height: 12),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,

@@ -263,8 +263,15 @@ void main() {
 
     // Food with name_ar displays Arabic name; food with null name_ar falls back to English name
     expect(find.text('صدر دجاج مطبوخ'), findsOneWidget);
+    expect(find.text('Chicken breast, cooked'), findsNothing);
     expect(find.text('كبسة دجاج منزلية'), findsOneWidget);
     expect(find.text('Oats, rolled'), findsOneWidget);
+
+    await tester.tap(find.text('صدر دجاج مطبوخ'));
+    await pumpApp(tester);
+    expect(find.text('صدر دجاج مطبوخ'), findsOneWidget);
+    expect(find.text('Chicken breast, cooked'), findsNothing);
+    expect(find.text('الزراعة الأمريكية · أساسي'), findsOneWidget);
   });
 
   testWidgets(

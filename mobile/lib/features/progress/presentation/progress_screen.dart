@@ -783,9 +783,12 @@ class _ExerciseProgressInspectorCard extends ConsumerWidget {
                             ),
                           ),
                           child: Directionality(
-                            textDirection: TextDirection.ltr,
+                            textDirection:
+                                strings.isArabic && exercise.nameAr != null
+                                ? TextDirection.rtl
+                                : TextDirection.ltr,
                             child: Text(
-                              exercise.name,
+                              exercise.localizedName(strings.isArabic),
                               style: textTheme.labelSmall?.copyWith(
                                 color: isSelected
                                     ? AppColors.kiwiLime
@@ -888,9 +891,11 @@ class _SelectedExerciseProgressBody extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Directionality(
-                    textDirection: TextDirection.ltr,
+                    textDirection: strings.isArabic && exercise.nameAr != null
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
                     child: Text(
-                      exercise.name,
+                      exercise.localizedName(strings.isArabic),
                       textAlign: TextAlign.start,
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,

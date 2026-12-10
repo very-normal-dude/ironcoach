@@ -795,9 +795,18 @@ def test_bundled_arabic_exercise_search_and_fallback(client):
     detail = client.get(f"/exercises/{plank['id']}").json()
     assert len(detail["instructions_ar"]) == len(detail["instructions"]) == 2
 
-    bench = next(row for row in client.get("/exercises", params={"q": "Barbell Bench Press"}).json()
-                 if row["name_ar"] is None)
-    detail = client.get(f"/exercises/{bench['id']}").json()
+    from app.models import Exercise
+
+    with main.SessionLocal() as db:
+        legacy = Exercise(
+            name="Legacy exercise", muscle_group="chest",
+            instructions=["Keep your arms steady."],
+        )
+        db.add(legacy)
+        db.commit()
+        legacy_id = legacy.id
+    detail = client.get(f"/exercises/{legacy_id}").json()
+    assert detail["name_ar"] is None
     assert detail["instructions_ar"] is None
     assert detail["instructions"]
 

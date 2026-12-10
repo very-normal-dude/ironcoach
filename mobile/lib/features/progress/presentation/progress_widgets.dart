@@ -1255,9 +1255,13 @@ class _ProgressExercisePickerSheetState
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Directionality(
-                                    textDirection: TextDirection.ltr,
+                                    textDirection:
+                                        strings.isArabic &&
+                                            exercise.nameAr != null
+                                        ? TextDirection.rtl
+                                        : TextDirection.ltr,
                                     child: Text(
-                                      exercise.name,
+                                      exercise.localizedName(strings.isArabic),
                                       textAlign: TextAlign.start,
                                       style: Theme.of(context)
                                           .textTheme

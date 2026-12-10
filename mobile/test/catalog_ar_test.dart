@@ -4,12 +4,49 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iron_coach/core/l10n/locale_provider.dart';
 import 'package:iron_coach/data/models/exercise.dart';
+import 'package:iron_coach/data/repositories/guest_catalog_data.dart';
 import 'package:iron_coach/features/workouts/application/exercise_favorites_provider.dart';
 import 'package:iron_coach/features/workouts/application/workouts_providers.dart';
 import 'package:iron_coach/features/workouts/presentation/exercise_detail_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test(
+    'offline exercise catalog supports Arabic and English names and search',
+    () {
+      for (final exercise in GuestCatalogData.exerciseDetails) {
+        expect(exercise.nameAr, isNotEmpty);
+        expect(exercise.hasLocalizedInstructions(true), isTrue);
+      }
+
+      final arabic = GuestCatalogData.searchExercises(q: 'سكوات');
+      final english = GuestCatalogData.searchExercises(q: 'Barbell Squat');
+      expect(arabic.single.id, english.single.id);
+      expect(arabic.single.localizedName(true), 'سكوات بالبار');
+      expect(arabic.single.localizedName(false), 'Barbell Squat');
+    },
+  );
+
+  test('workout name cache retains both names across older payloads', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(exerciseNameCacheProvider.notifier);
+    notifier.seedExercises(const [
+      Exercise(
+        id: 1,
+        name: 'Plank',
+        nameAr: 'بلانك',
+        muscleGroup: 'abdominals',
+      ),
+    ]);
+    notifier.seedExercises(const [
+      Exercise(id: 1, name: 'Plank', muscleGroup: 'abdominals'),
+    ]);
+    final names = container.read(exerciseNameCacheProvider)[1]!;
+    expect(names.localizedName(true), 'بلانك');
+    expect(names.localizedName(false), 'Plank');
+  });
+
   testWidgets('exercise detail renders Arabic RTL and English fallback LTR', (
     tester,
   ) async {
@@ -62,7 +99,11 @@ void main() {
       expect(match, findsOneWidget);
       expect(Directionality.of(tester.element(match)), TextDirection.ltr);
     }
-    const legacy = ExerciseDetail(id: 1, name: englishName, muscleGroup: 'abdominals');
+    const legacy = ExerciseDetail(
+      id: 1,
+      name: englishName,
+      muscleGroup: 'abdominals',
+    );
     expect(legacy.localizedName(true), englishName);
     expect(legacy.hasLocalizedInstructions(true), isFalse);
   });

@@ -12,6 +12,7 @@ import '../../../core/widgets/iron_button.dart';
 import '../../../core/widgets/iron_card.dart';
 import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_loader.dart';
+import '../../../data/models/exercise.dart';
 import '../../../data/models/workout.dart';
 import '../../auth/application/auth_provider.dart';
 import '../../home/application/home_dashboard_provider.dart';
@@ -265,7 +266,7 @@ class _WorkoutHistoryCard extends StatelessWidget {
 
   final Workout workout;
   final AppStrings strings;
-  final Map<int, String> nameCache;
+  final Map<int, ExerciseNames> nameCache;
   final VoidCallback onDelete;
   final ValueChanged<int> onExerciseTap;
 
@@ -352,9 +353,11 @@ class _WorkoutHistoryCard extends StatelessWidget {
             for (final entry in grouped.entries) ...[
               _WorkoutExerciseSummary(
                 exerciseName:
-                    nameCache[entry.key] ??
+                    nameCache[entry.key]?.localizedName(strings.isArabic) ??
                     strings.exerciseFallbackName(entry.key),
-                isFallbackName: !nameCache.containsKey(entry.key),
+                useAppDirection:
+                    !nameCache.containsKey(entry.key) ||
+                    (strings.isArabic && nameCache[entry.key]?.nameAr != null),
                 sets: entry.value,
                 strings: strings,
                 onTap: () => onExerciseTap(entry.key),
@@ -371,14 +374,14 @@ class _WorkoutHistoryCard extends StatelessWidget {
 class _WorkoutExerciseSummary extends StatelessWidget {
   const _WorkoutExerciseSummary({
     required this.exerciseName,
-    required this.isFallbackName,
+    required this.useAppDirection,
     required this.sets,
     required this.strings,
     required this.onTap,
   });
 
   final String exerciseName;
-  final bool isFallbackName;
+  final bool useAppDirection;
   final List<WorkoutSet> sets;
   final AppStrings strings;
   final VoidCallback onTap;
@@ -403,7 +406,7 @@ class _WorkoutExerciseSummary extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: isFallbackName
+                  child: useAppDirection
                       ? Text(
                           exerciseName,
                           style: textTheme.labelLarge?.copyWith(

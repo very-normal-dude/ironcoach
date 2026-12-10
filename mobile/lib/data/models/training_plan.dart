@@ -158,7 +158,7 @@ abstract final class StarterWorkoutTemplates {
     WorkoutTemplate(
       id: 'push',
       titleEn: 'Push Day',
-      titleAr: 'يوم الدفع (Push)',
+      titleAr: 'يوم الدفع',
       subtitleEn: 'Chest, shoulders & triceps',
       subtitleAr: 'الصدر والأكتاف والترايسبس',
       descriptionEn:
@@ -207,7 +207,7 @@ abstract final class StarterWorkoutTemplates {
     WorkoutTemplate(
       id: 'pull',
       titleEn: 'Pull Day',
-      titleAr: 'يوم السحب (Pull)',
+      titleAr: 'يوم السحب',
       subtitleEn: 'Back & biceps',
       subtitleAr: 'الظهر والبايسبس',
       descriptionEn:
@@ -256,7 +256,7 @@ abstract final class StarterWorkoutTemplates {
     WorkoutTemplate(
       id: 'legs',
       titleEn: 'Leg Day',
-      titleAr: 'يوم الأرجل (Legs)',
+      titleAr: 'يوم الأرجل',
       subtitleEn: 'Quads, hamstrings & calves',
       subtitleAr: 'الفخذ الأمامي والخلفي والسمانة',
       descriptionEn:
@@ -451,7 +451,7 @@ abstract final class StarterWorkoutTemplates {
     WorkoutTemplate(
       id: 'core_abs',
       titleEn: 'Core & Abs',
-      titleAr: 'البطن والوسط (Core)',
+      titleAr: 'البطن والوسط',
       subtitleEn: 'Core, abs & stability',
       subtitleAr: 'عضلات البطن والثبات',
       descriptionEn:

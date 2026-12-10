@@ -10,7 +10,7 @@ import json
 import re
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models import Food
@@ -19,6 +19,26 @@ from app.services.catalog_ar import FOODS_AR
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 SEED_FILE = DATA_DIR / "foods_seed.json"
 CUSTOM_FILE = DATA_DIR / "custom_foods.csv"
+USDA_SOURCES = ("usda_foundation", "usda_sr_legacy")
+
+
+def sync_food_translations(db: Session) -> int:
+    """Refresh Arabic names on existing shared USDA rows without reimporting their data."""
+    catalog_rows = db.execute(
+        select(Food.id, Food.source_id, Food.name_ar).where(
+            Food.source.in_(USDA_SOURCES),
+            Food.owner_user_id.is_(None),
+        )
+    )
+    updates = [
+        {"id": food_id, "name_ar": translated}
+        for food_id, source_id, current_name in catalog_rows
+        if (translated := FOODS_AR.get(source_id)) and translated != current_name
+    ]
+    if updates:
+        db.execute(update(Food), updates)
+        db.commit()
+    return len(updates)
 
 
 def macros_look_valid(calories: float, protein_g: float, carbs_g: float, fat_g: float) -> str | None:

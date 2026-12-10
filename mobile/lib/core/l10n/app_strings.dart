@@ -143,7 +143,7 @@ class AppStrings {
     'body only': 'وزن الجسم',
     'cable': 'جهاز الكابل',
     'dumbbell': 'دمبل',
-    'e-z curl bar': 'بار متعرج (EZ)',
+    'e-z curl bar': 'بار متعرج',
     'exercise ball': 'كرة التمرين',
     'foam roll': 'أسطوانة الفوم',
     'kettlebells': 'كيتل بل',
@@ -795,9 +795,9 @@ class AppStrings {
       case 'team':
         return _pick(ar: 'طعام محلي', en: 'Local Dish');
       case 'usda_foundation':
-        return 'USDA Foundation';
+        return _pick(ar: 'الزراعة الأمريكية · أساسي', en: 'USDA Foundation');
       case 'usda_sr_legacy':
-        return 'USDA SR Legacy';
+        return _pick(ar: 'الزراعة الأمريكية · مرجعي', en: 'USDA SR Legacy');
       default:
         return normalized.isEmpty
             ? _pick(ar: 'غير محدد', en: 'Unknown')
@@ -1098,13 +1098,7 @@ class AppStrings {
   // Phase 7B: Dedicated Settings Screen
   String get settingsTitle => _pick(ar: 'الإعدادات', en: 'Settings');
   String get settingsLanguageDisplaySection =>
-      _pick(ar: 'اللغة وعرض التمارين', en: 'Language & Exercise Display');
-  String get exerciseDisplayModeLabel =>
-      _pick(ar: 'عرض أسماء التمارين', en: 'Exercise Name Display');
-  String get exerciseDisplayEnglishOnly =>
-      _pick(ar: 'الإنجليزية فقط', en: 'English Only');
-  String get exerciseDisplayEnglishWithArabic =>
-      _pick(ar: 'الإنجليزية + العربية', en: 'English + Arabic');
+      _pick(ar: 'اللغة', en: 'Language');
   String get settingsWorkoutWeightsSection =>
       _pick(ar: 'التمارين والأوزان', en: 'Workout & Weights');
   String get weightPrecisionLabel =>
