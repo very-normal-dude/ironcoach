@@ -1,3 +1,5 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_strings.dart';
@@ -12,6 +14,10 @@ String formatWeightValue(double value) {
   }
   return value.toStringAsFixed(1);
 }
+
+/// Shares the original image file between thumbnails and exercise details.
+ImageProvider<Object> exerciseImageProvider(String url) =>
+    kIsWeb ? NetworkImage(url) : CachedNetworkImageProvider(url);
 
 /// Dark rounded thumbnail frame for exercises with graceful fallback on null/error.
 class ExerciseThumbnail extends StatelessWidget {
@@ -43,18 +49,20 @@ class ExerciseThumbnail extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: hasUrl
-          ? Image.network(
-              trimmed,
+          ? Image(
+              image: ResizeImage.resizeIfNeeded(
+                cachePx,
+                cachePx,
+                exerciseImageProvider(trimmed),
+              ),
               width: size,
               height: size,
               fit: BoxFit.cover,
-              cacheWidth: cachePx,
-              cacheHeight: cachePx,
               filterQuality: FilterQuality.low,
               gaplessPlayback: true,
               errorBuilder: (_, _, _) => const _ThumbnailFallback(),
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) return child;
+              frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                if (frame != null || wasSynchronouslyLoaded) return child;
                 return const _ThumbnailFallback(isLoading: true);
               },
             )

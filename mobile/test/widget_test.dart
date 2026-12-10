@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:iron_coach/core/l10n/app_strings.dart';
 import 'package:iron_coach/core/l10n/locale_provider.dart';
 import 'package:iron_coach/core/network/token_storage.dart';
 import 'package:iron_coach/core/theme/app_colors.dart';
@@ -16,6 +17,20 @@ import 'package:iron_coach/main.dart';
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  test('Provider overload has a localized retry message', () {
+    const detail = 'The AI provider returned an error (HTTP 503).';
+    expect(
+      AppStrings.forLocale(const Locale('ar'))
+          .errorForStatus(502, serverDetail: detail),
+      'مزوّد الذكاء الاصطناعي غير متاح مؤقتاً. حاول بعد قليل.',
+    );
+    expect(
+      AppStrings.forLocale(const Locale('en'))
+          .errorForStatus(502, serverDetail: detail),
+      'The AI provider is temporarily unavailable. Try again shortly.',
+    );
   });
 
   testWidgets('IronCoachApp defaults to Arabic RTL on Welcome and toggles to English LTR',

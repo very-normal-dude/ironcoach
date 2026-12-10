@@ -504,15 +504,19 @@ def test_advice_is_demo_text_when_no_provider_is_configured(client, monkeypatch)
         assert "MOCK" in r.json()["advice"]
 
 
-def test_advice_calls_the_provider_with_the_right_request(client, monkeypatch):
+@pytest.mark.parametrize("provider_busy", [False, True])
+def test_advice_calls_the_provider_with_the_right_request(client, monkeypatch, provider_busy):
     headers = register_and_login(client)
     log_set(client, headers, bench_id(client), 80, 5)
     calls = []
 
     def handler(request):
         calls.append(request)
+        if provider_busy and len(calls) == 1:
+            return httpx.Response(503)
         return ai_ok("  Add 2.5 kg to your bench press next week.  ")
 
+    monkeypatch.setattr(llm, "sleep", lambda delay: None)
     enable_fake_ai(monkeypatch, handler)
     r = client.post("/advice", headers=headers)
     assert r.status_code == 200, r.text
@@ -520,7 +524,8 @@ def test_advice_calls_the_provider_with_the_right_request(client, monkeypatch):
     assert body["advice"] == "Add 2.5 kg to your bench press next week."   # trimmed
     assert body["is_mock"] is False and body["summary"]["workouts_completed"] == 1
 
-    sent = calls[0]
+    assert len(calls) == (2 if provider_busy else 1)
+    sent = calls[-1]
     assert str(sent.url) == "https://ai.example.test/v1/chat/completions"
     assert sent.headers["authorization"] == "Bearer secret-key-123"
     payload = json.loads(sent.content)
@@ -561,6 +566,46 @@ def test_provider_problems_become_clear_errors(client, monkeypatch, make_respons
         assert r.status_code == status, r.text
         assert fragment in r.json()["detail"]
         assert "secret-key-123" not in r.text                               # the key never leaks
+
+
+@pytest.mark.parametrize(
+    "retry_after, timeout, retry_status, attempts",
+    [(None, 30, 200, 2), (None, 30, 503, 2), ("30", 30, 200, 1), (None, 0.5, 200, 1)],
+)
+def test_chat_retries_provider_unavailable_at_most_once(
+    client, monkeypatch, retry_after, timeout, retry_status, attempts
+):
+    headers = register_and_login(client)
+    calls = []
+    delays = []
+    monkeypatch.setattr(settings, "llm_timeout_seconds", timeout)
+    monkeypatch.setattr(llm, "sleep", delays.append)
+
+    def handler(request):
+        calls.append(request.content)
+        if len(calls) == 1:
+            response_headers = {"Retry-After": retry_after} if retry_after is not None else {}
+            return httpx.Response(503, headers=response_headers)
+        return ai_ok("Recovered.") if retry_status == 200 else httpx.Response(503)
+
+    enable_fake_ai(monkeypatch, handler)
+    response = client.post("/chat", headers=headers, json={"message": "Help", "save": True})
+    assert len(calls) == attempts
+    assert len(set(calls)) == 1
+    assert len(delays) == attempts - 1
+    listing = client.get("/chat/conversations", headers=headers).json()["items"]
+
+    if attempts == 2 and retry_status == 200:
+        assert response.status_code == 200
+        assert response.json()["reply"] == "Recovered."
+        assert len(listing) == 1
+        path = f"/chat/conversations/{listing[0]['id']}"
+        messages = client.get(path, headers=headers).json()["messages"]
+        assert [message["content"] for message in messages] == ["Help", "Recovered."]
+    else:
+        assert response.status_code == 502
+        assert response.json()["detail"] == "The AI provider returned an error (HTTP 503)."
+        assert listing == []
 
 
 def test_daily_ai_allowance_is_per_user(client, monkeypatch):

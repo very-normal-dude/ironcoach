@@ -11,7 +11,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/guest_auth_gate.dart';
 import '../../../core/widgets/iron_button.dart';
 import '../../../core/widgets/iron_card.dart';
-import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_tactile.dart';
 import '../../../data/models/exercise.dart';
 import '../../../data/models/training_plan.dart';
@@ -1113,47 +1112,6 @@ class _PlanOptionsSheet extends ConsumerWidget {
 
   final AppStrings strings;
 
-  Future<void> _exportPlanJson(
-    BuildContext context,
-    WeeklySchedule schedule,
-  ) async {
-    final jsonText = schedule.toExportJson();
-    await Clipboard.setData(ClipboardData(text: jsonText));
-    HapticFeedback.lightImpact();
-    SoundService.instance.playSuccess();
-    if (!context.mounted) return;
-    Navigator.of(context).pop();
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text(strings.exportPlanCopiedMessage),
-        ),
-      );
-  }
-
-  Future<void> _importPlanJson(BuildContext context, WidgetRef ref) async {
-    Navigator.of(context).pop();
-    final imported = await showDialog<WeeklySchedule>(
-      context: context,
-      builder: (_) => _ImportPlanDialog(strings: strings),
-    );
-    if (imported == null || !context.mounted) return;
-    await ref.read(weeklyScheduleProvider.notifier).replaceSchedule(imported);
-    HapticFeedback.mediumImpact();
-    SoundService.instance.playSuccess();
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text(strings.importPlanSuccessMessage),
-        ),
-      );
-  }
-
   Future<void> _exportPdf(BuildContext context, WeeklySchedule schedule) async {
     Navigator.of(context).pop();
     try {
@@ -1227,24 +1185,6 @@ class _PlanOptionsSheet extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 14),
-            _PlanOptionTile(
-              key: const ValueKey<String>('plan_opt_export_json'),
-              icon: Icons.upload_file_rounded,
-              accentColor: AppColors.kiwiLime,
-              title: strings.exportPlanOptionTitle,
-              subtitle: strings.exportPlanOptionSubtitle,
-              onTap: () => _exportPlanJson(context, schedule),
-            ),
-            const SizedBox(height: 10),
-            _PlanOptionTile(
-              key: const ValueKey<String>('plan_opt_import_json'),
-              icon: Icons.download_rounded,
-              accentColor: AppColors.electricBlue,
-              title: strings.importPlanOptionTitle,
-              subtitle: strings.importPlanOptionSubtitle,
-              onTap: () => _importPlanJson(context, ref),
-            ),
-            const SizedBox(height: 10),
             _PlanOptionTile(
               key: const ValueKey<String>('plan_opt_print_pdf'),
               icon: Icons.picture_as_pdf_rounded,
@@ -1332,97 +1272,6 @@ class _PlanOptionTile extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ImportPlanDialog extends StatefulWidget {
-  const _ImportPlanDialog({required this.strings});
-
-  final AppStrings strings;
-
-  @override
-  State<_ImportPlanDialog> createState() => _ImportPlanDialogState();
-}
-
-class _ImportPlanDialogState extends State<_ImportPlanDialog> {
-  final _controller = TextEditingController();
-  String? _error;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final parsed = WeeklySchedule.tryParseImportJson(_controller.text);
-    if (parsed == null) {
-      setState(() => _error = widget.strings.importPlanInvalidError);
-      return;
-    }
-    Navigator.of(context).pop(parsed);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = widget.strings;
-    return AlertDialog(
-      backgroundColor: AppColors.charcoal,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: AppColors.subtleBorder),
-      ),
-      title: Text(
-        strings.importPlanDialogTitle,
-        style: Theme.of(
-          context,
-        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-      ),
-      content: SizedBox(
-        width: 420,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_error != null) ...[
-              IronErrorBanner(message: _error!),
-              const SizedBox(height: 10),
-            ],
-            TextField(
-              controller: _controller,
-              textDirection: TextDirection.ltr,
-              maxLines: 7,
-              onChanged: (_) {
-                if (_error != null) setState(() => _error = null);
-              },
-              decoration: InputDecoration(
-                hintText: strings.importPlanInputHint,
-                alignLabelWithHint: true,
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(
-            strings.cancel,
-            style: const TextStyle(color: AppColors.offWhite),
-          ),
-        ),
-        TextButton(
-          onPressed: _submit,
-          child: Text(
-            strings.importPlanAction,
-            style: const TextStyle(
-              color: AppColors.kiwiLime,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

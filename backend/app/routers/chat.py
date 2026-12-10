@@ -217,7 +217,7 @@ def complete_chat(
 def provider_reply(user_id, messages):
     ai_limits.count_request(user_id)
     try:
-        return llm.complete(messages, max_tokens=700)
+        return llm.complete(messages, max_tokens=700, retry_unavailable=True)
     except llm.LLMError as error:
         raise HTTPException(status_code=error.status_code, detail=error.message)
 

@@ -25,9 +25,14 @@ def test_saved_chat_history_ownership_and_deletion(client):
     assert first.json()["is_mock"] is True
     first_id = first.json()["conversation_id"]
     path = f"{CONVERSATIONS}/{first_id}"
-    first_page = client.get(path, headers=owner).json()
+    response = client.get(path, headers=owner)
+    assert response.status_code == 200
+    first_page = response.json()
     assert first_page["title"] == "خطة التمرين"
     assert first_page["created_at"].endswith("Z")
+    assert first_page["updated_at"].endswith("Z")
+    assert len(first_page["messages"]) == 2
+    assert all(message["created_at"].endswith("Z") for message in first_page["messages"])
 
     second = client.post("/chat", headers=owner, json={"message": "Second chat", "save": True})
     second_id = second.json()["conversation_id"]

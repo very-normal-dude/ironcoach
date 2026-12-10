@@ -1449,6 +1449,12 @@ class AppStrings {
               : 'Daily AI allowance reached. Please try again tomorrow.',
         );
       case 502:
+        if (trimmedDetail == 'The AI provider returned an error (HTTP 503).') {
+          return _pick(
+            ar: 'مزوّد الذكاء الاصطناعي غير متاح مؤقتاً. حاول بعد قليل.',
+            en: 'The AI provider is temporarily unavailable. Try again shortly.',
+          );
+        }
         final hasCustom502 =
             trimmedDetail != null &&
             trimmedDetail.isNotEmpty &&
@@ -2156,35 +2162,41 @@ class AppStrings {
       _pick(ar: 'تم تبديل $dayA مع $dayB', en: 'Swapped $dayA & $dayB');
   String get markAsRestDayAction =>
       _pick(ar: 'تعيين كيوم راحة', en: 'Mark as Rest Day');
+  String get settingsPlanBackupSection =>
+      _pick(ar: 'نسخ الخطة واستعادتها', en: 'Plan Backup & Restore');
   String get exportPlanOptionTitle =>
-      _pick(ar: 'تصدير ملف الخطة', en: 'Export Plan File');
+      _pick(ar: 'نسخ الخطة', en: 'Copy Plan Backup');
   String get exportPlanOptionSubtitle => _pick(
-    ar: 'نسخ هيكل الخطة والروتينات بصيغة JSON بدون بيانات شخصية',
-    en: 'Copy plan structure & routines as clean JSON (no personal logs)',
+    ar: 'انسخ الخطة والروتينات إلى الحافظة بصيغة JSON',
+    en: 'Copy your schedule and routines to the clipboard as JSON',
   );
   String get exportPlanCopiedMessage => _pick(
-    ar: 'تم نسخ ملف الخطة (JSON) إلى الحافظة',
-    en: 'Plan JSON copied to clipboard',
+    ar: 'تم نسخ الخطة إلى الحافظة. احفظ النص لاستعادتها لاحقاً.',
+    en: 'Plan copied to the clipboard. Save the text to restore it later.',
   );
   String get importPlanOptionTitle =>
-      _pick(ar: 'استيراد ملف خطة', en: 'Import Plan File');
+      _pick(ar: 'استعادة خطة', en: 'Restore a Plan');
   String get importPlanOptionSubtitle => _pick(
-    ar: 'لصق ملف خطة JSON لتحميل جدول جاهز أو نسخة احتياطية',
-    en: 'Paste an Iron Coach plan JSON to load a shared or backup schedule',
+    ar: 'الصق نص JSON لخطة محفوظة أو مشتركة',
+    en: 'Paste JSON from a saved or shared plan',
   );
   String get importPlanDialogTitle =>
-      _pick(ar: 'استيراد خطة (JSON)', en: 'Import Plan (JSON)');
+      _pick(ar: 'استعادة خطة (JSON)', en: 'Restore Plan (JSON)');
+  String get importPlanReplacesCurrent => _pick(
+    ar: 'استعادة النسخة تستبدل جدولك الأسبوعي وروتيناتك المخصصة الحالية.',
+    en: 'Restoring the backup replaces your current schedule and custom routines.',
+  );
   String get importPlanInputHint => _pick(
     ar: 'الصق محتوى JSON للخطة هنا...',
     en: 'Paste exported Iron Coach plan JSON here...',
   );
-  String get importPlanAction => _pick(ar: 'استيراد', en: 'Import');
+  String get importPlanAction => _pick(ar: 'استعادة', en: 'Restore');
   String get importPlanInvalidError => _pick(
     ar: 'صيغة JSON غير صالحة أو لا تطابق هيكل خطة Iron Coach.',
     en: 'Invalid JSON format or unrecognized Iron Coach plan structure.',
   );
   String get importPlanSuccessMessage =>
-      _pick(ar: 'تم استيراد الخطة وتطبيقها بنجاح', en: 'Plan imported successfully');
+      _pick(ar: 'تمت استعادة الخطة', en: 'Plan restored');
   String get printPdfOptionTitle =>
       _pick(ar: 'طباعة / حفظ كملف PDF', en: 'Print / Save as PDF');
   String get printPdfOptionSubtitle => _pick(

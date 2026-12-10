@@ -4,6 +4,8 @@ Switching provider = changing LLM_BASE_URL, LLM_MODEL and LLM_API_KEY in .env. N
 Error messages raised here are written to be shown to the app user: they never contain the API key.
 """
 import logging
+from random import uniform
+from time import monotonic, sleep
 
 import httpx
 
@@ -26,7 +28,13 @@ def is_configured() -> bool:
     return bool(settings.llm_api_key and settings.llm_model and settings.llm_base_url)
 
 
-def complete(messages: list[dict], temperature: float = 0.4, max_tokens: int = 700) -> str:
+def complete(
+    messages: list[dict],
+    temperature: float = 0.4,
+    max_tokens: int = 700,
+    *,
+    retry_unavailable: bool = False,
+) -> str:
     """Sends the chat messages and returns the model's text answer."""
     if not is_configured():
         raise LLMError("The AI provider is not configured.", 503)
@@ -45,9 +53,18 @@ def complete(messages: list[dict], temperature: float = 0.4, max_tokens: int = 7
         payload["reasoning_effort"] = settings.llm_reasoning_effort
     headers = {"Authorization": f"Bearer {settings.llm_api_key.strip()}", "Content-Type": "application/json"}
 
+    timeout = settings.llm_timeout_seconds
+    deadline = monotonic() + timeout
     try:
-        with httpx.Client(transport=_transport, timeout=settings.llm_timeout_seconds) as client:
+        with httpx.Client(transport=_transport, timeout=timeout) as client:
             response = client.post(url, headers=headers, json=payload)
+            if retry_unavailable and response.status_code == 503 and "retry-after" not in response.headers:
+                delay = uniform(1, 1.25)
+                remaining = deadline - monotonic() - delay
+                if remaining > 0:
+                    logger.info("AI provider returned HTTP 503; retrying once")
+                    sleep(delay)
+                    response = client.post(url, headers=headers, json=payload, timeout=remaining)
     except httpx.TimeoutException:
         raise LLMError("The AI provider took too long to answer. Please try again.", 504)
     except httpx.HTTPError:

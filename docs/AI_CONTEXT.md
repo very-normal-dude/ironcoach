@@ -122,6 +122,14 @@ Rules the app can rely on:
 
 ## 8. Status
 
+The coach retries a provider HTTP 503 once when the provider gives no retry interval and the request has time remaining. Flutter explains persistent provider unavailability in Arabic or English.
+
+Flutter stores downloaded exercise images in the device cache for the library and detail screens. The web app uses the browser's image loading and caching.
+
+Saved coach conversations and their messages return UTC timestamps in the conversation detail response.
+
+Flutter Settings includes bilingual plan backup and restore. The weekly plan menu offers PDF export and routine creation from workout history.
+
 Stage 8 stabilization evidence and open verification are tracked in the [progress report](STAGE8_PROGRESS.md). Authentication rejects overlong UTF-8 passwords before bcrypt and requires the expiration claim issued by the server.
 
 Stage 8.1 updates legacy Flutter tests for the current onboarding, navigation, and confirmation flows. IBM Plex Sans Arabic loads from local assets. [Flutter stabilization and frontend handoff](STAGE8_1.md)
@@ -163,6 +171,14 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-10 — Retry a transient provider 503 within the existing request timeout budget. Respect the provider's Retry-After response and return the existing 502 error contract for persistent outages.
+
+- 2026-12-10 — Share cached exercise image files by URL across native Flutter screens and size decoded images for their display. Keep the existing exercise URLs and browser image loading.
+
+- 2026-12-10 — Use the same UTC datetime validator for saved chat conversations and messages. Backend tests override local AI provider settings before test collection.
+
+- 2026-12-10 — Put clipboard-based JSON plan backup and restore in Settings. Restore replaces the current local weekly schedule and custom routines using the existing plan format.
 
 - 2026-12-10 — Use the app locale for catalog names and instructions, including the bundled guest catalog. The backend refreshes Arabic names for existing shared USDA rows by source ID on startup, preserving nutrition data, identifiers and meal references.
 

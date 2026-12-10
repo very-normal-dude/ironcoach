@@ -15,8 +15,10 @@ import '../../../core/widgets/iron_card.dart';
 import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_tactile.dart';
 import '../../../core/widgets/iron_text_field.dart';
+import '../../../data/models/training_plan.dart';
 import '../../../data/repositories/local_settings_repository.dart';
 import '../../auth/application/auth_provider.dart';
+import '../../home/application/home_plan_provider.dart';
 import '../../home/application/home_tour_provider.dart';
 import '../application/settings_provider.dart';
 
@@ -108,6 +110,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await ref.read(homeTourProvider.notifier).replayTour();
     if (!mounted) return;
     context.go(AppRoutes.home);
+  }
+
+  Future<void> _exportPlanBackup(AppStrings strings) async {
+    final schedule = ref.read(weeklyScheduleProvider);
+    await Clipboard.setData(ClipboardData(text: schedule.toExportJson()));
+    HapticFeedback.lightImpact();
+    SoundService.instance.playSuccess();
+    if (!mounted) return;
+    _showPlanBackupMessage(strings.exportPlanCopiedMessage);
+  }
+
+  Future<void> _restorePlanBackup(AppStrings strings) async {
+    final imported = await showDialog<WeeklySchedule>(
+      context: context,
+      builder: (_) => _ImportPlanDialog(strings: strings),
+    );
+    if (imported == null || !mounted) return;
+    await ref.read(weeklyScheduleProvider.notifier).replaceSchedule(imported);
+    HapticFeedback.mediumImpact();
+    SoundService.instance.playSuccess();
+    if (!mounted) return;
+    _showPlanBackupMessage(strings.importPlanSuccessMessage);
+  }
+
+  void _showPlanBackupMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(behavior: SnackBarBehavior.floating, content: Text(message)),
+      );
   }
 
   Future<bool> _confirmSessionDialog({
@@ -582,6 +614,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  _SectionLabel(label: strings.settingsPlanBackupSection),
+                  const SizedBox(height: 10),
+                  IronCard(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _ActionTile(
+                          icon: Icons.copy_rounded,
+                          title: strings.exportPlanOptionTitle,
+                          subtitle: strings.exportPlanOptionSubtitle,
+                          onTap: () => _exportPlanBackup(strings),
+                        ),
+                        const SizedBox(height: 12),
+                        _ActionTile(
+                          icon: Icons.restore_rounded,
+                          title: strings.importPlanOptionTitle,
+                          subtitle: strings.importPlanOptionSubtitle,
+                          onTap: () => _restorePlanBackup(strings),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   _SectionLabel(label: strings.aboutAppTitle),
                   const SizedBox(height: 10),
                   IronCard(
@@ -871,6 +927,100 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ImportPlanDialog extends StatefulWidget {
+  const _ImportPlanDialog({required this.strings});
+
+  final AppStrings strings;
+
+  @override
+  State<_ImportPlanDialog> createState() => _ImportPlanDialogState();
+}
+
+class _ImportPlanDialogState extends State<_ImportPlanDialog> {
+  final _controller = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final parsed = WeeklySchedule.tryParseImportJson(_controller.text);
+    if (parsed == null) {
+      setState(() => _error = widget.strings.importPlanInvalidError);
+      return;
+    }
+    Navigator.of(context).pop(parsed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = widget.strings;
+    return AlertDialog(
+      scrollable: true,
+      backgroundColor: AppColors.charcoal,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: AppColors.subtleBorder),
+      ),
+      title: Text(
+        strings.importPlanDialogTitle,
+        style: Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+      ),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(strings.importPlanReplacesCurrent),
+            const SizedBox(height: 10),
+            if (_error != null) ...[
+              IronErrorBanner(message: _error!),
+              const SizedBox(height: 10),
+            ],
+            TextField(
+              controller: _controller,
+              textDirection: TextDirection.ltr,
+              maxLines: 7,
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
+              decoration: InputDecoration(
+                hintText: strings.importPlanInputHint,
+                alignLabelWithHint: true,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(
+            strings.cancel,
+            style: const TextStyle(color: AppColors.offWhite),
+          ),
+        ),
+        TextButton(
+          onPressed: _submit,
+          child: Text(
+            strings.importPlanAction,
+            style: const TextStyle(
+              color: AppColors.kiwiLime,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

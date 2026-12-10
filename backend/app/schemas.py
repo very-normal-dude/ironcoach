@@ -4,7 +4,7 @@ from unicodedata import category
 
 from typing import Annotated, Literal
 
-from pydantic import BeforeValidator, BaseModel, ConfigDict, EmailStr, Field, SecretStr, StringConstraints, computed_field, field_validator, model_validator
+from pydantic import AfterValidator, BeforeValidator, BaseModel, ConfigDict, EmailStr, Field, SecretStr, StringConstraints, computed_field, field_validator, model_validator
 
 from app.config import settings
 
@@ -337,19 +337,23 @@ class ChatRename(BaseModel):
         return value
 
 
+def _as_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+UtcDateTime = Annotated[datetime, AfterValidator(_as_utc)]
+
+
 class ChatConversationOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     title: str
     recommendation_id: int | None
-    created_at: datetime
-    updated_at: datetime
-
-    @field_validator("created_at", "updated_at")
-    @classmethod
-    def as_utc(cls, value: datetime) -> datetime:
-        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+    created_at: UtcDateTime
+    updated_at: UtcDateTime
 
 
 class ChatMessageOut(BaseModel):
@@ -359,9 +363,7 @@ class ChatMessageOut(BaseModel):
     role: Literal["user", "assistant"]
     content: str
     is_mock: bool | None
-    created_at: datetime
-
-    _as_utc = field_validator("created_at")(ChatConversationOut.as_utc)
+    created_at: UtcDateTime
 
 
 class ChatConversationPage(BaseModel):

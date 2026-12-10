@@ -364,6 +364,9 @@ class _ExerciseImageCarousel extends StatefulWidget {
 }
 
 class _ExerciseImageCarouselState extends State<_ExerciseImageCarousel> {
+  static const _height = 220.0;
+  static const _imagePadding = 12.0;
+
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
@@ -375,6 +378,9 @@ class _ExerciseImageCarouselState extends State<_ExerciseImageCarousel> {
 
   @override
   Widget build(BuildContext context) {
+    final cacheHeight =
+        ((_height - 2 * _imagePadding) * MediaQuery.devicePixelRatioOf(context))
+            .round();
     final urls = widget.imageUrls
         .map((url) => url.trim())
         .where((url) => url.isNotEmpty)
@@ -383,7 +389,7 @@ class _ExerciseImageCarouselState extends State<_ExerciseImageCarousel> {
     return IronCard(
       padding: EdgeInsets.zero,
       child: SizedBox(
-        height: 220,
+        height: _height,
         child: urls.isEmpty
             ? const Center(
                 child: Icon(
@@ -402,11 +408,15 @@ class _ExerciseImageCarouselState extends State<_ExerciseImageCarousel> {
                     itemBuilder: (context, index) {
                       return Container(
                         color: AppColors.nearBlack,
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(_imagePadding),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.network(
-                            urls[index],
+                          child: Image(
+                            image: ResizeImage.resizeIfNeeded(
+                              null,
+                              cacheHeight,
+                              exerciseImageProvider(urls[index]),
+                            ),
                             fit: BoxFit.contain,
                             errorBuilder: (_, _, _) => const Center(
                               child: Icon(
@@ -415,8 +425,8 @@ class _ExerciseImageCarouselState extends State<_ExerciseImageCarousel> {
                                 size: 44,
                               ),
                             ),
-                            loadingBuilder: (context, child, progress) {
-                              if (progress == null) return child;
+                            frameBuilder: (context, child, frame, loaded) {
+                              if (frame != null || loaded) return child;
                               return const IronLoader(size: 24);
                             },
                           ),

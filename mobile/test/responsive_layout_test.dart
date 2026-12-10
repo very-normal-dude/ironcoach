@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -171,6 +171,83 @@ Future<void> _waitForImageWork(
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  testWidgets('Settings copies and restores an existing plan backup', (
+    tester,
+  ) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    String? clipboardText;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        clipboardText = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    final strings = AppStrings.forLocale(const Locale('en'));
+    final container = await _pumpLayoutApp(
+      tester,
+      language: 'en',
+      auth: const AuthState.guest(),
+    );
+    container.read(routerProvider).go(AppRoutes.settings);
+    await pumpApp(tester);
+    final schedule = container.read(weeklyScheduleProvider.notifier);
+    final templateId = StarterWorkoutTemplates.all.first.id;
+    await schedule.assignDay(DateTime.monday, templateId);
+
+    final backupTitle = find.text(strings.settingsPlanBackupSection);
+    await tester.ensureVisible(backupTitle);
+    await pumpApp(tester);
+    expect(backupTitle.hitTestable(), findsOneWidget);
+
+    final copy = find.text(strings.exportPlanOptionTitle);
+    await tester.ensureVisible(copy);
+    await pumpApp(tester);
+    await tester.tap(copy);
+    await pumpApp(tester);
+    expect(WeeklySchedule.tryParseImportJson(clipboardText!)?.days, {
+      DateTime.monday: templateId,
+    });
+    expect(find.text(strings.exportPlanCopiedMessage), findsOneWidget);
+    await schedule.assignDay(DateTime.monday, null);
+
+    final restore = find.text(strings.importPlanOptionTitle);
+    await tester.ensureVisible(restore);
+    await pumpApp(tester);
+    await tester.tap(restore);
+    await pumpApp(tester);
+    expect(find.text(strings.importPlanReplacesCurrent), findsOneWidget);
+    final input = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    final submit = find.widgetWithText(TextButton, strings.importPlanAction);
+    await tester.enterText(input, 'invalid');
+    await tester.tap(submit);
+    await pumpApp(tester);
+    expect(find.text(strings.importPlanInvalidError), findsOneWidget);
+    expect(
+      container.read(weeklyScheduleProvider).days[DateTime.monday],
+      isNull,
+    );
+
+    await tester.enterText(input, clipboardText!);
+    await tester.tap(submit);
+    await pumpApp(tester);
+    expect(find.text(strings.importPlanSuccessMessage), findsOneWidget);
+    expect(
+      container.read(weeklyScheduleProvider).days[DateTime.monday],
+      templateId,
+    );
+    final saved = await container
+        .read(localPlanRepositoryProvider)
+        .loadSchedule(userScope: '_guest');
+    expect(saved.days[DateTime.monday], templateId);
   });
 
   const cases = [
@@ -414,6 +491,12 @@ void main() {
               await tester.tap(find.byKey(const ValueKey('plan_options_btn')));
               await pumpApp(tester);
               final sheet = find.byType(BottomSheet);
+              expect(find.text(strings.exportPlanOptionTitle), findsNothing);
+              expect(find.text(strings.importPlanOptionTitle), findsNothing);
+              expect(
+                find.byKey(const ValueKey('plan_opt_print_pdf')),
+                findsOneWidget,
+              );
               final lastOption = find.byKey(
                 const ValueKey('plan_opt_from_history'),
               );
