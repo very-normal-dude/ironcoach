@@ -8,10 +8,12 @@
 
 ## ATES · طلب توصية التدريب وحفظها
 
-المخطط يبدأ بعد تحميل سجل التوصيات وإرسال نموذج صالح. يرسل Flutter إلى `POST /intelligence/training/{exercise_id}/recommendations` الوزن الحالي والزيادة المقترحة والحدين الأدنى والأعلى للتكرارات وعدد مجموعات العمل. يتحقق الخادم من التمرين ويقرأ حتى ست جلسات للمستخدم في آخر 42 يوماً. يستخدم ATES بيانات المجموعات ويعيد قراراً مع سببه. الأسطر الموجّهة إلى قاعدة البيانات تختصر قراءات SQL المرتبطة بالتمرين وسجل الجلسات. [زر الطلب والحفظ](../../../mobile/lib/features/workouts/presentation/ates_recommendations_screen.dart#L91) · [قراءة الجلسات](../../../backend/app/routers/intelligence.py#L77) · [محرك ATES](../../../backend/app/services/intelligence/trends.py#L23)
+يبدأ المخطط بعد تحميل سجل التوصيات. يرسل Flutter طلباً صالحاً مع رمز المصادقة إلى `POST /intelligence/training/{exercise_id}/recommendations`. يتضمّن الطلب `weight_kg` و`increment_kg` و`target_min` و`target_max` و`working_sets`. [إرسال النموذج](../../../mobile/lib/features/workouts/presentation/ates_recommendations_screen.dart#L91) · [مسار الحفظ](../../../backend/app/routers/intelligence.py#L130)
 
-يعرض إطار `alt` نتائج المراجعة، وعدم كفاية البيانات، وتثبيت الوزن، واقتراح زيادته. يحفظ الخادم القرار ومدخلاته في جميع الفروع، ثم يرجع `201 Created` وتظهر النتيجة في سجل التوصيات. [حفظ القرار](../../../backend/app/routers/intelligence.py#L130)
+يبحث الخادم عن التمرين ويتحقق من أهليته. يوضّح إطار `break` رجوع `404` عند غياب التمرين أو `422` عندما يكون التمرين غير مدعوم. بعدها، للتمرين المؤهل، يقرأ الخادم أحدث ست جلسات كحد أقصى لهذا المستخدم والتمرين ضمن آخر 42 يوماً. تختصر رسائل قاعدة البيانات قراءات الجلسات والمجموعات. [التحقق وقراءة السجل](../../../backend/app/routers/intelligence.py#L77)
+
+يعرض إطار `alt` نتائج محرك ATES الأربع. يحفظ الخادم القرار ومدخلاته بعد أيٍّ من هذه النتائج، بما فيها `insufficient_data`، ثم يعيد `201 Created` مع السجل المحفوظ. تضيف الواجهة السجل في بداية القائمة. [قواعد ATES](../../../backend/app/services/intelligence/trends.py#L23) · [حفظ القرار](../../../backend/app/routers/intelligence.py#L130) · [تحديث القائمة](../../../mobile/lib/features/workouts/presentation/ates_recommendations_screen.dart#L102)
 
 ## التحقق
 
-راجعت اتجاهات الطلبات والردود وفروع `alt` مقابل مسارات Flutter وFastAPI. نجح 61 اختباراً مركّزاً لمحركات التقدير والتوصية ومساراتها. صدّرت PNG وPDF من SVG نفسه، وفحصت الصورتين وصفحتي PDF بصرياً. طابقت النصوص وإحداثيات الأشكال واتجاهات الأسهم بين SVG وملفات Draw.io.
+في المراجعة الأولى لمخططي ANES وATES نجح 61 اختباراً مركّزاً. في مراجعة مخطط ATES المحدّثة نجحت اختبارات الخلفية الـ257. طابقت تسميات مخطط ATES وإحداثيات طرفي كل سهم بين Draw.io وSVG، وصدّرت PNG وPDF من رسم SVG.

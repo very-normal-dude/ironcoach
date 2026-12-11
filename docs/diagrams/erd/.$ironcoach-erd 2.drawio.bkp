@@ -1,0 +1,1180 @@
+<mxfile host="Electron">
+  <diagram id="ironcoach-erd" name="ERD and device storage">
+    <mxGraphModel dx="3439" dy="2089" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="0" page="1" pageScale="1" pageWidth="1980" pageHeight="2070" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=39;fontColor=#172c42;fontStyle=1;" value="IronCoach | Entity-Relationship Diagram" vertex="1">
+          <mxGeometry height="109" width="872.98" x="17" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="key-account" parent="1" style="rounded=0;fillColor=#e9effa;strokeColor=#254971;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="15" width="15" x="507" y="220.5" as="geometry" />
+        </mxCell>
+        <mxCell id="key-text-account" parent="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#456078;fontStyle=0;" value="Account and security" vertex="1">
+          <mxGeometry height="21" width="235" x="530" y="217" as="geometry" />
+        </mxCell>
+        <mxCell id="key-training" parent="1" style="rounded=0;fillColor=#e4f2ec;strokeColor=#245e4b;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="15" width="15" x="765" y="220.5" as="geometry" />
+        </mxCell>
+        <mxCell id="key-text-training" parent="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#456078;fontStyle=0;" value="Training and ATES" vertex="1">
+          <mxGeometry height="21" width="201" x="788" y="217" as="geometry" />
+        </mxCell>
+        <mxCell id="key-nutrition" parent="1" style="rounded=0;fillColor=#e3f2f3;strokeColor=#205860;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="15" width="15" x="1023" y="220.5" as="geometry" />
+        </mxCell>
+        <mxCell id="key-text-nutrition" parent="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#456078;fontStyle=0;" value="Nutrition, water and ANES" vertex="1">
+          <mxGeometry height="21" width="291" x="1046" y="217" as="geometry" />
+        </mxCell>
+        <mxCell id="key-coach" parent="1" style="rounded=0;fillColor=#eeebf7;strokeColor=#584480;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="15" width="15" x="1281" y="220.5" as="geometry" />
+        </mxCell>
+        <mxCell id="key-text-coach" parent="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#456078;fontStyle=0;" value="Coach and chat" vertex="1">
+          <mxGeometry height="21" width="167" x="1304" y="217" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-workout_sessions-user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=0.0;exitY=0.13071895424836602;exitPerimeter=0;entryX=1.0;entryY=0.45517241379310347;entryPerimeter=0;" target="workout_sessions" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="991.68" y="842.7" />
+              <mxPoint x="891.54" y="388.97" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-training_recommendations-user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=0.0;exitY=0.31699346405228757;exitPerimeter=0;entryX=1.0;entryY=0.39662447257383965;entryPerimeter=0;" target="training_recommendations" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="991.68" y="901.47" />
+              <mxPoint x="891.54" y="715.85" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-chat_conversations-user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=0.0;exitY=0.5065359477124183;exitPerimeter=0;entryX=1.0;entryY=0.2774869109947644;entryPerimeter=0;" target="chat_conversations" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="991.68" y="961.29" />
+              <mxPoint x="891.54" y="1112.87" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-daily_recommendations-user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=0.0;exitY=0.6993464052287581;exitPerimeter=0;entryX=1.0;entryY=0.5327868852459017;entryPerimeter=0;" target="daily_recommendations" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="991.68" y="1022.12" />
+              <mxPoint x="891.54" y="1366.54" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-password_reset_codes-user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=0.0;exitY=0.8856209150326797;exitPerimeter=0;entryX=1.0;entryY=0.4206896551724138;entryPerimeter=0;" target="password_reset_codes" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="991.68" y="1080.9" />
+              <mxPoint x="891.54" y="1524.31" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-foods-owner_user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=1.0;exitY=0.09477124183006536;exitPerimeter=0;entryX=0.0;entryY=0.26501766784452296;entryPerimeter=0;" target="foods" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1429.76" y="831.35" />
+              <mxPoint x="1550.75" y="359.06" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-meal_logs-user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=1.0;exitY=0.2222222222222222;exitPerimeter=0;entryX=0.0;entryY=0.35602094240837695;entryPerimeter=0;" target="meal_logs" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1429.76" y="871.57" />
+              <mxPoint x="1550.75" y="724.11" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-nutrition_day_confirmations-user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=1.0;exitY=0.34967320261437906;exitPerimeter=0;entryX=0.0;entryY=0.38620689655172413;entryPerimeter=0;" target="nutrition_day_confirmations" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1429.76" y="911.79" />
+              <mxPoint x="1550.75" y="950.97" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-bodyweight_measurements-user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=1.0;exitY=0.477124183006536;exitPerimeter=0;entryX=0.0;entryY=0.3630952380952381;entryPerimeter=0;" target="bodyweight_measurements" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1429.76" y="952" />
+              <mxPoint x="1550.75" y="1139.68" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-bodyweight_imports-user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=1.0;exitY=0.6045751633986928;exitPerimeter=0;entryX=0.0;entryY=0.6464646464646465;entryPerimeter=0;" target="bodyweight_imports" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1429.76" y="992.22" />
+              <mxPoint x="1550.75" y="1359.32" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-water_entries-user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=1.0;exitY=0.7320261437908496;exitPerimeter=0;entryX=0.0;entryY=0.4482758620689655;entryPerimeter=0;" target="water_entries" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1429.76" y="1032.44" />
+              <mxPoint x="1550.75" y="1491.32" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-nutrition_recommendations-user_id" edge="1" parent="1" source="users" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=1.0;exitY=0.8594771241830066;exitPerimeter=0;entryX=0.0;entryY=0.22968197879858657;entryPerimeter=0;" target="nutrition_recommendations" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1429.76" y="1072.65" />
+              <mxPoint x="1550.75" y="1672.81" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-workout_sets-session_id" edge="1" parent="1" source="workout_sessions" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=0.0;exitY=0.36551724137931035;exitPerimeter=0;entryX=1.0;entryY=0.238562091503268;entryPerimeter=0;" target="workout_sets" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="449.28" y="375.56" />
+              <mxPoint x="415.91" y="375.56" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-training_recommendations-exercise_id" edge="1" parent="1" source="exercises" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=1.0;exitY=0.20915032679738563;exitPerimeter=0;entryX=0.0;entryY=0.510548523206751;entryPerimeter=0;" target="training_recommendations" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="411.73" y="743.7" />
+              <mxPoint x="445.11" y="743.7" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-chat_messages-conversation_id" edge="1" parent="1" source="chat_conversations" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=0.0;exitY=0.4816753926701571;exitPerimeter=0;entryX=1.0;entryY=0.4712041884816754;entryPerimeter=0;" target="chat_messages" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="449.28" y="1153.09" />
+              <mxPoint x="415.91" y="1153.09" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-workout_sets-exercise_id" edge="1" parent="1" source="exercises" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=0.5;exitY=0.0;exitPerimeter=0;entryX=0.5;entryY=1.0;entryPerimeter=0;" target="workout_sets" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-meal_logs-food_id" edge="1" parent="1" source="foods" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=0.5087719298245614;exitY=1.0;exitPerimeter=0;entryX=0.5087719298245614;entryY=0.0;entryPerimeter=0;" target="meal_logs" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-chat_conversations-recommendation_id" edge="1" parent="1" source="training_recommendations" style="edgeStyle=none;rounded=0;strokeColor=#617f98;strokeWidth=1.6;startArrow=none;endArrow=none;exitX=0.4678362573099415;exitY=1.0;exitPerimeter=0;entryX=0.4678362573099415;entryY=0.0;entryPerimeter=0;" target="chat_conversations" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="315.55" width="356.73" x="14.33" y="300.28" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-header" parent="workout_sets" style="rounded=0;fillColor=#e4f2ec;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.2795751633987" width="354.6438596491228" x="1.0430701754385965" y="1.0312091503267975" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-name" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#245e4b;fontStyle=1;" value="workout_sets" vertex="1">
+          <mxGeometry height="25.78022875816994" width="331.6963157894737" x="13.559912280701756" y="8.76527777777778" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-key-id" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#245e4b;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561764705882354" width="57.36885964912282" x="12.516842105263159" y="45.88880718954249" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-field-id" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="44.341993464052294" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-type-id" parent="workout_sets" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="44.857598039215695" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-key-session_id" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#245e4b;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561764705882354" width="57.36885964912282" x="12.516842105263159" y="69.60661764705883" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-field-session_id" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="session_id" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="68.05980392156864" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-type-session_id" parent="workout_sets" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="68.57540849673202" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-key-exercise_id" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#245e4b;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561764705882354" width="57.36885964912282" x="12.516842105263159" y="93.32442810457518" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-field-exercise_id" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="exercise_id" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="91.77761437908498" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-type-exercise_id" parent="workout_sets" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="92.29321895424837" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-field-weight_kg" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="weight_kg" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="115.49542483660133" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-type-weight_kg" parent="workout_sets" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="FLOAT" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="116.01102941176472" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-field-reps" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="reps" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="139.21323529411765" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-type-reps" parent="workout_sets" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="139.72883986928107" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-field-estimated_1rm_kg" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="estimated_1rm_kg" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="162.931045751634" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-type-estimated_1rm_kg" parent="workout_sets" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="FLOAT" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="163.4466503267974" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-field-is_pr" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="is_pr" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="186.64885620915035" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-type-is_pr" parent="workout_sets" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="BOOLEAN" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="187.16446078431375" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-field-rir" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="rir" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="210.36666666666667" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-type-rir" parent="workout_sets" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="210.8822712418301" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-field-set_type" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="set_type" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="234.08447712418302" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-type-set_type" parent="workout_sets" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(20)?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="234.60008169934645" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-field-technique_ok" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="technique_ok" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="257.8022875816994" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-type-technique_ok" parent="workout_sets" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="BOOLEAN?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="258.3178921568628" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-field-pain_reported" parent="workout_sets" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="pain_reported" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="281.5200980392157" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sets-type-pain_reported" parent="workout_sets" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="BOOLEAN?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="282.03570261437915" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="315.55" width="356.73" x="14.33" y="677.7" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-header" parent="exercises" style="rounded=0;fillColor=#e4f2ec;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.2795751633987" width="354.6438596491228" x="1.0430701754385965" y="1.0312091503267975" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-name" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#245e4b;fontStyle=1;" value="exercises" vertex="1">
+          <mxGeometry height="25.78022875816994" width="331.6963157894737" x="13.559912280701756" y="8.76527777777778" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-key-id" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#245e4b;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561764705882354" width="57.36885964912282" x="12.516842105263159" y="45.88880718954249" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-field-id" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="44.341993464052294" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-type-id" parent="exercises" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="44.857598039215695" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-key-source_id" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#245e4b;fontStyle=1;" value="UQ" vertex="1">
+          <mxGeometry height="18.561764705882354" width="57.36885964912282" x="12.516842105263159" y="69.60661764705883" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-field-source_id" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="source_id" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="68.05980392156864" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-type-source_id" parent="exercises" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(150)?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="68.57540849673202" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-field-name" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="name" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="91.77761437908498" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-type-name" parent="exercises" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(150)" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="92.29321895424837" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-field-muscle_group" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="muscle_group" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="115.49542483660133" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-type-muscle_group" parent="exercises" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(50)" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="116.01102941176472" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-field-equipment" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="equipment" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="139.21323529411765" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-type-equipment" parent="exercises" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(50)?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="139.72883986928107" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-field-level" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="level" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="162.931045751634" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-type-level" parent="exercises" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(30)?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="163.4466503267974" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-field-category" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="category" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="186.64885620915035" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-type-category" parent="exercises" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(50)?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="187.16446078431375" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-field-primary_muscles" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="primary_muscles" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="210.36666666666667" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-type-primary_muscles" parent="exercises" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="JSON" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="210.8822712418301" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-field-secondary_muscles" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="secondary_muscles" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="234.08447712418302" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-type-secondary_muscles" parent="exercises" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="JSON" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="234.60008169934645" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-field-instructions" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="instructions" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="257.8022875816994" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-type-instructions" parent="exercises" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="JSON" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="258.3178921568628" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-field-images" parent="exercises" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="images" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="281.5200980392157" as="geometry" />
+        </mxCell>
+        <mxCell id="exercises-type-images" parent="exercises" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="JSON" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="282.03570261437915" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="196.96" width="356.73" x="14.33" y="1060.27" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-header" parent="chat_messages" style="rounded=0;fillColor=#eeebf7;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.27937172774869" width="354.6438596491228" x="1.0430701754385965" y="1.0312041884816754" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-name" parent="chat_messages" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#584480;fontStyle=1;" value="chat_messages" vertex="1">
+          <mxGeometry height="25.780104712041886" width="331.6963157894737" x="13.559912280701756" y="8.76523560209424" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-key-id" parent="chat_messages" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#584480;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561675392670157" width="57.36885964912282" x="12.516842105263159" y="45.88858638743456" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-field-id" parent="chat_messages" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="44.34178010471204" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-type-id" parent="chat_messages" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="44.85738219895288" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-key-conversation_id" parent="chat_messages" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#584480;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561675392670157" width="57.36885964912282" x="12.516842105263159" y="69.60628272251309" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-field-conversation_id" parent="chat_messages" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="conversation_id" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="68.05947643979059" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-type-conversation_id" parent="chat_messages" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="68.5750785340314" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-field-role" parent="chat_messages" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="role" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="91.77717277486911" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-type-role" parent="chat_messages" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(9)" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="92.29277486910995" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-field-content" parent="chat_messages" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="content" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="115.49486910994764" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-type-content" parent="chat_messages" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="TEXT" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="116.01047120418848" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-field-is_mock" parent="chat_messages" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="is_mock" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="139.21256544502617" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-type-is_mock" parent="chat_messages" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="BOOLEAN?" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="139.72816753926702" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-field-created_at" parent="chat_messages" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="created_at" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="162.9302617801047" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_messages-type-created_at" parent="chat_messages" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATETIME" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="163.44586387434555" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_limits" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="125.81" width="356.73" x="14.33" y="1473.79" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_limits-header" parent="password_reset_limits" style="rounded=0;fillColor=#e9effa;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.28040983606558" width="354.6438596491228" x="1.0430701754385965" y="1.0312295081967213" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_limits-name" parent="password_reset_limits" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#254971;fontStyle=1;" value="password_reset_limits" vertex="1">
+          <mxGeometry height="25.780737704918035" width="331.6963157894737" x="13.559912280701756" y="8.765450819672132" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_limits-key-key" parent="password_reset_limits" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#254971;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.562131147540985" width="57.36885964912282" x="12.516842105263159" y="45.8897131147541" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_limits-field-key" parent="password_reset_limits" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="key" vertex="1">
+          <mxGeometry height="21.65581967213115" width="171.06350877192983" x="69.88570175438598" y="44.34286885245902" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_limits-type-key" parent="password_reset_limits" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(64)" vertex="1">
+          <mxGeometry height="20.624590163934425" width="112.65157894736844" x="232.60464912280702" y="44.858483606557385" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_limits-field-expires_at" parent="password_reset_limits" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="expires_at" vertex="1">
+          <mxGeometry height="21.65581967213115" width="171.06350877192983" x="69.88570175438598" y="68.06114754098361" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_limits-type-expires_at" parent="password_reset_limits" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624590163934425" width="112.65157894736844" x="232.60464912280702" y="68.57676229508198" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_limits-field-count" parent="password_reset_limits" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="count" vertex="1">
+          <mxGeometry height="21.65581967213115" width="171.06350877192983" x="69.88570175438598" y="91.7794262295082" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_limits-type-count" parent="password_reset_limits" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624590163934425" width="112.65157894736844" x="232.60464912280702" y="92.29504098360657" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="149.52" width="356.73" x="489.96" y="320.9" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-header" parent="workout_sessions" style="rounded=0;fillColor=#e4f2ec;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.27806896551724" width="354.6438596491228" x="1.0430701754385965" y="1.0311724137931035" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-name" parent="workout_sessions" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#245e4b;fontStyle=1;" value="workout_sessions" vertex="1">
+          <mxGeometry height="25.779310344827586" width="331.6963157894737" x="13.559912280701756" y="8.76496551724138" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-key-id" parent="workout_sessions" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#245e4b;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561103448275862" width="57.36885964912282" x="12.516842105263159" y="45.8871724137931" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-field-id" parent="workout_sessions" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="44.34041379310345" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-type-id" parent="workout_sessions" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="44.856" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-key-user_id" parent="workout_sessions" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#245e4b;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561103448275862" width="57.36885964912282" x="12.516842105263159" y="69.60413793103449" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-field-user_id" parent="workout_sessions" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="user_id" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="68.05737931034483" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-type-user_id" parent="workout_sessions" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="68.57296551724139" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-field-date" parent="workout_sessions" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="date" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="91.7743448275862" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-type-date" parent="workout_sessions" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATE" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="92.28993103448276" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-field-notes" parent="workout_sessions" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="notes" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="115.4913103448276" as="geometry" />
+        </mxCell>
+        <mxCell id="workout_sessions-type-notes" parent="workout_sessions" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(500)?" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="116.00689655172414" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="244.39" width="356.73" x="489.96" y="618.92" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-header" parent="training_recommendations" style="rounded=0;fillColor=#e4f2ec;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.27843881856539" width="354.6438596491228" x="1.0430701754385965" y="1.031181434599156" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-name" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#245e4b;fontStyle=1;" value="training_recommendations" vertex="1">
+          <mxGeometry height="25.7795358649789" width="331.6963157894737" x="13.559912280701756" y="8.765042194092826" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-key-id" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#245e4b;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561265822784808" width="57.36885964912282" x="12.516842105263159" y="45.887573839662444" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-field-id" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.654810126582273" width="171.06350877192983" x="69.88570175438598" y="44.34080168776371" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-type-id" parent="training_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62362869198312" width="112.65157894736844" x="232.60464912280702" y="44.85639240506329" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-key-user_id" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#245e4b;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561265822784808" width="57.36885964912282" x="12.516842105263159" y="69.60474683544304" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-field-user_id" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="user_id" vertex="1">
+          <mxGeometry height="21.654810126582273" width="171.06350877192983" x="69.88570175438598" y="68.0579746835443" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-type-user_id" parent="training_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62362869198312" width="112.65157894736844" x="232.60464912280702" y="68.57356540084388" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-key-exercise_id" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#245e4b;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561265822784808" width="57.36885964912282" x="12.516842105263159" y="93.32191983122361" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-field-exercise_id" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="exercise_id" vertex="1">
+          <mxGeometry height="21.654810126582273" width="171.06350877192983" x="69.88570175438598" y="91.77514767932489" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-type-exercise_id" parent="training_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62362869198312" width="112.65157894736844" x="232.60464912280702" y="92.29073839662446" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-field-request_data" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="request_data" vertex="1">
+          <mxGeometry height="21.654810126582273" width="171.06350877192983" x="69.88570175438598" y="115.49232067510546" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-type-request_data" parent="training_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="JSON" vertex="1">
+          <mxGeometry height="20.62362869198312" width="112.65157894736844" x="232.60464912280702" y="116.00791139240505" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-field-decision_data" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="decision_data" vertex="1">
+          <mxGeometry height="21.654810126582273" width="171.06350877192983" x="69.88570175438598" y="139.20949367088608" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-type-decision_data" parent="training_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="JSON" vertex="1">
+          <mxGeometry height="20.62362869198312" width="112.65157894736844" x="232.60464912280702" y="139.72508438818565" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-field-created_at" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="created_at" vertex="1">
+          <mxGeometry height="21.654810126582273" width="171.06350877192983" x="69.88570175438598" y="162.92666666666665" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-type-created_at" parent="training_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATETIME" vertex="1">
+          <mxGeometry height="20.62362869198312" width="112.65157894736844" x="232.60464912280702" y="163.44225738396622" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-field-feedback" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="feedback" vertex="1">
+          <mxGeometry height="21.654810126582273" width="171.06350877192983" x="69.88570175438598" y="186.64383966244722" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-type-feedback" parent="training_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(20)?" vertex="1">
+          <mxGeometry height="20.62362869198312" width="112.65157894736844" x="232.60464912280702" y="187.15943037974682" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-field-feedback_at" parent="training_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="feedback_at" vertex="1">
+          <mxGeometry height="21.654810126582273" width="171.06350877192983" x="69.88570175438598" y="210.36101265822782" as="geometry" />
+        </mxCell>
+        <mxCell id="training_recommendations-type-feedback_at" parent="training_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATETIME?" vertex="1">
+          <mxGeometry height="20.62362869198312" width="112.65157894736844" x="232.60464912280702" y="210.8766033755274" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="196.96" width="356.73" x="489.96" y="1058.21" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-header" parent="chat_conversations" style="rounded=0;fillColor=#eeebf7;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.27937172774869" width="354.6438596491228" x="1.0430701754385965" y="1.0312041884816754" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-name" parent="chat_conversations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#584480;fontStyle=1;" value="chat_conversations" vertex="1">
+          <mxGeometry height="25.780104712041886" width="331.6963157894737" x="13.559912280701756" y="8.76523560209424" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-key-id" parent="chat_conversations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#584480;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561675392670157" width="57.36885964912282" x="12.516842105263159" y="45.88858638743456" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-field-id" parent="chat_conversations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="44.34178010471204" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-type-id" parent="chat_conversations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="44.85738219895288" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-key-user_id" parent="chat_conversations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#584480;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561675392670157" width="57.36885964912282" x="12.516842105263159" y="69.60628272251309" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-field-user_id" parent="chat_conversations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="user_id" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="68.05947643979059" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-type-user_id" parent="chat_conversations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="68.5750785340314" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-key-recommendation_id" parent="chat_conversations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#584480;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561675392670157" width="57.36885964912282" x="12.516842105263159" y="93.32397905759163" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-field-recommendation_id" parent="chat_conversations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="recommendation_id" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="91.77717277486911" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-type-recommendation_id" parent="chat_conversations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER?" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="92.29277486910995" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-field-title" parent="chat_conversations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="title" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="115.49486910994764" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-type-title" parent="chat_conversations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(100)" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="116.01047120418848" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-field-created_at" parent="chat_conversations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="created_at" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="139.21256544502617" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-type-created_at" parent="chat_conversations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATETIME" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="139.72816753926702" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-field-updated_at" parent="chat_conversations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="updated_at" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="162.9302617801047" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_conversations-type-updated_at" parent="chat_conversations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATETIME" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="163.44586387434555" as="geometry" />
+        </mxCell>
+        <mxCell id="daily_recommendations" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="125.81" width="356.73" x="489.96" y="1299.51" as="geometry" />
+        </mxCell>
+        <mxCell id="daily_recommendations-header" parent="daily_recommendations" style="rounded=0;fillColor=#eeebf7;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.28040983606558" width="354.6438596491228" x="1.0430701754385965" y="1.0312295081967213" as="geometry" />
+        </mxCell>
+        <mxCell id="daily_recommendations-name" parent="daily_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#584480;fontStyle=1;" value="daily_recommendations" vertex="1">
+          <mxGeometry height="25.780737704918035" width="331.6963157894737" x="13.559912280701756" y="8.765450819672132" as="geometry" />
+        </mxCell>
+        <mxCell id="daily_recommendations-key-user_id" parent="daily_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#584480;fontStyle=1;" value="PK FK" vertex="1">
+          <mxGeometry height="18.562131147540985" width="57.36885964912282" x="12.516842105263159" y="45.8897131147541" as="geometry" />
+        </mxCell>
+        <mxCell id="daily_recommendations-field-user_id" parent="daily_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="user_id" vertex="1">
+          <mxGeometry height="21.65581967213115" width="171.06350877192983" x="69.88570175438598" y="44.34286885245902" as="geometry" />
+        </mxCell>
+        <mxCell id="daily_recommendations-type-user_id" parent="daily_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624590163934425" width="112.65157894736844" x="232.60464912280702" y="44.858483606557385" as="geometry" />
+        </mxCell>
+        <mxCell id="daily_recommendations-key-date" parent="daily_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#584480;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.562131147540985" width="57.36885964912282" x="12.516842105263159" y="69.6079918032787" as="geometry" />
+        </mxCell>
+        <mxCell id="daily_recommendations-field-date" parent="daily_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="date" vertex="1">
+          <mxGeometry height="21.65581967213115" width="171.06350877192983" x="69.88570175438598" y="68.06114754098361" as="geometry" />
+        </mxCell>
+        <mxCell id="daily_recommendations-type-date" parent="daily_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATE" vertex="1">
+          <mxGeometry height="20.624590163934425" width="112.65157894736844" x="232.60464912280702" y="68.57676229508198" as="geometry" />
+        </mxCell>
+        <mxCell id="daily_recommendations-field-kind" parent="daily_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="kind" vertex="1">
+          <mxGeometry height="21.65581967213115" width="171.06350877192983" x="69.88570175438598" y="91.7794262295082" as="geometry" />
+        </mxCell>
+        <mxCell id="daily_recommendations-type-kind" parent="daily_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(24)" vertex="1">
+          <mxGeometry height="20.624590163934425" width="112.65157894736844" x="232.60464912280702" y="92.29504098360657" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="149.52" width="356.73" x="489.96" y="1461.41" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes-header" parent="password_reset_codes" style="rounded=0;fillColor=#e9effa;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.27806896551724" width="354.6438596491228" x="1.0430701754385965" y="1.0311724137931035" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes-name" parent="password_reset_codes" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#254971;fontStyle=1;" value="password_reset_codes" vertex="1">
+          <mxGeometry height="25.779310344827586" width="331.6963157894737" x="13.559912280701756" y="8.76496551724138" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes-key-user_id" parent="password_reset_codes" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#254971;fontStyle=1;" value="PK FK" vertex="1">
+          <mxGeometry height="18.561103448275862" width="57.36885964912282" x="12.516842105263159" y="45.8871724137931" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes-field-user_id" parent="password_reset_codes" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="user_id" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="44.34041379310345" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes-type-user_id" parent="password_reset_codes" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="44.856" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes-field-digest" parent="password_reset_codes" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="digest" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="68.05737931034483" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes-type-digest" parent="password_reset_codes" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(64)" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="68.57296551724139" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes-field-expires_at" parent="password_reset_codes" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="expires_at" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="91.7743448275862" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes-type-expires_at" parent="password_reset_codes" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="92.28993103448276" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes-field-attempts" parent="password_reset_codes" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="attempts" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="115.4913103448276" as="geometry" />
+        </mxCell>
+        <mxCell id="password_reset_codes-type-attempts" parent="password_reset_codes" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="116.00689655172414" as="geometry" />
+        </mxCell>
+        <mxCell id="users" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="315.55" width="356.73" x="1032.36" y="801.44" as="geometry" />
+        </mxCell>
+        <mxCell id="users-header" parent="users" style="rounded=0;fillColor=#e9effa;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.2795751633987" width="354.6438596491228" x="1.0430701754385965" y="1.0312091503267975" as="geometry" />
+        </mxCell>
+        <mxCell id="users-name" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#254971;fontStyle=1;" value="users" vertex="1">
+          <mxGeometry height="25.78022875816994" width="331.6963157894737" x="13.559912280701756" y="8.76527777777778" as="geometry" />
+        </mxCell>
+        <mxCell id="users-key-id" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#254971;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561764705882354" width="57.36885964912282" x="12.516842105263159" y="45.88880718954249" as="geometry" />
+        </mxCell>
+        <mxCell id="users-field-id" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="44.341993464052294" as="geometry" />
+        </mxCell>
+        <mxCell id="users-type-id" parent="users" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="44.857598039215695" as="geometry" />
+        </mxCell>
+        <mxCell id="users-key-email" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#254971;fontStyle=1;" value="UQ" vertex="1">
+          <mxGeometry height="18.561764705882354" width="57.36885964912282" x="12.516842105263159" y="69.60661764705883" as="geometry" />
+        </mxCell>
+        <mxCell id="users-field-email" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="email" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="68.05980392156864" as="geometry" />
+        </mxCell>
+        <mxCell id="users-type-email" parent="users" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(255)" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="68.57540849673202" as="geometry" />
+        </mxCell>
+        <mxCell id="users-field-password_hash" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="password_hash" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="91.77761437908498" as="geometry" />
+        </mxCell>
+        <mxCell id="users-type-password_hash" parent="users" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(255)" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="92.29321895424837" as="geometry" />
+        </mxCell>
+        <mxCell id="users-field-weight_kg" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="weight_kg" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="115.49542483660133" as="geometry" />
+        </mxCell>
+        <mxCell id="users-type-weight_kg" parent="users" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="FLOAT?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="116.01102941176472" as="geometry" />
+        </mxCell>
+        <mxCell id="users-field-height_cm" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="height_cm" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="139.21323529411765" as="geometry" />
+        </mxCell>
+        <mxCell id="users-type-height_cm" parent="users" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="FLOAT?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="139.72883986928107" as="geometry" />
+        </mxCell>
+        <mxCell id="users-field-age" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="age" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="162.931045751634" as="geometry" />
+        </mxCell>
+        <mxCell id="users-type-age" parent="users" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="163.4466503267974" as="geometry" />
+        </mxCell>
+        <mxCell id="users-field-goal" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="goal" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="186.64885620915035" as="geometry" />
+        </mxCell>
+        <mxCell id="users-type-goal" parent="users" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(100)?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="187.16446078431375" as="geometry" />
+        </mxCell>
+        <mxCell id="users-field-created_at" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="created_at" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="210.36666666666667" as="geometry" />
+        </mxCell>
+        <mxCell id="users-type-created_at" parent="users" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATETIME" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="210.8822712418301" as="geometry" />
+        </mxCell>
+        <mxCell id="users-field-auth_version" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="auth_version" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="234.08447712418302" as="geometry" />
+        </mxCell>
+        <mxCell id="users-type-auth_version" parent="users" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="234.60008169934645" as="geometry" />
+        </mxCell>
+        <mxCell id="users-field-display_name" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="display_name" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="257.8022875816994" as="geometry" />
+        </mxCell>
+        <mxCell id="users-type-display_name" parent="users" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(100)?" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="258.3178921568628" as="geometry" />
+        </mxCell>
+        <mxCell id="users-field-water_goal_ml" parent="users" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="water_goal_ml" vertex="1">
+          <mxGeometry height="21.655392156862746" width="171.06350877192983" x="69.88570175438598" y="281.5200980392157" as="geometry" />
+        </mxCell>
+        <mxCell id="users-type-water_goal_ml" parent="users" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624183006535947" width="112.65157894736844" x="232.60464912280702" y="282.03570261437915" as="geometry" />
+        </mxCell>
+        <mxCell id="foods" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="291.83" width="356.73" x="1595.6" y="281.72" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-header" parent="foods" style="rounded=0;fillColor=#e3f2f3;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.27925795053004" width="354.6438596491228" x="1.0430701754385965" y="1.031201413427562" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-name" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#205860;fontStyle=1;" value="foods" vertex="1">
+          <mxGeometry height="25.78003533568905" width="331.6963157894737" x="13.559912280701756" y="8.765212014134276" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-key-id" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561625441696116" width="57.36885964912282" x="12.516842105263159" y="45.88846289752651" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-field-id" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="44.341660777385165" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-type-id" parent="foods" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="44.85726148409894" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-field-source" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="source" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="68.05929328621909" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-type-source" parent="foods" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(30)" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="68.57489399293287" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-key-source_id" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="UQ" vertex="1">
+          <mxGeometry height="18.561625441696116" width="57.36885964912282" x="12.516842105263159" y="93.32372791519435" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-field-source_id" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="source_id" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="91.77692579505302" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-type-source_id" parent="foods" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(100)?" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="92.29252650176679" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-key-owner_user_id" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561625441696116" width="57.36885964912282" x="12.516842105263159" y="117.04136042402828" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-field-owner_user_id" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="owner_user_id" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="115.49455830388693" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-type-owner_user_id" parent="foods" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER?" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="116.01015901060072" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-field-name" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="name" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="139.21219081272088" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-type-name" parent="foods" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(250)" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="139.72779151943465" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-field-name_ar" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="name_ar" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="162.9298233215548" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-type-name_ar" parent="foods" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(250)?" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="163.44542402826855" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-field-calories" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="calories" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="186.6474558303887" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-type-calories" parent="foods" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="FLOAT" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="187.16305653710248" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-field-protein_g" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="protein_g" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="210.36508833922264" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-type-protein_g" parent="foods" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="FLOAT" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="210.8806890459364" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-field-carbs_g" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="carbs_g" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="234.08272084805657" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-type-carbs_g" parent="foods" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="FLOAT" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="234.59832155477034" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-field-fat_g" parent="foods" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="fat_g" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="257.80035335689047" as="geometry" />
+        </mxCell>
+        <mxCell id="foods-type-fat_g" parent="foods" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="FLOAT" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="258.31595406360424" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="196.96" width="356.73" x="1595.6" y="653.98" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-header" parent="meal_logs" style="rounded=0;fillColor=#e3f2f3;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.27937172774869" width="354.6438596491228" x="1.0430701754385965" y="1.0312041884816754" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-name" parent="meal_logs" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#205860;fontStyle=1;" value="meal_logs" vertex="1">
+          <mxGeometry height="25.780104712041886" width="331.6963157894737" x="13.559912280701756" y="8.76523560209424" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-key-id" parent="meal_logs" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561675392670157" width="57.36885964912282" x="12.516842105263159" y="45.88858638743456" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-field-id" parent="meal_logs" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="44.34178010471204" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-type-id" parent="meal_logs" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="44.85738219895288" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-key-user_id" parent="meal_logs" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561675392670157" width="57.36885964912282" x="12.516842105263159" y="69.60628272251309" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-field-user_id" parent="meal_logs" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="user_id" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="68.05947643979059" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-type-user_id" parent="meal_logs" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="68.5750785340314" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-key-food_id" parent="meal_logs" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561675392670157" width="57.36885964912282" x="12.516842105263159" y="93.32397905759163" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-field-food_id" parent="meal_logs" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="food_id" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="91.77717277486911" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-type-food_id" parent="meal_logs" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="92.29277486910995" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-field-quantity_g" parent="meal_logs" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="quantity_g" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="115.49486910994764" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-type-quantity_g" parent="meal_logs" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="FLOAT" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="116.01047120418848" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-field-date" parent="meal_logs" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="date" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="139.21256544502617" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-type-date" parent="meal_logs" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATE" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="139.72816753926702" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-field-meal_type" parent="meal_logs" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="meal_type" vertex="1">
+          <mxGeometry height="21.65528795811518" width="171.06350877192983" x="69.88570175438598" y="162.9302617801047" as="geometry" />
+        </mxCell>
+        <mxCell id="meal_logs-type-meal_type" parent="meal_logs" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(20)?" vertex="1">
+          <mxGeometry height="20.624083769633508" width="112.65157894736844" x="232.60464912280702" y="163.44586387434555" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="149.52" width="356.73" x="1595.6" y="893.22" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-header" parent="nutrition_day_confirmations" style="rounded=0;fillColor=#e3f2f3;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.27806896551724" width="354.6438596491228" x="1.0430701754385965" y="1.0311724137931035" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-name" parent="nutrition_day_confirmations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#205860;fontStyle=1;" value="nutrition_day_confirmations" vertex="1">
+          <mxGeometry height="25.779310344827586" width="331.6963157894737" x="13.559912280701756" y="8.76496551724138" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-key-user_id" parent="nutrition_day_confirmations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="PK FK" vertex="1">
+          <mxGeometry height="18.561103448275862" width="57.36885964912282" x="12.516842105263159" y="45.8871724137931" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-field-user_id" parent="nutrition_day_confirmations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="user_id" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="44.34041379310345" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-type-user_id" parent="nutrition_day_confirmations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="44.856" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-key-date" parent="nutrition_day_confirmations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561103448275862" width="57.36885964912282" x="12.516842105263159" y="69.60413793103449" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-field-date" parent="nutrition_day_confirmations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="date" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="68.05737931034483" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-type-date" parent="nutrition_day_confirmations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATE" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="68.57296551724139" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-field-status" parent="nutrition_day_confirmations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="status" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="91.7743448275862" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-type-status" parent="nutrition_day_confirmations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(10)" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="92.28993103448276" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-field-meal_revision" parent="nutrition_day_confirmations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="meal_revision" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="115.4913103448276" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_day_confirmations-type-meal_revision" parent="nutrition_day_confirmations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(64)" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="116.00689655172414" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="173.24" width="356.73" x="1595.6" y="1076.78" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-header" parent="bodyweight_measurements" style="rounded=0;fillColor=#e3f2f3;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.27880952380953" width="354.6438596491228" x="1.0430701754385965" y="1.0311904761904762" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-name" parent="bodyweight_measurements" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#205860;fontStyle=1;" value="bodyweight_measurements" vertex="1">
+          <mxGeometry height="25.779761904761905" width="331.6963157894737" x="13.559912280701756" y="8.765119047619047" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-key-id" parent="bodyweight_measurements" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.56142857142857" width="57.36885964912282" x="12.516842105263159" y="45.88797619047619" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-field-id" parent="bodyweight_measurements" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.655" width="171.06350877192983" x="69.88570175438598" y="44.34119047619048" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-type-id" parent="bodyweight_measurements" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.623809523809527" width="112.65157894736844" x="232.60464912280702" y="44.856785714285714" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-key-user_id" parent="bodyweight_measurements" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.56142857142857" width="57.36885964912282" x="12.516842105263159" y="69.60535714285714" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-field-user_id" parent="bodyweight_measurements" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="user_id" vertex="1">
+          <mxGeometry height="21.655" width="171.06350877192983" x="69.88570175438598" y="68.05857142857143" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-type-user_id" parent="bodyweight_measurements" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.623809523809527" width="112.65157894736844" x="232.60464912280702" y="68.57416666666667" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-field-date" parent="bodyweight_measurements" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="date" vertex="1">
+          <mxGeometry height="21.655" width="171.06350877192983" x="69.88570175438598" y="91.77595238095238" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-type-date" parent="bodyweight_measurements" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATE" vertex="1">
+          <mxGeometry height="20.623809523809527" width="112.65157894736844" x="232.60464912280702" y="92.29154761904762" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-field-weight_kg" parent="bodyweight_measurements" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="weight_kg" vertex="1">
+          <mxGeometry height="21.655" width="171.06350877192983" x="69.88570175438598" y="115.49333333333334" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-type-weight_kg" parent="bodyweight_measurements" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="FLOAT" vertex="1">
+          <mxGeometry height="20.623809523809527" width="112.65157894736844" x="232.60464912280702" y="116.00892857142857" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_measurements-unique-0" parent="bodyweight_measurements" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#205860;fontStyle=1;" value="UQ (user_id, date, weight_kg)" vertex="1">
+          <mxGeometry height="20.623809523809527" width="331.6963157894737" x="12.516842105263159" y="139.72630952380953" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_imports" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="102.09" width="356.73" x="1595.6" y="1293.33" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_imports-header" parent="bodyweight_imports" style="rounded=0;fillColor=#e3f2f3;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.279696969696964" width="354.6438596491228" x="1.0430701754385965" y="1.0312121212121212" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_imports-name" parent="bodyweight_imports" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#205860;fontStyle=1;" value="bodyweight_imports" vertex="1">
+          <mxGeometry height="25.780303030303028" width="331.6963157894737" x="13.559912280701756" y="8.765303030303029" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_imports-key-user_id" parent="bodyweight_imports" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="PK FK" vertex="1">
+          <mxGeometry height="18.56181818181818" width="57.36885964912282" x="12.516842105263159" y="45.888939393939395" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_imports-field-user_id" parent="bodyweight_imports" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="user_id" vertex="1">
+          <mxGeometry height="21.655454545454543" width="171.06350877192983" x="69.88570175438598" y="44.34212121212121" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_imports-type-user_id" parent="bodyweight_imports" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.624242424242425" width="112.65157894736844" x="232.60464912280702" y="44.857727272727274" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_imports-key-source_id" parent="bodyweight_imports" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.56181818181818" width="57.36885964912282" x="12.516842105263159" y="69.60681818181817" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_imports-field-source_id" parent="bodyweight_imports" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="source_id" vertex="1">
+          <mxGeometry height="21.655454545454543" width="171.06350877192983" x="69.88570175438598" y="68.06" as="geometry" />
+        </mxCell>
+        <mxCell id="bodyweight_imports-type-source_id" parent="bodyweight_imports" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(100)" vertex="1">
+          <mxGeometry height="20.624242424242425" width="112.65157894736844" x="232.60464912280702" y="68.57560606060606" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="149.52" width="356.73" x="1595.6" y="1424.29" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-header" parent="water_entries" style="rounded=0;fillColor=#e3f2f3;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.27806896551724" width="354.6438596491228" x="1.0430701754385965" y="1.0311724137931035" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-name" parent="water_entries" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#205860;fontStyle=1;" value="water_entries" vertex="1">
+          <mxGeometry height="25.779310344827586" width="331.6963157894737" x="13.559912280701756" y="8.76496551724138" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-key-id" parent="water_entries" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561103448275862" width="57.36885964912282" x="12.516842105263159" y="45.8871724137931" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-field-id" parent="water_entries" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="44.34041379310345" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-type-id" parent="water_entries" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="44.856" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-key-user_id" parent="water_entries" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561103448275862" width="57.36885964912282" x="12.516842105263159" y="69.60413793103449" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-field-user_id" parent="water_entries" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="user_id" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="68.05737931034483" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-type-user_id" parent="water_entries" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="68.57296551724139" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-field-date" parent="water_entries" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="date" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="91.7743448275862" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-type-date" parent="water_entries" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATE" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="92.28993103448276" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-field-amount_ml" parent="water_entries" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="amount_ml" vertex="1">
+          <mxGeometry height="21.65462068965517" width="171.06350877192983" x="69.88570175438598" y="115.4913103448276" as="geometry" />
+        </mxCell>
+        <mxCell id="water_entries-type-amount_ml" parent="water_entries" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62344827586207" width="112.65157894736844" x="232.60464912280702" y="116.00689655172414" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#a4b8cb;strokeWidth=1.3;" value="" vertex="1">
+          <mxGeometry height="291.83" width="356.73" x="1595.6" y="1605.78" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-header" parent="nutrition_recommendations" style="rounded=0;fillColor=#e3f2f3;strokeColor=none;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="42.27925795053004" width="354.6438596491228" x="1.0430701754385965" y="1.031201413427562" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-name" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#205860;fontStyle=1;" value="nutrition_recommendations" vertex="1">
+          <mxGeometry height="25.78003533568905" width="331.6963157894737" x="13.559912280701756" y="8.765212014134276" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-key-id" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="18.561625441696116" width="57.36885964912282" x="12.516842105263159" y="45.88846289752651" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-field-id" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="id" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="44.341660777385165" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-type-id" parent="nutrition_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="44.85726148409894" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-key-user_id" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=12;fontColor=#205860;fontStyle=1;" value="FK" vertex="1">
+          <mxGeometry height="18.561625441696116" width="57.36885964912282" x="12.516842105263159" y="69.60609540636044" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-field-user_id" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="user_id" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="68.05929328621909" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-type-user_id" parent="nutrition_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="68.57489399293287" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-field-receipt_id" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="receipt_id" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="91.77692579505302" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-type-receipt_id" parent="nutrition_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(32)" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="92.29252650176679" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-field-expires_at" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="expires_at" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="115.49455830388693" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-type-expires_at" parent="nutrition_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="INTEGER" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="116.01015901060072" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-field-previewed_at" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="previewed_at" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="139.21219081272088" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-type-previewed_at" parent="nutrition_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATETIME" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="139.72779151943465" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-field-created_at" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="created_at" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="162.9298233215548" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-type-created_at" parent="nutrition_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATETIME" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="163.44542402826855" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-field-snapshot" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="snapshot" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="186.6474558303887" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-type-snapshot" parent="nutrition_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="JSON?" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="187.16305653710248" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-field-feedback" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="feedback" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="210.36508833922264" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-type-feedback" parent="nutrition_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="VARCHAR(10)?" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="210.8806890459364" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-field-feedback_at" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontColor=#172c42;fontStyle=0;" value="feedback_at" vertex="1">
+          <mxGeometry height="21.655229681978803" width="171.06350877192983" x="69.88570175438598" y="234.08272084805657" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-type-feedback_at" parent="nutrition_recommendations" style="text;html=0;align=right;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#456078;fontStyle=0;" value="DATETIME?" vertex="1">
+          <mxGeometry height="20.62402826855124" width="112.65157894736844" x="232.60464912280702" y="234.59832155477034" as="geometry" />
+        </mxCell>
+        <mxCell id="nutrition_recommendations-unique-0" parent="nutrition_recommendations" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=14;fontColor=#205860;fontStyle=1;" value="UQ (user_id, receipt_id)" vertex="1">
+          <mxGeometry height="20.62402826855124" width="331.6963157894737" x="12.516842105263159" y="258.31595406360424" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-workout_sessions-user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="989.07" y="822.58" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-workout_sessions-user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="851.39" y="368.86" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-training_recommendations-user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="989.07" y="881.36" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-training_recommendations-user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="851.39" y="695.75" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-chat_conversations-user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="989.07" y="941.17" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-chat_conversations-user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="851.39" y="1092.76" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-daily_recommendations-user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="989.07" y="1002.02" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-daily_recommendations-user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="851.39" y="1346.44" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-password_reset_codes-user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="989.07" y="1060.8" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-password_reset_codes-user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="851.39" y="1504.21" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-foods-owner_user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1393.78" y="811.24" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-foods-owner_user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1552.32" y="338.95" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-meal_logs-user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1393.78" y="851.46" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-meal_logs-user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1552.32" y="703.99" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-nutrition_day_confirmations-user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1393.78" y="891.67" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-nutrition_day_confirmations-user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1552.32" y="930.86" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-bodyweight_measurements-user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1393.78" y="931.89" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-bodyweight_measurements-user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1552.32" y="1119.57" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-bodyweight_imports-user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1393.78" y="972.11" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-bodyweight_imports-user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1552.32" y="1339.22" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-water_entries-user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1393.78" y="1012.32" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-water_entries-user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1552.32" y="1471.21" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-nutrition_recommendations-user_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1393.78" y="1052.54" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-nutrition_recommendations-user_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1552.32" y="1652.7" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-workout_sets-session_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="446.68" y="355.46" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-workout_sets-session_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="375.75" y="355.46" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-training_recommendations-exercise_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="375.75" y="723.59" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-training_recommendations-exercise_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="446.68" y="723.59" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-chat_messages-conversation_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="446.68" y="1132.97" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-chat_messages-conversation_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="375.75" y="1132.97" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-workout_sets-exercise_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="198.43" y="654.5" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-workout_sets-exercise_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="198.43" y="619.44" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-meal_logs-food_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1782.84" y="577.16" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-meal_logs-food_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="1782.84" y="630.78" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-chat_conversations-recommendation_id-parent" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..1" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="662.59" y="866.92" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-chat_conversations-recommendation_id-child" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;spacing=0;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=13;fontColor=#617f98;fontStyle=1;" value="0..*" vertex="1">
+          <mxGeometry height="19.59" width="38.59" x="662.59" y="1035.01" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
