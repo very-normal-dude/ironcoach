@@ -167,7 +167,7 @@ void main() {
 
       // Next protected request gets 401 -> redirects to Login with notice.
       expireOnMeals = true;
-      await tester.tap(find.text('Workouts').last);
+      await tester.tap(findNavTab('Workouts'));
       await pumpApp(tester);
 
       expect(await storage.readToken(), isNull);

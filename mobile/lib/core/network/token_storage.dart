@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../config/api_base_url_provider.dart';
 
 /// Abstraction for persisting the user's Bearer access token.
 abstract interface class TokenStorage {
@@ -10,15 +14,17 @@ abstract interface class TokenStorage {
   Future<void> deleteToken();
 }
 
-/// Cross-platform token storage:
+/// Cross-platform token storage for a single API base URL:
 /// - Uses [SharedPreferences] on Web/Chrome (avoids WebCrypto/localStorage edge
 ///   cases on plain HTTP `localhost`).
 /// - Uses [FlutterSecureStorage] on Android, iOS, and desktop platforms.
 class CrossPlatformTokenStorage implements TokenStorage {
   CrossPlatformTokenStorage({
+    required String baseUrl,
     FlutterSecureStorage? secureStorage,
     bool? isWebOverride,
-  }) : _secureStorage =
+  }) : _key = '${tokenKey}_server_${base64Url.encode(utf8.encode(baseUrl))}',
+       _secureStorage =
            secureStorage ??
            const FlutterSecureStorage(
              aOptions: AndroidOptions(encryptedSharedPreferences: true),
@@ -27,6 +33,8 @@ class CrossPlatformTokenStorage implements TokenStorage {
 
   static const String tokenKey = 'iron_coach_access_token';
 
+  // Legacy tokens have no recorded server. Only read tokens from scoped keys.
+  final String _key;
   final FlutterSecureStorage _secureStorage;
   final bool _isWeb;
 
@@ -34,29 +42,29 @@ class CrossPlatformTokenStorage implements TokenStorage {
   Future<String?> readToken() async {
     if (_isWeb) {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getString(tokenKey);
+      return prefs.getString(_key);
     }
-    return _secureStorage.read(key: tokenKey);
+    return _secureStorage.read(key: _key);
   }
 
   @override
   Future<void> writeToken(String token) async {
     if (_isWeb) {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(tokenKey, token);
+      await prefs.setString(_key, token);
       return;
     }
-    await _secureStorage.write(key: tokenKey, value: token);
+    await _secureStorage.write(key: _key, value: token);
   }
 
   @override
   Future<void> deleteToken() async {
     if (_isWeb) {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(tokenKey);
+      await prefs.remove(_key);
       return;
     }
-    await _secureStorage.delete(key: tokenKey);
+    await _secureStorage.delete(key: _key);
   }
 }
 
@@ -81,5 +89,5 @@ class InMemoryTokenStorage implements TokenStorage {
 }
 
 final tokenStorageProvider = Provider<TokenStorage>(
-  (ref) => CrossPlatformTokenStorage(),
+  (ref) => CrossPlatformTokenStorage(baseUrl: ref.watch(apiBaseUrlProvider)),
 );

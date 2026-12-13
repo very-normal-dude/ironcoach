@@ -32,21 +32,24 @@ class ApiBaseUrlNotifier extends Notifier<String> {
       await resetBaseUrl();
       return;
     }
-    ApiConfig.setBaseUrlOverride(trimmed);
     final prefs = ref.read(sharedPreferencesProvider);
     if (prefs != null) {
-      await prefs.setString(storageKey, ApiConfig.baseUrl);
+      await prefs.setString(
+        storageKey,
+        ApiConfig.resolveBaseUrl(overrideUrl: trimmed),
+      );
     }
+    ApiConfig.setBaseUrlOverride(trimmed);
     state = ApiConfig.baseUrl;
   }
 
   /// Clears any persisted override and reverts to [ApiConfig]'s platform default.
   Future<void> resetBaseUrl() async {
-    ApiConfig.setBaseUrlOverride(null);
     final prefs = ref.read(sharedPreferencesProvider);
     if (prefs != null) {
       await prefs.remove(storageKey);
     }
+    ApiConfig.setBaseUrlOverride(null);
     state = ApiConfig.baseUrl;
   }
 }

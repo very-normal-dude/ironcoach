@@ -208,7 +208,7 @@ void main() {
 
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
-    await tester.tap(find.text('Progress').last);
+    await tester.tap(findNavTab('Progress'));
     await pumpApp(tester);
 
     // Activity summary treats 28 missing days out of 30 as zero: active days 2/30.
@@ -312,7 +312,7 @@ void main() {
       initialChatHistory: seededHistory,
     );
 
-    await tester.tap(find.text('AI Coach').last);
+    await tester.tap(findNavTab('AI Coach'));
     await pumpApp(tester);
 
     // Generate personal advice (is_mock: true)
@@ -373,7 +373,7 @@ void main() {
 
     // Verify Arabic RTL advice flow passes lang=ar & shows Arabic Demo badge
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'ar');
-    await tester.tap(find.text('المدرب الذكي').last);
+    await tester.tap(findNavTab('المدرب الذكي'));
     await pumpApp(tester);
     await tester.tap(find.text('احصل على التوصية'));
     await pumpApp(tester);
@@ -427,7 +427,7 @@ void main() {
 
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
-    await tester.tap(find.text('AI Coach').last);
+    await tester.tap(findNavTab('AI Coach'));
     await pumpApp(tester);
 
     // 429 on /advice

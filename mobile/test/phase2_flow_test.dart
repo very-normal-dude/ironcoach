@@ -280,12 +280,12 @@ void main() {
       expect(find.text('PR'), findsOneWidget);
 
       // Navigate across bottom tabs
-      await tester.tap(find.text('Workouts').last);
+      await tester.tap(findNavTab('Workouts'));
       await pumpApp(tester);
       expect(find.text('Log Workout'), findsOneWidget);
       expect(find.text('History'), findsOneWidget);
 
-      await tester.tap(find.text('Home').last);
+      await tester.tap(findNavTab('Home'));
       await pumpApp(tester);
 
       // Open Profile & Settings

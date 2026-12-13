@@ -3,6 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:iron_coach/features/home/presentation/home_coach_centerpiece.dart';
 import 'package:iron_coach/features/home/presentation/home_screen.dart';
 
+Finder findNavTab(String label) => find.descendant(
+  of: find.byKey(const ValueKey('floating_nav_capsule')),
+  matching: find.byTooltip(label),
+);
+
 /// Advances finite app transitions while Home's ambient animation keeps ticking.
 Future<void> pumpApp(WidgetTester tester) async {
   const frame = Duration(milliseconds: 100);

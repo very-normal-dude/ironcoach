@@ -148,7 +148,7 @@ class ApiClient {
     VoidCallback? onUnauthorized,
   }) : _tokenStorage = tokenStorage,
        _onUnauthorized = onUnauthorized,
-       _useDynamicBaseUrl = dio == null && baseUrl == null,
+       baseUrl = dio?.options.baseUrl ?? baseUrl ?? ApiConfig.baseUrl,
        dio =
            dio ??
            Dio(
@@ -164,32 +164,33 @@ class ApiClient {
   }
 
   final Dio dio;
+  final String baseUrl;
   final TokenStorage _tokenStorage;
   final VoidCallback? _onUnauthorized;
-  final bool _useDynamicBaseUrl;
-
-  String get baseUrl =>
-      _useDynamicBaseUrl ? ApiConfig.baseUrl : dio.options.baseUrl;
 
   void _attachInterceptors() {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          if (_useDynamicBaseUrl) {
-            options.baseUrl = ApiConfig.baseUrl;
+          options.baseUrl = baseUrl;
+          final expectedServer = options.extra['ironcoachExpectedBaseUrl'];
+          final server = Uri.parse(baseUrl);
+          final destination = options.uri;
+          if ((expectedServer != null && expectedServer != baseUrl) ||
+              (destination.hasAuthority &&
+                  (destination.scheme != server.scheme ||
+                      destination.host != server.host ||
+                      destination.port != server.port))) {
+            handler.reject(
+              DioException(requestOptions: options, message: 'Server changed'),
+            );
+            return;
           }
           if (!options.headers.containsKey('Authorization')) {
             final token = await _tokenStorage.readToken();
             if (token != null && token.isNotEmpty) {
               options.headers['Authorization'] = 'Bearer $token';
             }
-          }
-          final expectedServer = options.extra['ironcoachExpectedBaseUrl'];
-          if (expectedServer != null && expectedServer != baseUrl) {
-            handler.reject(
-              DioException(requestOptions: options, message: 'Server changed'),
-            );
-            return;
           }
           handler.next(options);
         },
@@ -293,11 +294,19 @@ final authSessionExpiredCounterProvider = StateProvider<int>((ref) => 0);
 final apiClientProvider = Provider<ApiClient>((ref) {
   final storage = ref.watch(tokenStorageProvider);
   final baseUrl = ref.watch(apiBaseUrlProvider);
-  return ApiClient(
+  var disposed = false;
+  final client = ApiClient(
     tokenStorage: storage,
     baseUrl: baseUrl,
     onUnauthorized: () {
-      ref.read(authSessionExpiredCounterProvider.notifier).state++;
+      if (!disposed && ref.read(apiBaseUrlProvider) == baseUrl) {
+        ref.read(authSessionExpiredCounterProvider.notifier).state++;
+      }
     },
   );
+  ref.onDispose(() {
+    disposed = true;
+    client.dio.close(force: true);
+  });
+  return client;
 });

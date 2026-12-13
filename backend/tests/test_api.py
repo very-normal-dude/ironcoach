@@ -249,6 +249,23 @@ def test_pr_within_one_workout(client):
     assert [s["is_pr"] for s in r.json()["sets"]] == [True, False, True]
 
 
+def test_first_workout_for_exercise_has_no_pr_on_any_set(client):
+    headers = register_and_login(client)
+    bench = bench_id(client)
+    squat = client.get("/exercises", params={"q": "Barbell Squat"}).json()[0]["id"]
+    log_set(client, headers, bench, 80, 8)
+
+    result = client.post("/workouts", headers=headers, json={"sets": [
+        {"exercise_id": squat, "weight_kg": 40, "reps": 5},
+        {"exercise_id": bench, "weight_kg": 85, "reps": 8},
+        {"exercise_id": squat, "weight_kg": 60, "reps": 5},
+    ]})
+    assert result.status_code == 201
+    assert [s["is_pr"] for s in result.json()["sets"]] == [False, True, False]
+    assert log_set(client, headers, squat, 50, 5)["sets"][0]["is_pr"] is False
+    assert log_set(client, headers, squat, 65, 5)["sets"][0]["is_pr"] is True
+
+
 def test_pr_is_per_user(client):
     h1 = register_and_login(client, "one@test.com")
     h2 = register_and_login(client, "two@test.com")

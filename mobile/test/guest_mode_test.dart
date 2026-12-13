@@ -198,7 +198,7 @@ void main() {
       final adapter = await _pumpApp(tester, locale: 'en', initialGuest: true);
 
       // 1. Workouts -> lands on Exercises catalog, offline fallback works cleanly.
-      await tester.tap(find.text('Workouts').last);
+      await tester.tap(findNavTab('Workouts'));
       await pumpApp(tester);
       expect(find.text('Barbell Bench Press - Medium Grip'), findsOneWidget);
       expect(
@@ -233,7 +233,7 @@ void main() {
       expect(find.text('116.7 kg'), findsOneWidget);
 
       // 3. Nutrition -> Search Foods Database works without hitting /foods API.
-      await tester.tap(find.text('Nutrition').last);
+      await tester.tap(findNavTab('Nutrition'));
       await pumpApp(tester);
       await tester.tap(find.text('Search Foods Database'));
       await pumpApp(tester);
@@ -267,7 +267,7 @@ void main() {
       await pumpApp(tester);
 
       // 4. Progress -> lands on Body calculators (BMI + local 1RM).
-      await tester.tap(find.text('Progress').last);
+      await tester.tap(findNavTab('Progress'));
       await pumpApp(tester);
       expect(find.text('Body Mass Index (BMI)'), findsOneWidget);
       await tester.tap(find.text('Log Weight'));
@@ -287,7 +287,7 @@ void main() {
       final adapter = await _pumpApp(tester, locale: 'en', initialGuest: true);
 
       // Workouts -> History tab & Log Workout button
-      await tester.tap(find.text('Workouts').last);
+      await tester.tap(findNavTab('Workouts'));
       await pumpApp(tester);
       await tester.tap(find.text('Log Workout'));
       await pumpApp(tester);
@@ -303,7 +303,7 @@ void main() {
       expect(find.text('Workout History Requires an Account'), findsOneWidget);
 
       // Progress -> Overview & Lifts tabs
-      await tester.tap(find.text('Progress').last);
+      await tester.tap(findNavTab('Progress'));
       await pumpApp(tester);
       await tester.tap(find.text('Overview'));
       await pumpApp(tester);
@@ -313,7 +313,7 @@ void main() {
       expect(find.text('Saved Progress & Activity Logs'), findsOneWidget);
 
       // AI Coach -> Advice & Chat actions
-      await tester.tap(find.text('AI Coach').last);
+      await tester.tap(findNavTab('AI Coach'));
       await pumpApp(tester);
       await tester.tap(find.text('Get Advice'));
       await pumpApp(tester);

@@ -1,17 +1,23 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:iron_coach/core/config/api_base_url_provider.dart';
 import 'package:iron_coach/core/config/api_config.dart';
 import 'package:iron_coach/core/l10n/app_strings.dart';
+import 'package:iron_coach/core/l10n/locale_provider.dart';
 import 'package:iron_coach/core/network/api_client.dart';
 import 'package:iron_coach/core/network/token_storage.dart';
 import 'package:iron_coach/data/models/models.dart';
 import 'package:iron_coach/data/repositories/repositories.dart';
+import 'package:iron_coach/features/auth/application/auth_provider.dart';
 
 class _CapturedRequest {
   _CapturedRequest({
@@ -90,6 +96,94 @@ void main() {
       expect(ApiConfig.baseUrl, 'http://192.168.1.42:8000');
     });
   });
+
+  test(
+    'changing and resetting the server isolates requests and auth state',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      FlutterSecureStorage.setMockInitialValues({
+        CrossPlatformTokenStorage.tokenKey: 'legacy-token',
+      });
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final container = ProviderContainer(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      );
+      addTearDown(container.dispose);
+      addTearDown(() => ApiConfig.setBaseUrlOverride(null));
+
+      final originalStorage = container.read(tokenStorageProvider);
+      expect(await originalStorage.readToken(), isNull);
+      await originalStorage.writeToken('original-token');
+      final originalAdapter = _FakeHttpClientAdapter((options) async {
+        if (options.path != '/auth/me') return _jsonResponse([]);
+        return _jsonResponse({
+          'id': 1,
+          'email': 'athlete@example.test',
+          'weight_kg': 75,
+          'height_cm': 175,
+          'age': 24,
+          'goal': 'build_muscle',
+        });
+      });
+      const secondUrl = 'https://second.example.test';
+      final secondAdapter = _FakeHttpClientAdapter(
+        (_) async => _jsonResponse([]),
+      );
+      container.listen(apiClientProvider, (_, client) {
+        client.dio.httpClientAdapter = client.baseUrl == secondUrl
+            ? secondAdapter
+            : originalAdapter;
+      }, fireImmediately: true);
+      final authenticated = Completer<void>();
+      final unauthenticated = Completer<void>();
+      container.listen(authProvider, (_, next) {
+        if (next.isAuthenticated && !authenticated.isCompleted) {
+          authenticated.complete();
+        }
+        if (next.status == AuthStatus.unauthenticated &&
+            !unauthenticated.isCompleted) {
+          unauthenticated.complete();
+        }
+      });
+      await authenticated.future.timeout(const Duration(seconds: 3));
+      expect(
+        originalAdapter.requests.single.headers['Authorization'],
+        'Bearer original-token',
+      );
+
+      final url = container.read(apiBaseUrlProvider.notifier);
+      await url.setBaseUrl('$secondUrl/');
+      final secondStorage = container.read(tokenStorageProvider);
+      final secondClient = container.read(apiClientProvider);
+      await unauthenticated.future.timeout(const Duration(seconds: 3));
+
+      // An earlier login can only write to its original server's storage.
+      await originalStorage.writeToken('late-original-token');
+      await secondClient.get<List<dynamic>>('/exercises');
+      expect(secondAdapter.requests.single.headers['Authorization'], isNull);
+      await secondStorage.writeToken('second-token');
+      await secondClient.get<List<dynamic>>('/exercises');
+      expect(
+        secondAdapter.requests.last.headers['Authorization'],
+        'Bearer second-token',
+      );
+
+      await expectLater(
+        secondClient.get<List<dynamic>>('https://other.example.test/exercises'),
+        throwsA(isA<ApiException>()),
+      );
+      expect(secondAdapter.requests, hasLength(2));
+
+      await url.resetBaseUrl();
+      final resetClient = container.read(apiClientProvider);
+      await resetClient.get<List<dynamic>>('/exercises');
+      final request = originalAdapter.requests.singleWhere(
+        (r) => r.path == '/exercises',
+      );
+      expect(request.headers['Authorization'], 'Bearer late-original-token');
+    },
+  );
 
   group('AppStrings', () {
     test('translates muscles, equipment, levels, and meal types in AR/EN', () {

@@ -558,7 +558,7 @@ void main() {
       expect(find.text('80 kg'), findsOneWidget);
 
       // 2. Log a meal -> Home updates consumed, remaining, macros, and Goal Progress immediately
-      await tester.tap(find.text('Nutrition').last);
+      await tester.tap(findNavTab('Nutrition'));
       await pumpApp(tester);
       await tester.tap(find.text('Log Meal').first);
       await pumpApp(tester);
@@ -570,7 +570,7 @@ void main() {
       await tester.tap(find.text('Save Meal'));
       await pumpApp(tester);
 
-      await tester.tap(find.text('Home').last);
+      await tester.tap(findNavTab('Home'));
       await pumpApp(tester);
       await _scrollHomeTo(tester, find.text("Today's Nutrition"));
       // 200g chicken breast = 330 kcal, 62g P
@@ -579,7 +579,7 @@ void main() {
       expect(find.text('62 g'), findsOneWidget);
 
       // 3. Delete the logged meal and verify the empty state with its target.
-      await tester.tap(find.text('Nutrition').last);
+      await tester.tap(findNavTab('Nutrition'));
       await pumpApp(tester);
       final deleteMealBtn = find.byTooltip('Delete meal');
       await tester.ensureVisible(deleteMealBtn);
@@ -589,14 +589,14 @@ void main() {
       await tester.tap(find.text('Delete'));
       await pumpApp(tester);
 
-      await tester.tap(find.text('Home').last);
+      await tester.tap(findNavTab('Home'));
       await pumpApp(tester);
       await _scrollHomeTo(tester, find.text("Today's Nutrition"));
       expect(find.text('No meals logged today yet'), findsOneWidget);
       expect(find.text('3014 kcal left'), findsNothing);
 
       // 4. Complete a workout -> TodayPlanCard shows Completed Today, Activity & Goal Progress update
-      await tester.tap(find.text('Workouts').last);
+      await tester.tap(findNavTab('Workouts'));
       await pumpApp(tester);
       await tester.tap(find.text('Log Workout').first);
       await pumpApp(tester);
@@ -619,7 +619,7 @@ void main() {
       await tester.tap(done);
       await pumpApp(tester);
 
-      await tester.tap(find.text('Home').last);
+      await tester.tap(findNavTab('Home'));
       await pumpApp(tester);
       await _scrollHomeTo(tester, find.text('Completed Today'), delta: -240);
       expect(find.text('Completed Today'), findsOneWidget);
@@ -632,7 +632,7 @@ void main() {
       expect(find.text('640 kg'), findsOneWidget);
 
       // Delete workout -> Completed Today & counts revert immediately
-      await tester.tap(find.text('Workouts').last);
+      await tester.tap(findNavTab('Workouts'));
       await pumpApp(tester);
       await tester.tap(find.text('History').hitTestable());
       await pumpApp(tester);
@@ -641,7 +641,7 @@ void main() {
       await tester.tap(find.text('Delete'));
       await pumpApp(tester);
 
-      await tester.tap(find.text('Home').last);
+      await tester.tap(findNavTab('Home'));
       await pumpApp(tester);
       await _scrollHomeTo(tester, find.textContaining('Today:'), delta: -240);
       expect(find.text('Completed Today'), findsNothing);
@@ -707,7 +707,7 @@ void main() {
       await _pumpApp(tester, server: server, prefs: prefs);
 
       // Go to Nutrition -> scroll to Custom Meals -> Create Meal
-      await tester.tap(find.text('Nutrition').last);
+      await tester.tap(findNavTab('Nutrition'));
       await pumpApp(tester);
 
       final createBtn = find.byKey(
@@ -786,7 +786,7 @@ void main() {
 
       // 3. Simulate full app restart with same SharedPreferences -> custom meal persists!
       await _pumpApp(tester, server: server, prefs: prefs);
-      await tester.tap(find.text('Nutrition').last);
+      await tester.tap(findNavTab('Nutrition'));
       await pumpApp(tester);
       await _scrollNutritionTo(tester, find.text('Post-Workout Chicken Rice'));
       expect(find.text('Post-Workout Chicken Rice'), findsOneWidget);
@@ -815,13 +815,13 @@ void main() {
       expect(find.text('Lunch'), findsOneWidget);
 
       // Home Dashboard updates immediately too
-      await tester.tap(find.text('Home').last);
+      await tester.tap(findNavTab('Home'));
       await pumpApp(tester);
       await _scrollHomeTo(tester, find.text("Today's Nutrition"));
       expect(find.text('620 kcal'), findsOneWidget);
 
       // 5. Edit saved custom meal -> historical diary entry stays 620 kcal!
-      await tester.tap(find.text('Nutrition').last);
+      await tester.tap(findNavTab('Nutrition'));
       await pumpApp(tester);
       final editFinder = find.byTooltip('Edit');
       await _scrollNutritionTo(tester, editFinder);
@@ -890,7 +890,7 @@ void main() {
       await _scrollHomeTo(tester, find.text('التقدم نحو الهدف'));
       expect(find.text('التقدم نحو الهدف'), findsOneWidget);
 
-      await tester.tap(find.text('التغذية').last);
+      await tester.tap(findNavTab('التغذية'));
       await pumpApp(tester);
       await _scrollNutritionTo(tester, find.text('الوجبات المخصصة'));
       expect(find.text('الوجبات المخصصة'), findsOneWidget);
@@ -939,7 +939,7 @@ void main() {
       );
       await pumpApp(tester);
 
-      await tester.tap(find.text('Nutrition').last);
+      await tester.tap(findNavTab('Nutrition'));
       await pumpApp(tester);
       await _scrollNutritionTo(
         tester,

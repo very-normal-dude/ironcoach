@@ -350,7 +350,7 @@ void main() {
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
     // Open Workouts tab -> switch to Exercises tab
-    await tester.tap(find.text('Workouts').last);
+    await tester.tap(findNavTab('Workouts'));
     await pumpApp(tester);
     await tester.tap(find.text('Exercises'));
     await pumpApp(tester);
@@ -402,7 +402,7 @@ void main() {
     });
 
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'ar');
-    await tester.tap(find.text('التمارين').last);
+    await tester.tap(findNavTab('التمارين'));
     await pumpApp(tester);
     await tester.tap(find.text('مكتبة التمارين'));
     await pumpApp(tester);
@@ -470,7 +470,7 @@ void main() {
 
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
-    await tester.tap(find.text('Workouts').last);
+    await tester.tap(findNavTab('Workouts'));
     await pumpApp(tester);
     await tester.tap(find.text('Exercises'));
     await pumpApp(tester);
@@ -521,7 +521,7 @@ void main() {
 
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
-    await tester.tap(find.text('Workouts').last);
+    await tester.tap(findNavTab('Workouts'));
     await pumpApp(tester);
     await tester.tap(find.text('1RM Tool'));
     await pumpApp(tester);
@@ -613,7 +613,7 @@ void main() {
 
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
-    await tester.tap(find.text('Workouts').last);
+    await tester.tap(findNavTab('Workouts'));
     await pumpApp(tester);
     expect(find.text('No workouts logged yet'), findsOneWidget);
 

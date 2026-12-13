@@ -111,8 +111,8 @@ def create_workout(
     if missing:
         raise HTTPException(status_code=404, detail=f"Unknown exercise id(s): {sorted(missing)}")
 
-    # Best estimated 1RM per exercise from the user's saved history. A set is a PR only if it
-    # beats a previous best. The very first time you do an exercise is NOT flagged as a PR.
+    # Seed the best values with saved history. Only exercises with prior workouts can
+    # earn a PR, and later sets must beat any PR already earned in this workout.
     best = dict(
         db.execute(
             select(models.WorkoutSet.exercise_id, func.max(models.WorkoutSet.estimated_1rm_kg))
@@ -144,7 +144,8 @@ def create_workout(
                 is_pr=previous is not None and estimate > previous,
             )
         )
-        best[s.exercise_id] = max(previous or 0, estimate)
+        if previous is not None:
+            best[s.exercise_id] = max(previous, estimate)
     db.add(session)
     db.commit()
     db.refresh(session)

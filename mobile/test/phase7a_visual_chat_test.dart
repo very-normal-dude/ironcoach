@@ -229,7 +229,7 @@ void main() {
     );
 
     // Navigate to AI Coach tab and verify robot icon in Coach header.
-    await tester.tap(find.text('AI Coach').last);
+    await tester.tap(findNavTab('AI Coach'));
     await pumpApp(tester);
     expect(
       find.descendant(
@@ -425,7 +425,7 @@ void main() {
 
     await _pumpApp(tester, prefs: prefs, adapter: adapter);
 
-    await tester.tap(find.text('Nutrition').last);
+    await tester.tap(findNavTab('Nutrition'));
     await pumpApp(tester);
     await tester.tap(find.byTooltip('Browse Foods'));
     await pumpApp(tester);
@@ -536,7 +536,7 @@ void main() {
 
     await _pumpApp(tester, prefs: prefs, adapter: adapter);
 
-    await tester.tap(find.text('AI Coach').last);
+    await tester.tap(findNavTab('AI Coach'));
     await pumpApp(tester);
     await tester.tap(find.text('Chat'));
     await pumpApp(tester);
@@ -600,7 +600,7 @@ void main() {
 
     await prefs.setString('iron_coach_locale', 'ar');
     await _pumpApp(tester, prefs: prefs, adapter: adapter);
-    await tester.tap(find.text('المدرب الذكي').last);
+    await tester.tap(findNavTab('المدرب الذكي'));
     await pumpApp(tester);
     await tester.tap(find.text('المحادثة'));
     await pumpApp(tester);

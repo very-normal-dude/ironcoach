@@ -103,7 +103,8 @@ Muscle names are lowercase strings from the library, e.g. `chest`, `quadriceps`,
 
 Rules the app can rely on:
 - **PR rule:** `is_pr` is true only when a set's `estimated_1rm_kg` beats the user's previous best for
-  that exercise (across all saved history). The first time an exercise is ever done is NOT a PR.
+  that exercise (across all saved history). All sets in the first saved workout for an exercise have
+  `is_pr: false`. In later workouts each record-setting set raises the mark for the next set.
 - **Reps** must be 1 to 30 (1RM formulas are unreliable above that). `weight_kg` must be > 0.
 - **Activity** only returns days that had training. Missing days mean zero.
 - **Food values are per 100 g.** A meal entry's `nutrition` is already scaled to `quantity_g`; do not scale it again.
@@ -121,6 +122,10 @@ Rules the app can rely on:
 - Exercise list returns a SHORT version; call `/exercises/{id}` for instructions and all images.
 
 ## 8. Status
+
+Flutter's floating bottom navigation expands the selected tab to show its label beside the icon. The five tabs support English and Arabic.
+
+Android Debug and Release have Internet permission. Flutter stores sessions by API base URL and checks the selected server's session after a server change. The first saved workout for each exercise establishes its PR baseline.
 
 The coach retries a provider HTTP 503 once when the provider gives no retry interval and the request has time remaining. Flutter explains persistent provider unavailability in Arabic or English.
 
@@ -171,6 +176,10 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-13 — Show the selected tab's label inside an expanding pill. Show icons for inactive tabs and expose localized names and selection state to screen readers.
+
+- 2026-12-13 — Declare Android Internet permission in the shared manifest. Bind Flutter session storage and API clients to the selected server URL. Legacy tokens lack a server binding, so users sign in again after upgrading. Require saved workout history before setting PR flags for an exercise.
 
 - 2026-12-10 — Retry a transient provider 503 within the existing request timeout budget. Respect the provider's Retry-After response and return the existing 502 error contract for persistent outages.
 

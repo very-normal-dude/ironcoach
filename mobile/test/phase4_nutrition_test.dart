@@ -208,7 +208,7 @@ void main() {
     // 1. Test English mode search, filter, and detail navigation
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
-    await tester.tap(find.text('Nutrition').last);
+    await tester.tap(findNavTab('Nutrition'));
     await pumpApp(tester);
 
     // Open Food Explorer
@@ -256,7 +256,7 @@ void main() {
     // 2. Test Arabic RTL mode nameAr display and fallback to name when nameAr is null
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'ar');
 
-    await tester.tap(find.text('التغذية').last);
+    await tester.tap(findNavTab('التغذية'));
     await pumpApp(tester);
     await tester.tap(find.byTooltip('تصفح الأطعمة'));
     await pumpApp(tester);
@@ -360,7 +360,7 @@ void main() {
 
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
-    await tester.tap(find.text('Nutrition').last);
+    await tester.tap(findNavTab('Nutrition'));
     await pumpApp(tester);
 
     // Empty state shown initially
@@ -413,7 +413,7 @@ void main() {
     expect(find.byType(BarChart), findsOneWidget);
 
     // Home dashboard was invalidated and shows refreshed today's calories
-    await tester.tap(find.text('Home').last);
+    await tester.tap(findNavTab('Home'));
     await pumpApp(tester);
     await scrollHomeTo(tester, find.text("Today's Nutrition"));
     expect(find.text('412 kcal'), findsOneWidget);
@@ -486,7 +486,7 @@ void main() {
 
     await _pumpAuthenticatedApp(tester, adapter: adapter, locale: 'en');
 
-    await tester.tap(find.text('Nutrition').last);
+    await tester.tap(findNavTab('Nutrition'));
     await pumpApp(tester);
 
     // First load failed -> error banner + Retry recovers

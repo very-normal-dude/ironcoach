@@ -411,6 +411,64 @@ void main() {
     (size: const Size(320, 568), language: 'ar', scale: 1.6),
     (size: const Size(430, 844), language: 'en', scale: 1.0),
   ]) {
+    testWidgets('Bottom navigation expands the selected tab at $config', (
+      tester,
+    ) async {
+      _setViewport(tester, config.size, config.scale);
+      final strings = AppStrings.forLocale(Locale(config.language));
+      final container = await _pumpLayoutApp(
+        tester,
+        language: config.language,
+        auth: const AuthState.guest(),
+      );
+      container.read(routerProvider).go(AppRoutes.home);
+      await pumpApp(tester);
+
+      final bar = find.byKey(const ValueKey('floating_nav_capsule'));
+      final home = findNavTab(strings.navHome);
+      final coach = findNavTab(strings.navAiCoach);
+      final homeLabel = find.descendant(
+        of: bar,
+        matching: find.text(strings.navHome),
+      );
+      final coachLabel = find.descendant(
+        of: bar,
+        matching: find.text(strings.navAiCoach),
+      );
+      final collapsed = tester.getSize(coach).width;
+      final expanded = tester.getSize(home).width;
+      expect(collapsed, greaterThanOrEqualTo(48));
+      expect(expanded, greaterThan(collapsed));
+      expect(homeLabel, findsOneWidget);
+      expect(coachLabel, findsNothing);
+      expect(
+        tester.getCenter(home).dx,
+        strings.isArabic
+            ? greaterThan(tester.getCenter(coach).dx)
+            : lessThan(tester.getCenter(coach).dx),
+      );
+
+      await tester.tap(coach);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+      expect(
+        tester.getSize(coach).width,
+        inExclusiveRange(collapsed, expanded),
+      );
+      await pumpApp(tester);
+
+      expect(find.byType(CoachScreen), findsOneWidget);
+      expect(tester.getSize(coach).width, closeTo(expanded, 0.1));
+      expect(tester.getSize(home).width, closeTo(collapsed, 0.1));
+      expect(homeLabel, findsNothing);
+      expect(coachLabel, findsOneWidget);
+      final coachSemantics = tester.getSemantics(coach).getSemanticsData();
+      expect(coachSemantics.label, strings.navAiCoach);
+      expect(coachSemantics.flagsCollection.isSelected, ui.Tristate.isTrue);
+      expect(coachSemantics.hasAction(ui.SemanticsAction.tap), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Signed-in routes lay out at $config', (tester) async {
       _setViewport(tester, config.size, config.scale);
       final container = await _pumpLayoutApp(

@@ -310,7 +310,7 @@ void main() {
       await pumpApp(tester);
 
       final strings = AppStrings.forLocale(Locale(localeCode));
-      await tester.tap(find.text(strings.navWorkouts).last);
+      await tester.tap(findNavTab(strings.navWorkouts));
       await pumpApp(tester);
       await tester.tap(find.text(strings.logWorkoutCta).first);
       await pumpApp(tester);

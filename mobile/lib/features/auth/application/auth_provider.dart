@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/config/api_base_url_provider.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../data/models/user.dart';
@@ -88,16 +89,25 @@ final authProvider = NotifierProvider<AuthNotifier, AuthState>(
 class AuthNotifier extends Notifier<AuthState> {
   static const String displayNamePrefsKey = 'iron_coach_display_name';
   static const String isGuestPrefsKey = 'iron_coach_is_guest';
+  int _serverRevision = 0;
 
   @override
   AuthState build() {
+    ref.onDispose(() => _serverRevision++);
+    ref.listen<String>(apiBaseUrlProvider, (previous, next) {
+      if (previous == next) return;
+      _serverRevision++;
+      if (state.isGuest) return;
+      state = const AuthState.loading();
+      _scheduleHydration();
+    });
     ref.listen<int>(authSessionExpiredCounterProvider, (previous, next) {
       if (previous != null && next > previous) {
         handleSessionExpired();
       }
     });
 
-    Future<void>.microtask(_hydrate);
+    _scheduleHydration();
     return const AuthState.loading();
   }
 
@@ -117,11 +127,20 @@ class AuthNotifier extends Notifier<AuthState> {
         user.age == null;
   }
 
-  Future<void> _hydrate() async {
+  void _scheduleHydration() {
+    final revision = _serverRevision;
+    Future<void>.microtask(() => _hydrate(revision));
+  }
+
+  Future<void> _hydrate(int revision) async {
+    if (revision != _serverRevision) return;
+    final repo = _authRepo;
     try {
-      final hasToken = await _authRepo.hasToken();
+      final hasToken = await repo.hasToken();
+      if (revision != _serverRevision) return;
       if (!hasToken) {
         final prefs = await _prefs();
+        if (revision != _serverRevision) return;
         final isGuest = prefs.getBool(isGuestPrefsKey) ?? false;
         state = isGuest
             ? const AuthState.guest()
@@ -129,9 +148,11 @@ class AuthNotifier extends Notifier<AuthState> {
         return;
       }
 
-      final user = await _authRepo.getMe();
+      final user = await repo.getMe();
+      if (revision != _serverRevision) return;
       await _setGuestFlag(false);
       final displayName = await _resolveDisplayName(user);
+      if (revision != _serverRevision) return;
       state = AuthState(
         status: needsOnboardingFor(user)
             ? AuthStatus.needsOnboarding
@@ -140,14 +161,18 @@ class AuthNotifier extends Notifier<AuthState> {
         displayName: displayName,
       );
     } on ApiException catch (e) {
+      if (revision != _serverRevision) return;
       if (e.isUnauthorized) {
         await _safeClearSession();
+        if (revision != _serverRevision) return;
         state = const AuthState.unauthenticated(sessionExpired: true);
       } else {
         state = AuthState.loading(startupError: e);
       }
     } catch (_) {
+      if (revision != _serverRevision) return;
       await _safeClearSession();
+      if (revision != _serverRevision) return;
       state = const AuthState.unauthenticated();
     }
   }
@@ -155,7 +180,7 @@ class AuthNotifier extends Notifier<AuthState> {
   /// Retries initial session hydration after a startup network error.
   Future<void> retryHydration() async {
     state = const AuthState.loading();
-    await _hydrate();
+    await _hydrate(_serverRevision);
   }
 
   /// Enters local read-only Guest Mode without calling any backend auth API.
@@ -172,8 +197,12 @@ class AuthNotifier extends Notifier<AuthState> {
 
   /// Signs in via `POST /auth/login` (form-urlencoded) and fetches `/auth/me`.
   Future<void> login({required String email, required String password}) async {
-    await _authRepo.login(email: email, password: password);
-    final user = await _authRepo.getMe();
+    final revision = _serverRevision;
+    final repo = _authRepo;
+    await repo.login(email: email, password: password);
+    if (revision != _serverRevision) return;
+    final user = await repo.getMe();
+    if (revision != _serverRevision) return;
     await _setGuestFlag(false);
     final displayName = await _resolveDisplayName(user);
     if (!needsOnboardingFor(user)) {
@@ -181,6 +210,7 @@ class AuthNotifier extends Notifier<AuthState> {
           .read(homeTourProvider.notifier)
           .triggerAfterSignIn(userScope: user.email);
     }
+    if (revision != _serverRevision) return;
     state = AuthState(
       status: needsOnboardingFor(user)
           ? AuthStatus.needsOnboarding
@@ -196,13 +226,18 @@ class AuthNotifier extends Notifier<AuthState> {
     required String password,
     String? displayName,
   }) async {
-    await _authRepo.register(
+    final revision = _serverRevision;
+    final repo = _authRepo;
+    await repo.register(
       email: email,
       password: password,
       displayName: displayName,
     );
-    await _authRepo.login(email: email, password: password);
-    final user = await _authRepo.getMe();
+    if (revision != _serverRevision) return;
+    await repo.login(email: email, password: password);
+    if (revision != _serverRevision) return;
+    final user = await repo.getMe();
+    if (revision != _serverRevision) return;
     await _setGuestFlag(false);
     final resolvedName = user.displayName;
     if (resolvedName != null && resolvedName.isNotEmpty) {
@@ -210,6 +245,7 @@ class AuthNotifier extends Notifier<AuthState> {
     } else {
       await _clearActiveDisplayName();
     }
+    if (revision != _serverRevision) return;
     state = AuthState(
       status: needsOnboardingFor(user)
           ? AuthStatus.needsOnboarding
@@ -227,6 +263,7 @@ class AuthNotifier extends Notifier<AuthState> {
     required double heightCm,
     required double weightKg,
   }) async {
+    final revision = _serverRevision;
     final trimmedName = displayName.trim();
     final updatedUser = await _authRepo.updateMe(
       UserProfileUpdate(
@@ -238,6 +275,7 @@ class AuthNotifier extends Notifier<AuthState> {
         goal: goal,
       ),
     );
+    if (revision != _serverRevision) return;
     final resolvedName =
         updatedUser.displayName ?? (trimmedName.isEmpty ? null : trimmedName);
     await _saveDisplayName(
@@ -250,6 +288,7 @@ class AuthNotifier extends Notifier<AuthState> {
           .read(homeTourProvider.notifier)
           .triggerAfterSignIn(userScope: updatedUser.email);
     }
+    if (revision != _serverRevision) return;
     state = AuthState(
       status: needsOnboardingFor(updatedUser)
           ? AuthStatus.needsOnboarding
@@ -267,6 +306,7 @@ class AuthNotifier extends Notifier<AuthState> {
     required double heightCm,
     required double weightKg,
   }) async {
+    final revision = _serverRevision;
     final trimmedName = displayName.trim();
     final updatedUser = await _authRepo.updateMe(
       UserProfileUpdate(
@@ -278,6 +318,7 @@ class AuthNotifier extends Notifier<AuthState> {
         goal: goal,
       ),
     );
+    if (revision != _serverRevision) return;
     final resolvedName =
         updatedUser.displayName ?? (trimmedName.isEmpty ? null : trimmedName);
     await _saveDisplayName(
@@ -285,6 +326,7 @@ class AuthNotifier extends Notifier<AuthState> {
       email: updatedUser.email,
       userId: updatedUser.id,
     );
+    if (revision != _serverRevision) return;
     state = AuthState(
       status: needsOnboardingFor(updatedUser)
           ? AuthStatus.needsOnboarding
@@ -296,7 +338,9 @@ class AuthNotifier extends Notifier<AuthState> {
 
   /// Clears token and active local display name, then transitions to unauthenticated.
   Future<void> logout() async {
+    final revision = _serverRevision;
     await _safeClearSession();
+    if (revision != _serverRevision) return;
     state = const AuthState.unauthenticated();
   }
 
@@ -365,16 +409,20 @@ class AuthNotifier extends Notifier<AuthState> {
         state.status == AuthStatus.guest) {
       return;
     }
+    final revision = _serverRevision;
     await _safeClearSession();
+    if (revision != _serverRevision) return;
     state = const AuthState.unauthenticated(sessionExpired: true);
   }
 
   Future<void> _safeClearSession() async {
+    final revision = _serverRevision;
     try {
       await _authRepo.logout();
     } catch (_) {
       // Ignore storage cleanup errors during logout.
     }
+    if (revision != _serverRevision) return;
     ref.read(homeTourProvider.notifier).hideForSessionExit();
     await _setGuestFlag(false);
     await _clearActiveDisplayName();
