@@ -6186,6 +6186,17 @@
       },
       "UserCreate": {
         "properties": {
+          "age": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 18.0,
+            "title": "Age"
+          },
+          "accepted_terms": {
+            "type": "boolean",
+            "title": "Accepted Terms",
+            "description": "Privacy policy and terms accepted"
+          },
           "email": {
             "type": "string",
             "format": "email",
@@ -6212,6 +6223,8 @@
         },
         "type": "object",
         "required": [
+          "age",
+          "accepted_terms",
           "email",
           "password"
         ],
@@ -6337,7 +6350,7 @@
               {
                 "type": "integer",
                 "maximum": 100.0,
-                "minimum": 10.0
+                "minimum": 18.0
               },
               {
                 "type": "null"
