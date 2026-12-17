@@ -24,14 +24,18 @@ LANGUAGE_INSTRUCTIONS = {
 ADVICE_REQUEST = "Give me my coaching advice for the coming week, based on my data."
 
 
-def build_user_summary(user: models.User, db: Session, days: int = 14) -> dict:
+def build_user_summary(user: models.User, db: Session, days: int = 14, *, closed_dates: bool = False) -> dict:
     """Build the legacy app summary. The external prompt excludes private fields."""
-    since = date.today() - timedelta(days=days)
+    today = date.today()
+    since = today - timedelta(days=days - 1 if closed_dates else days)
     sessions = db.scalars(
         select(models.WorkoutSession)
         .where(models.WorkoutSession.user_id == user.id, models.WorkoutSession.date >= since)
         .options(selectinload(models.WorkoutSession.sets).selectinload(models.WorkoutSet.exercise))
     ).all()
+
+    if closed_dates:
+        sessions = [s for s in sessions if s.date <= today]
 
     best_by_exercise: dict[str, float] = {}
     sets_per_muscle_group: dict[str, int] = {}
@@ -45,6 +49,8 @@ def build_user_summary(user: models.User, db: Session, days: int = 14) -> dict:
             sets_per_muscle_group[group] = sets_per_muscle_group.get(group, 0) + 1
 
     eaten = daily_nutrition(db, user.id, since)
+    if closed_dates:
+        eaten = {d: totals for d, totals in eaten.items() if d <= today}
     nutrition = {"days_with_meals_logged": len(eaten)}
     if eaten:
         nutrition["avg_daily_calories"] = round(sum(d["calories"] for d in eaten.values()) / len(eaten), 1)

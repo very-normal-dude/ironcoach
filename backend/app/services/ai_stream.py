@@ -61,3 +61,14 @@ def response(
 
 def _event(**fields) -> str:
     return json.dumps(fields, ensure_ascii=False) + "\n"
+
+
+def validated_advice(result) -> StreamingResponse:
+    """Only finalised sections may be displayed, never raw provider selection tokens."""
+    def events():
+        for line in result.advice.splitlines(keepends=True):
+            yield _event(type="delta", text=line)
+        yield _event(type="done", result=result.model_dump(mode="json"))
+
+    return StreamingResponse(events(), media_type=MEDIA_TYPE,
+                             headers={"Cache-Control": "private, no-store, no-transform"})

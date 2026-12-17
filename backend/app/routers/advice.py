@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -9,7 +10,9 @@ from sqlalchemy.orm import Session
 from app import models, schemas
 from app.database import get_db
 from app.deps import get_current_user, require_adult
-from app.services import ai_limits, ai_stream, coach, llm
+from app.services import ai_limits, ai_stream, coach, llm, weekly_plan
+from app.routers.intelligence import weekly_progressions
+from app.routers.nutrition_history import Account
 
 router = APIRouter(prefix="/advice", tags=["advice"])
 
@@ -82,16 +85,43 @@ def get_daily_recommendation(
     return schemas.DailyRecommendationOut(date=today, kind=kind, title=title, recommendation=recommendation)
 
 
+class WeeklyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    mode: Literal["weekly"]
+    nutrition_receipt: str | None = Field(default=None, min_length=1, max_length=8192)
+    consent: StrictBool = False
+
+    @model_validator(mode="after")
+    def check_consent(self):
+        if self.consent != (self.nutrition_receipt is not None):
+            raise ValueError("Sharing a nutrition preview requires both a receipt and fresh consent")
+        return self
+
+
 @router.post("", response_model=schemas.AdviceOut, responses=ai_stream.RESPONSES)
 def get_advice(
+    response: Response,
+    user: Account,
+    data: WeeklyRequest | None = None,
     lang: Literal["en", "ar"] = Query(default="en", description="language of the advice"),
-    user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
     stream: bool = Query(default=False, description="Stream provider text as NDJSON"),
 ):
     """Coaching advice for the coming week, based on the last 14 days of training and meals.
 
-    Without an AI provider configured (see .env) this returns demo text with is_mock = true."""
+    With mode=weekly, recompute ATES from recorded sets and optionally include a signed,
+    consented ANES preview. The provider may prioritise actions but cannot change results.
+    Omit the request body for the original advice and streaming behaviour.
+    """
+    response.headers["Cache-Control"] = "private, no-store"
+    if data is not None:
+        nutrition = weekly_plan.nutrition_for_request(db, user, data.nutrition_receipt)
+        training = weekly_progressions(db, user, lang)
+        summary = coach.build_user_summary(user, db, closed_dates=True)
+        result = weekly_plan.compose(user, summary, training, nutrition, lang)
+        if stream and not result.is_mock:
+            return ai_stream.validated_advice(result)
+        return result
     summary = coach.build_user_summary(user, db)
     if not llm.is_configured():
         return schemas.AdviceOut(summary=summary, advice=coach.mock_advice(summary, lang), is_mock=True)

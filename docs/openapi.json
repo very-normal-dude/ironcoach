@@ -1494,7 +1494,7 @@
           "advice"
         ],
         "summary": "Get Advice",
-        "description": "Coaching advice for the coming week, based on the last 14 days of training and meals.\n\nWithout an AI provider configured (see .env) this returns demo text with is_mock = true.",
+        "description": "Coaching advice for the coming week, based on the last 14 days of training and meals.\n\nWith mode=weekly, recompute ATES from recorded sets and optionally include a signed,\nconsented ANES preview. The provider may prioritise actions but cannot change results.\nOmit the request body for the original advice and streaming behaviour.",
         "operationId": "get_advice_advice_post",
         "security": [
           {
@@ -1529,8 +1529,41 @@
               "title": "Stream"
             },
             "description": "Stream provider text as NDJSON"
+          },
+          {
+            "name": "X-IronCoach-Account",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ironcoach-Account"
+            }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/WeeklyRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -6564,6 +6597,39 @@
           "goal_ml"
         ],
         "title": "WaterGoal"
+      },
+      "WeeklyRequest": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "weekly",
+            "title": "Mode"
+          },
+          "nutrition_receipt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8192,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nutrition Receipt"
+          },
+          "consent": {
+            "type": "boolean",
+            "title": "Consent",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "WeeklyRequest"
       },
       "WorkoutCreate": {
         "properties": {

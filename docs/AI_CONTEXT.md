@@ -124,11 +124,17 @@ Rules the app can rely on:
 
 ## 8. Status
 
+- Personal advice now posts mode=weekly to /advice. It recomputes ATES for up to three exercises using the latest non-rejected targets per exercise (no fallback to older targets on rejection). A fresh ANES preview can be added from Coach using a signed nutrition_receipt and explicit consent per request. No automatic history writes. The mobile app uses the complete validated plan.
+- The glass tap replaces only tap.wav. Sound triggers and settings stay unchanged.
+- Flutter Home prioritizes starting or resuming a session, nutrition and compact expandable coach advice. Shared loading placeholders, empty messages and Arabic numeric input are available.
+
+- Flutter bundles 13 offline audio cues including the 2.4 s cold-start signature. Android and web use the IronCoach dumbbell and leaf mark. Email/password clicks follow both the global sound switch and a separate typing preference. Rest countdown and finish follow the existing rest sound switch.
+
 Registration requires an integer age of 18–100 and explicit accepted_terms=true (both documents, checked on submission without a separate consent log). Older clients must update before registering. PATCH /auth/me rejects clearing age or setting it below 18. ANES estimates remain 19+. Selecting male fixes pregnant_or_lactating to false and changing categories clears the answer. Arabic and English terms and privacy notices are accessible before registration and in Settings.
 
 Flutter's floating bottom navigation expands the selected tab to show its label beside the icon. The five tabs support English and Arabic.
 
-Flutter displays provider text as it arrives in coach chat, weekly advice, and ANES explanations.
+Flutter displays streamed provider text in coach chat and ANES explanations. Weekly plans display after validation.
 
 Android Debug and Release have Internet permission. Flutter stores sessions by API base URL and checks the selected server's session after a server change. The first saved workout for each exercise establishes its PR baseline.
 
@@ -183,6 +189,13 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-17: Weekly mode keeps expert results authoritative. The AI selects priorities from eligible actions. Invalid responses, provider failure or quota exhaustion fall back to local rules. Only derived estimates and ranges can accompany training decisions after consent. No screening answers, raw logs or receipts go to the provider. Legacy requests without a body are unchanged.
+- 2026-12-17: Keep detailed coach actions expandable on Home. Normalize Arabic and Persian digits before numeric filters and share UI metrics and higher contrast secondary text.
+
+- 2026-12-17: Draw the supplied brand as Flutter paths. Play the 2.4 s intro at two-thirds of the original tempo once at process startup while auth loads. Skip it for reduced motion and respect the sound preference. Regenerate Android and web icons from mobile/ with `flutter test tool/export_brand.dart` after changing the mark.
+
+- 2026-12-17: Hybrid mobile audio uses one completion cue per workout, with the summary PR result taking priority. Credential clicks use one identical sample for single insertions. No API changes.
 
 - 2026-12-17 — Academic use only, 18+ with Gemini retained. Reject known minors on login and authenticated requests, and require an adult profile for external coaching. Server deletion is requested by email. Clearing local data does not delete server records.
 

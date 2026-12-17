@@ -2,7 +2,7 @@ from datetime import date
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from app import models
 from app.database import get_db
@@ -116,6 +116,30 @@ class RecommendationRecord(BaseModel):
 
 class RecommendationFeedback(BaseModel):
     feedback: Literal["accepted", "rejected"]
+
+
+def weekly_progressions(db, user, lang):
+    """Use the latest targets per exercise, never replay a stored decision."""
+    record = models.TrainingRecommendation
+    latest = select(func.max(record.id)).where(record.user_id == user.id).group_by(record.exercise_id)
+    rows = db.execute(
+        select(record, models.Exercise)
+        .join(models.Exercise, record.exercise_id == models.Exercise.id)
+        .where(record.id.in_(latest), record.feedback.is_distinct_from("rejected"))
+        .order_by(record.id.desc()).limit(3)
+    ).all()
+    results = []
+    for row, exercise in rows:
+        targets = RecordedProgressionRequest.model_validate(row.request_data)
+        try:
+            assessment = recorded_progression(exercise.id, targets, user, db)
+        except HTTPException as exc:
+            if exc.status_code != 422:
+                raise
+            continue
+        name = (exercise.name_ar or exercise.name) if lang == "ar" else exercise.name
+        results.append({"exercise": name, **assessment})
+    return results
 
 
 def as_record(row: models.TrainingRecommendation) -> RecommendationRecord:
