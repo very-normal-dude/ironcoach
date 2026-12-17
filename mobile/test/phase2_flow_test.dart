@@ -304,6 +304,7 @@ void main() {
       await scrollHomeTo(tester, find.text("Today's Nutrition"));
       expect(find.text('1420 kcal'), findsOneWidget);
       expect(find.text('115 g'), findsOneWidget);
+      await scrollHomeTo(tester, find.text('2/7'));
       expect(find.text('2/7'), findsOneWidget);
       expect(find.text('Heavy Upper Day'), findsOneWidget);
       expect(find.text('PR'), findsOneWidget);
@@ -597,6 +598,7 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text('No meals logged today yet'), findsOneWidget);
+    await scrollHomeTo(tester, find.text('No workouts logged yet'));
     expect(find.text('No workouts logged yet'), findsOneWidget);
   });
 }

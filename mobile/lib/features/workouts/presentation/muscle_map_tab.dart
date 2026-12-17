@@ -435,7 +435,7 @@ class _MuscleMapTabState extends ConsumerState<MuscleMapTab> {
         if (_isLoadingExercises && exercises.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
-            child: IronLoader(message: strings.loading),
+            child: IronLoader(skeleton: true, message: strings.loading),
           )
         else if (exercises.isEmpty)
           IronCard(

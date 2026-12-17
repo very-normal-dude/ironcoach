@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/numeric_input.dart';
 import '../theme/app_colors.dart';
 
 /// Reusable dark-themed text field primitive for IRON COACH.
@@ -43,6 +44,7 @@ class IronTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final numeric = keyboardType?.index == TextInputType.number.index;
     return TextFormField(
       controller: controller,
       validator: validator,
@@ -52,9 +54,10 @@ class IronTextField extends StatelessWidget {
       enabled: enabled,
       maxLines: obscureText ? 1 : maxLines,
       maxLength: maxLength,
-      textDirection: textDirection,
+      textDirection: textDirection ?? (numeric ? TextDirection.ltr : null),
       onChanged: onChanged,
       onFieldSubmitted: onFieldSubmitted,
+      inputFormatters: numeric ? const [NumericInput()] : null,
       autofillHints: autofillHints,
       cursorColor: AppColors.kiwiLime,
       style: Theme.of(

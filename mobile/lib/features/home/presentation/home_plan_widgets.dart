@@ -210,7 +210,7 @@ class _WeekDayPill extends StatelessWidget {
   }
 }
 
-/// "Today: Rest Day / Planned Workout" card with quick `+`, completion status,
+/// Today’s workout with start or resume action, completion status,
 /// next scheduled workout, and template chooser.
 class TodayPlanCard extends StatelessWidget {
   const TodayPlanCard({
@@ -219,6 +219,7 @@ class TodayPlanCard extends StatelessWidget {
     required this.strings,
     required this.onStartQuickLog,
     required this.onChooseDifferent,
+    this.resume = false,
     this.completedToday = false,
     this.todayWorkoutsCount = 0,
     this.nextWorkout,
@@ -228,6 +229,7 @@ class TodayPlanCard extends StatelessWidget {
   final AppStrings strings;
   final VoidCallback onStartQuickLog;
   final VoidCallback onChooseDifferent;
+  final bool resume;
   final bool completedToday;
   final int todayWorkoutsCount;
   final NextScheduledWorkout? nextWorkout;
@@ -236,7 +238,9 @@ class TodayPlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final hasPlan = todayTemplate != null;
-    final title = hasPlan
+    final title = resume
+        ? strings.activeSessionReadyBannerTitle
+        : hasPlan
         ? strings.todayPlannedLabel(
             todayTemplate!.title(isArabic: strings.isArabic),
           )
@@ -326,30 +330,17 @@ class TodayPlanCard extends StatelessWidget {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      maxLines: 3,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.secondaryGray,
-                        fontSize: 12,
+                    if (!resume) const SizedBox(height: 3),
+                    if (!resume)
+                      Text(
+                        subtitle,
+                        maxLines: 3,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.secondaryGray,
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              IronTactile(
-                pressedScale: 0.92,
-                child: IconButton(
-                  tooltip: strings.startPlannedWorkout,
-                  onPressed: onStartQuickLog,
-                  icon: const Icon(Icons.add_rounded),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.kiwiLime,
-                    foregroundColor: AppColors.nearBlack,
-                    padding: const EdgeInsets.all(11),
-                  ),
                 ),
               ),
             ],
@@ -390,27 +381,23 @@ class TodayPlanCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: IronButton(
-                  label: strings.chooseDifferentWorkout,
-                  icon: Icons.swap_horiz_rounded,
-                  variant: IronButtonVariant.secondary,
-                  height: 42,
-                  onPressed: onChooseDifferent,
-                ),
-              ),
-              if (hasPlan) ...[
-                const SizedBox(width: 10),
-                IronButton(
-                  label: strings.startPlannedWorkout,
-                  icon: Icons.play_arrow_rounded,
-                  height: 42,
-                  onPressed: onStartQuickLog,
-                ),
-              ],
-            ],
+          IronButton(
+            expanded: true,
+            label: resume
+                ? strings.resumeActiveSessionCta
+                : hasPlan
+                ? strings.startPlannedWorkout
+                : strings.logWorkoutCta,
+            icon: Icons.play_arrow_rounded,
+            onPressed: onStartQuickLog,
+          ),
+          TextButton.icon(
+            onPressed: onChooseDifferent,
+            icon: const Icon(Icons.swap_horiz_rounded),
+            label: Text(
+              strings.chooseDifferentWorkout,
+              textAlign: TextAlign.center,
+            ),
           ),
         ],
       ),

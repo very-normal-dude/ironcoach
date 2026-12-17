@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/numeric_input.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
@@ -2231,6 +2232,7 @@ class _ExerciseLogCard extends StatelessWidget {
                                           decimal: true,
                                         ),
                                     inputFormatters: [
+                                      const NumericInput(),
                                       FilteringTextInputFormatter.allow(
                                         RegExp(r'[0-9.]'),
                                       ),
@@ -2300,6 +2302,7 @@ class _ExerciseLogCard extends StatelessWidget {
                                     textAlign: TextAlign.center,
                                     keyboardType: TextInputType.number,
                                     inputFormatters: [
+                                      const NumericInput(),
                                       FilteringTextInputFormatter.digitsOnly,
                                     ],
                                     validator: _validateReps,
@@ -3049,6 +3052,7 @@ class _EditSetTargetDialogState extends State<_EditSetTargetDialog> {
                 decimal: true,
               ),
               inputFormatters: [
+                const NumericInput(),
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
               ],
               validator: (v) {
@@ -3071,7 +3075,10 @@ class _EditSetTargetDialogState extends State<_EditSetTargetDialog> {
               controller: _repsCtrl,
               textDirection: TextDirection.ltr,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: [
+                const NumericInput(),
+                FilteringTextInputFormatter.digitsOnly,
+              ],
               validator: (v) {
                 final raw = (v ?? '').trim();
                 if (raw.isEmpty) return null;

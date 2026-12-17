@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/iron_metrics.dart';
 import 'iron_tactile.dart';
 
 /// Reusable dark charcoal card primitive for IRON COACH with subtle ambient depth
@@ -9,9 +10,9 @@ class IronCard extends StatelessWidget {
   const IronCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(IronMetrics.inset),
     this.margin,
-    this.borderRadius = 22,
+    this.borderRadius = IronMetrics.cardRadius,
     this.backgroundColor,
     this.borderColor,
     this.elevated = false,

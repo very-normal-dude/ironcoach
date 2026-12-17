@@ -343,7 +343,7 @@ class _FoodsBrowserContentState extends ConsumerState<FoodsBrowserContent> {
     if (state.isLoading && state.items.isEmpty) {
       return SliverFillRemaining(
         hasScrollBody: false,
-        child: IronLoader(message: strings.loading),
+        child: IronLoader(skeleton: true, message: strings.loading),
       );
     }
 

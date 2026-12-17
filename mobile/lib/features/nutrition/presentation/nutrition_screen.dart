@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/content_direction.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/l10n/nutrition_preview_strings.dart';
@@ -312,7 +313,10 @@ class NutritionScreen extends ConsumerWidget {
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 48,
                                 ),
-                                child: IronLoader(message: strings.loading),
+                                child: IronLoader(
+                                  skeleton: true,
+                                  message: strings.loading,
+                                ),
                               ),
                               error: (error, _) => _NutritionErrorCard(
                                 key: const ValueKey<String>('nutrition_error'),
@@ -642,7 +646,7 @@ class _SevenDayNutritionSection extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: SizedBox(
           height: 140,
-          child: IronLoader(message: strings.loading),
+          child: IronLoader(skeleton: true, message: strings.loading),
         ),
       ),
       error: (error, _) => IronCard(
@@ -1039,6 +1043,9 @@ class _MealEntryCard extends StatelessWidget {
                   children: [
                     Text(
                       entry.food.displayName(isArabic: strings.isArabic),
+                      textDirection: contentDirection(
+                        entry.food.displayName(isArabic: strings.isArabic),
+                      ),
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),

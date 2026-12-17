@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
+import 'iron_metrics.dart';
 
 /// Centralized theme configuration for IRON COACH.
 abstract final class AppTheme {
@@ -74,7 +75,7 @@ abstract final class AppTheme {
         );
 
     final inputBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
       borderSide: const BorderSide(color: AppColors.subtleBorder, width: 1),
     );
 
@@ -103,7 +104,7 @@ abstract final class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(IronMetrics.cardRadius),
           side: const BorderSide(color: AppColors.subtleBorder, width: 1),
         ),
       ),
@@ -144,15 +145,15 @@ abstract final class AppTheme {
         border: inputBorder,
         enabledBorder: inputBorder,
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
           borderSide: const BorderSide(color: AppColors.kiwiLime, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
           borderSide: const BorderSide(color: AppColors.errorRed, width: 1.2),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
           borderSide: const BorderSide(color: AppColors.errorRed, width: 1.5),
         ),
       ),
@@ -163,10 +164,10 @@ abstract final class AppTheme {
           disabledBackgroundColor: AppColors.charcoalElevated,
           disabledForegroundColor: AppColors.secondaryGray,
           elevation: 0,
-          minimumSize: const Size(0, 50),
+          minimumSize: const Size(0, IronMetrics.buttonHeight),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
           ),
           textStyle: GoogleFonts.ibmPlexSansArabic(
             fontSize: 15,
@@ -180,10 +181,10 @@ abstract final class AppTheme {
           foregroundColor: AppColors.nearBlack,
           disabledBackgroundColor: AppColors.charcoalElevated,
           disabledForegroundColor: AppColors.secondaryGray,
-          minimumSize: const Size(0, 50),
+          minimumSize: const Size(0, IronMetrics.buttonHeight),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
           ),
           textStyle: GoogleFonts.ibmPlexSansArabic(
             fontSize: 15,
@@ -195,10 +196,10 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.offWhite,
           side: const BorderSide(color: AppColors.subtleBorder, width: 1),
-          minimumSize: const Size(0, 50),
+          minimumSize: const Size(0, IronMetrics.buttonHeight),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
           ),
           textStyle: GoogleFonts.ibmPlexSansArabic(
             fontSize: 15,
@@ -256,7 +257,7 @@ abstract final class AppTheme {
           fontSize: 14,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
           side: const BorderSide(color: AppColors.subtleBorder),
         ),
         behavior: SnackBarBehavior.floating,

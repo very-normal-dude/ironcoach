@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/numeric_input.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_colors.dart';
@@ -179,6 +180,7 @@ class _WaterGoalDialog extends StatelessWidget {
       key: _form,
       child: TextFormField(
         initialValue: initialGoal.toString(),
+        inputFormatters: const [NumericInput()],
         keyboardType: TextInputType.number,
         decoration: InputDecoration(labelText: strings.waterGoalField),
         validator: (value) {

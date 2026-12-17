@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/content_direction.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/iron_card.dart';
@@ -219,6 +220,7 @@ class FoodListTileCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   displayName,
+                  textDirection: contentDirection(displayName),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleSmall?.copyWith(

@@ -24,6 +24,7 @@ import '../../coach/application/coach_providers.dart';
 import '../../profile/application/profile_avatar_provider.dart';
 import '../application/home_dashboard_provider.dart';
 import '../application/home_plan_provider.dart';
+import '../../workouts/application/active_workout_provider.dart';
 import 'home_coach_centerpiece.dart';
 import 'home_plan_widgets.dart';
 
@@ -116,6 +117,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final schedule = ref.watch(weeklyScheduleProvider);
     final streak = ref.watch(workoutStreakProvider);
     final dashboardAsync = ref.watch(homeDashboardSummaryProvider);
+    final active = ref.watch(activeWorkoutSessionProvider);
+    final resume =
+        !authState.isGuest &&
+        active != null &&
+        (active.exercises.isNotEmpty ||
+            active.hasRecordedProgress ||
+            active.isPaused);
     final adviceState = ref.watch(coachAdviceProvider);
     final dailyAdvice = ref.watch(dailyAdviceProvider).valueOrNull;
     final summary = dashboardAsync.valueOrNull;
@@ -149,6 +157,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       onSettingsTap: () => context.push(AppRoutes.settings),
                       onGuestBadgeTap: () =>
                           showGuestAuthGateModal(context, ref),
+                    ),
+                    const SizedBox(height: 16),
+                    TodayPlanCard(
+                      todayTemplate: todayTemplate,
+                      completedToday: summary?.completedToday ?? false,
+                      todayWorkoutsCount: summary?.todayWorkoutsCount ?? 0,
+                      nextWorkout: summary?.nextWorkout,
+                      strings: strings,
+                      resume: resume,
+                      onStartQuickLog: resume
+                          ? () => context.push(AppRoutes.logWorkout)
+                          : () => _launchTemplate(todayTemplate),
+                      onChooseDifferent: () => _openTemplatePicker(strings),
+                    ),
+                    const SizedBox(height: 18),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      switchInCurve: Curves.easeOutCubic,
+                      child: dashboardAsync.when(
+                        loading: () => Padding(
+                          key: const ValueKey<String>('home_loading'),
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: IronLoader(
+                            skeleton: true,
+                            message: strings.loading,
+                          ),
+                        ),
+                        error: (error, _) => _DashboardErrorCard(
+                          key: const ValueKey<String>('home_error'),
+                          strings: strings,
+                          error: error,
+                          onRetry: _refresh,
+                        ),
+                        data: (summary) => _TodayNutritionCard(
+                          onLog: authState.isGuest
+                              ? () => showGuestAuthGateModal(context, ref)
+                              : () => context.push(AppRoutes.logMeal),
+                          summary: summary,
+                          strings: strings,
+                          onTap: () => context.go(AppRoutes.nutrition),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     HomeCoachCenterpieceCard(
@@ -198,6 +248,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       },
                     ),
                     const SizedBox(height: 18),
+                    HomeWeeklyStrip(
+                      schedule: schedule,
+                      weeklyActivity: summary?.data.weeklyActivity ?? const [],
+                      strings: strings,
+                      onOpenSchedule: (day) =>
+                          _openWeeklySchedule(strings, day),
+                    ),
+                    const SizedBox(height: 14),
+                    WorkoutStreakCard(
+                      streak: streak,
+                      strings: strings,
+                      onTapSettings: () => context.push(AppRoutes.settings),
+                    ),
+                    const SizedBox(height: 18),
+                    if (summary != null) ...[
+                      if (!authState.isGuest) ...[
+                        _GoalProgressCard(
+                          summary: summary,
+                          strings: strings,
+                          onTap: summary.targets == null
+                              ? () => context.push(AppRoutes.profile)
+                              : () => context.go(AppRoutes.progress),
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                      _WeeklyActivityCard(
+                        data: summary.data,
+                        strings: strings,
+                        onTap: authState.isGuest
+                            ? () => showGuestAuthGateModal(context, ref)
+                            : () => context.go(AppRoutes.progress),
+                      ),
+                      const SizedBox(height: 14),
+                      _RecentWorkoutsCard(
+                        onLog: () => _launchTemplate(null),
+                        workouts: summary.data.recentWorkouts,
+                        strings: strings,
+                        onTap: authState.isGuest
+                            ? () => showGuestAuthGateModal(context, ref)
+                            : () => context.go(AppRoutes.workouts),
+                      ),
+                      const SizedBox(height: 18),
+                    ],
                     Text(
                       strings.quickActionsTitle,
                       style: textTheme.titleMedium?.copyWith(
@@ -207,89 +300,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(height: 10),
                     HomeMainSectionsGrid(strings: strings),
                     const SizedBox(height: 18),
-                    HomeWeeklyStrip(
-                      schedule: schedule,
-                      weeklyActivity: summary?.data.weeklyActivity ?? const [],
-                      strings: strings,
-                      onOpenSchedule: (day) =>
-                          _openWeeklySchedule(strings, day),
-                    ),
-                    const SizedBox(height: 14),
-                    TodayPlanCard(
-                      todayTemplate: todayTemplate,
-                      completedToday: summary?.completedToday ?? false,
-                      todayWorkoutsCount: summary?.todayWorkoutsCount ?? 0,
-                      nextWorkout: summary?.nextWorkout,
-                      strings: strings,
-                      onStartQuickLog: () => _launchTemplate(todayTemplate),
-                      onChooseDifferent: () => _openTemplatePicker(strings),
-                    ),
-                    const SizedBox(height: 18),
                     StarterTemplatesStrip(
                       strings: strings,
                       onSelectTemplate: _launchTemplate,
                     ),
                     const SizedBox(height: 16),
-                    WorkoutStreakCard(
-                      streak: streak,
-                      strings: strings,
-                      onTapSettings: () => context.push(AppRoutes.settings),
-                    ),
-                    const SizedBox(height: 18),
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 180),
-                      switchInCurve: Curves.easeOutCubic,
-                      child: dashboardAsync.when(
-                        loading: () => Padding(
-                          key: const ValueKey<String>('home_loading'),
-                          padding: const EdgeInsets.symmetric(vertical: 48),
-                          child: IronLoader(message: strings.loading),
-                        ),
-                        error: (error, _) => _DashboardErrorCard(
-                          key: const ValueKey<String>('home_error'),
-                          strings: strings,
-                          error: error,
-                          onRetry: _refresh,
-                        ),
-                        data: (summary) => Column(
-                          key: const ValueKey<String>('home_data'),
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _TodayNutritionCard(
-                              summary: summary,
-                              strings: strings,
-                              onTap: () => context.go(AppRoutes.nutrition),
-                            ),
-                            const SizedBox(height: 14),
-                            if (!authState.isGuest) ...[
-                              _GoalProgressCard(
-                                summary: summary,
-                                strings: strings,
-                                onTap: summary.targets == null
-                                    ? () => context.push(AppRoutes.profile)
-                                    : () => context.go(AppRoutes.progress),
-                              ),
-                              const SizedBox(height: 14),
-                            ],
-                            _WeeklyActivityCard(
-                              data: summary.data,
-                              strings: strings,
-                              onTap: authState.isGuest
-                                  ? () => showGuestAuthGateModal(context, ref)
-                                  : () => context.go(AppRoutes.progress),
-                            ),
-                            const SizedBox(height: 14),
-                            _RecentWorkoutsCard(
-                              workouts: summary.data.recentWorkouts,
-                              strings: strings,
-                              onTap: authState.isGuest
-                                  ? () => showGuestAuthGateModal(context, ref)
-                                  : () => context.go(AppRoutes.workouts),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                   ]),
                 ),
               ),
@@ -470,11 +485,13 @@ class _TodayNutritionCard extends StatelessWidget {
     required this.summary,
     required this.strings,
     required this.onTap,
+    required this.onLog,
   });
 
   final HomeDashboardSummary summary;
   final AppStrings strings;
   final VoidCallback onTap;
+  final VoidCallback onLog;
 
   @override
   Widget build(BuildContext context) {
@@ -550,7 +567,22 @@ class _TodayNutritionCard extends StatelessWidget {
                 ),
             ],
           ),
+          if (mealCount == 0)
+            TextButton.icon(
+              onPressed: onLog,
+              icon: const Icon(Icons.restaurant_menu_rounded),
+              label: Text(strings.firstMealAction),
+            ),
           if (targets != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              strings.proteinLeft(
+                (targets.proteinTargetG - totals.proteinG)
+                    .clamp(0, double.infinity)
+                    .round(),
+              ),
+              style: textTheme.bodySmall,
+            ),
             const SizedBox(height: 10),
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
@@ -595,7 +627,7 @@ class _TodayNutritionCard extends StatelessWidget {
                       : '${totals.proteinG.toStringAsFixed(0)} ${strings.unitGram}',
                   targetText: targets == null
                       ? null
-                      : '/ ${targets.proteinTargetG} ${strings.unitGram}',
+                      : '${strings.targetPrefix} ${targets.proteinTargetG} ${strings.unitGram}',
                   progress: targets == null || mealCount == 0
                       ? null
                       : summary.proteinProgress,
@@ -611,7 +643,7 @@ class _TodayNutritionCard extends StatelessWidget {
                       : '${totals.carbsG.toStringAsFixed(0)} ${strings.unitGram}',
                   targetText: targets == null
                       ? null
-                      : '/ ${targets.carbsTargetG} ${strings.unitGram}',
+                      : '${strings.targetPrefix} ${targets.carbsTargetG} ${strings.unitGram}',
                   progress: targets == null || mealCount == 0
                       ? null
                       : summary.carbsProgress,
@@ -627,7 +659,7 @@ class _TodayNutritionCard extends StatelessWidget {
                       : '${totals.fatG.toStringAsFixed(0)} ${strings.unitGram}',
                   targetText: targets == null
                       ? null
-                      : '/ ${targets.fatTargetG} ${strings.unitGram}',
+                      : '${strings.targetPrefix} ${targets.fatTargetG} ${strings.unitGram}',
                   progress: targets == null || mealCount == 0
                       ? null
                       : summary.fatProgress,
@@ -1000,11 +1032,13 @@ class _RecentWorkoutsCard extends StatelessWidget {
     required this.workouts,
     required this.strings,
     required this.onTap,
+    required this.onLog,
   });
 
   final List<Workout> workouts;
   final AppStrings strings;
   final VoidCallback onTap;
+  final VoidCallback onLog;
 
   @override
   Widget build(BuildContext context) {
@@ -1035,14 +1069,19 @@ class _RecentWorkoutsCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          if (workouts.isEmpty)
+          if (workouts.isEmpty) ...[
             Text(
               strings.noWorkoutsYet,
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.secondaryGray,
               ),
-            )
-          else
+            ),
+            TextButton.icon(
+              onPressed: onLog,
+              icon: const Icon(Icons.fitness_center_rounded),
+              label: Text(strings.firstWorkoutAction),
+            ),
+          ] else
             Column(
               children: [
                 for (var i = 0; i < workouts.length; i++) ...[

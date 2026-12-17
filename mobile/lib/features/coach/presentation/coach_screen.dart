@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/content_direction.dart';
+import '../../../core/widgets/iron_empty_message.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
@@ -430,7 +432,7 @@ class _PersonalAdviceTab extends ConsumerWidget {
           ),
         ] else if (adviceState.isLoading && adviceState.result == null) ...[
           const SizedBox(height: 28),
-          IronLoader(message: strings.loading),
+          IronLoader(skeleton: true, message: strings.loading),
         ] else if (adviceState.result != null) ...[
           const SizedBox(height: 14),
           _AdviceResultCard(result: adviceState.result!, strings: strings),
@@ -890,20 +892,9 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
                               ),
                             ),
                             const SizedBox(height: 14),
-                            Text(
-                              strings.chatEmptyTitle,
-                              textAlign: TextAlign.center,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              strings.chatEmptySubtitle,
-                              textAlign: TextAlign.center,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: AppColors.secondaryGray,
-                              ),
+                            IronEmptyMessage(
+                              title: strings.chatEmptyTitle,
+                              hint: strings.chatEmptySubtitle,
                             ),
                           ],
                         ),
@@ -1677,6 +1668,7 @@ class _ChatBubble extends StatelessWidget {
               ],
               SelectableText(
                 item.turn.content,
+                textDirection: contentDirection(item.turn.content),
                 style: textTheme.bodyMedium?.copyWith(
                   color: AppColors.offWhite,
                   height: 1.45,

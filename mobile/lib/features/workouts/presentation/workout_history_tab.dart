@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/iron_empty_message.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
@@ -145,7 +146,7 @@ class WorkoutHistoryTab extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 64),
-              child: IronLoader(message: strings.loading),
+              child: IronLoader(skeleton: true, message: strings.loading),
             ),
           ],
         ),
@@ -204,19 +205,9 @@ class WorkoutHistoryTab extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Text(
-                        strings.historyEmptyTitle,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        strings.historyEmptySubtitle,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.secondaryGray,
-                        ),
+                      IronEmptyMessage(
+                        title: strings.historyEmptyTitle,
+                        hint: strings.historyEmptySubtitle,
                       ),
                       const SizedBox(height: 18),
                       IronButton(

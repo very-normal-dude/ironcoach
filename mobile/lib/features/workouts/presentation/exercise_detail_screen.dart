@@ -92,7 +92,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
         ],
       ),
       body: detailAsync.when(
-        loading: () => IronLoader(message: strings.loading),
+        loading: () => IronLoader(skeleton: true, message: strings.loading),
         error: (error, _) {
           final message = error is ApiException
               ? error.localizedMessage(strings)

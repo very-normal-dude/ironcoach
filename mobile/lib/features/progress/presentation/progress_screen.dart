@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/iron_empty_message.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
@@ -400,7 +401,7 @@ class _ActivityConsistencyCard extends ConsumerWidget {
               loading: () => Padding(
                 key: const ValueKey<String>('activity_loading'),
                 padding: const EdgeInsets.symmetric(vertical: 28),
-                child: IronLoader(message: strings.loading),
+                child: IronLoader(skeleton: true, message: strings.loading),
               ),
               error: (error, _) => Column(
                 key: const ValueKey<String>('activity_error'),
@@ -625,7 +626,7 @@ class _MuscleVolumeCard extends ConsumerWidget {
           volumeAsync.when(
             loading: () => Padding(
               padding: const EdgeInsets.symmetric(vertical: 28),
-              child: IronLoader(message: strings.loading),
+              child: IronLoader(skeleton: true, message: strings.loading),
             ),
             error: (error, _) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -656,20 +657,9 @@ class _MuscleVolumeCard extends ConsumerWidget {
                   ),
                   child: Column(
                     children: [
-                      Text(
-                        strings.muscleVolumeEmptyTitle,
-                        textAlign: TextAlign.center,
-                        style: textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        strings.muscleVolumeEmptySubtitle,
-                        textAlign: TextAlign.center,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.secondaryGray,
-                        ),
+                      IronEmptyMessage(
+                        title: strings.muscleVolumeEmptyTitle,
+                        hint: strings.muscleVolumeEmptySubtitle,
                       ),
                     ],
                   ),
@@ -868,7 +858,7 @@ class _SelectedExerciseProgressBody extends ConsumerWidget {
     return progressAsync.when(
       loading: () => Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
-        child: IronLoader(message: strings.loading),
+        child: IronLoader(skeleton: true, message: strings.loading),
       ),
       error: (error, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/numeric_input.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
@@ -143,6 +144,7 @@ class _AtesRecommendationsScreenState
       return TextFormField(
         controller: controller,
         enabled: !_busy,
+        inputFormatters: const [NumericInput()],
         keyboardType: TextInputType.numberWithOptions(decimal: decimal),
         decoration: InputDecoration(labelText: title),
         validator: (text) {

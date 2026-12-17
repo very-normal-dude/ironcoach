@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iron_coach/features/coach/presentation/coach_screen.dart';
 import 'package:iron_coach/features/home/presentation/home_coach_centerpiece.dart';
 import 'package:iron_coach/features/home/presentation/home_screen.dart';
 
@@ -8,7 +9,7 @@ Finder findNavTab(String label) => find.descendant(
   matching: find.byTooltip(label),
 );
 
-/// Advances finite app transitions while Home's ambient animation keeps ticking.
+/// Advance finite transitions, including asynchronous chat stream cleanup.
 Future<void> pumpApp(WidgetTester tester) async {
   const frame = Duration(milliseconds: 100);
   final centerpiece = find.byType(
@@ -16,9 +17,16 @@ Future<void> pumpApp(WidgetTester tester) async {
     skipOffstage: false,
   );
   var homeFrames = 0;
+  var frames = 0;
   final deadline = tester.binding.clock.fromNowBy(const Duration(minutes: 10));
   do {
     await tester.pump(frame);
+    // Stream subscription cancellation can complete on the real event loop.
+    // Yield during long animations so the sending indicator can stop.
+    if (++frames % 10 == 0 && tester.binding.hasScheduledFrame &&
+        find.byType(CoachScreen).evaluate().isNotEmpty) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    }
     // Allow half a second of frames on Home for route and overlay transitions.
     // The following finder or assertion still has to observe the expected UI.
     if (centerpiece.evaluate().any(

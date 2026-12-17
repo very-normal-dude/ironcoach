@@ -572,7 +572,8 @@ void main() {
 
       await tester.tap(findNavTab('Home'));
       await pumpApp(tester);
-      await _scrollHomeTo(tester, find.text("Today's Nutrition"));
+      // Home retains the scroll offset of Goal Progress below nutrition.
+      await _scrollHomeTo(tester, find.text("Today's Nutrition"), delta: -240);
       // 200g chicken breast = 330 kcal, 62g P
       expect(find.text('330 kcal'), findsOneWidget);
       expect(find.text('2684 kcal left'), findsOneWidget);

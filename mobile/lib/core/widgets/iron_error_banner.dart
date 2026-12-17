@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/iron_metrics.dart';
 
 /// Compact inline error banner styled strictly with IRON COACH [AppColors.errorRed].
 class IronErrorBanner extends StatelessWidget {
@@ -22,7 +23,7 @@ class IronErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.errorRed.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
         border: Border.all(color: AppColors.errorRed.withValues(alpha: 0.45)),
       ),
       child: Row(

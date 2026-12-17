@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/numeric_input.dart';
+import '../../../core/widgets/iron_empty_message.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
@@ -138,20 +140,9 @@ class CustomMealsSection extends ConsumerWidget {
             padding: const EdgeInsets.all(18),
             child: Column(
               children: [
-                Text(
-                  strings.customMealsEmptyTitle,
-                  textAlign: TextAlign.center,
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  strings.customMealsEmptySubtitle,
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.secondaryGray,
-                  ),
+                IronEmptyMessage(
+                  title: strings.customMealsEmptyTitle,
+                  hint: strings.customMealsEmptySubtitle,
                 ),
               ],
             ),
@@ -702,6 +693,7 @@ class _CustomMealFormSheetState extends ConsumerState<_CustomMealFormSheet> {
                   decimal: true,
                 ),
                 inputFormatters: [
+                  const NumericInput(),
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                 ],
                 validator: (v) => _validateMacro(v, strings, max: 5000),
@@ -723,6 +715,7 @@ class _CustomMealFormSheetState extends ConsumerState<_CustomMealFormSheet> {
                         decimal: true,
                       ),
                       inputFormatters: [
+                        const NumericInput(),
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       ],
                       validator: (v) => _validateMacro(v, strings, max: 500),
@@ -743,6 +736,7 @@ class _CustomMealFormSheetState extends ConsumerState<_CustomMealFormSheet> {
                         decimal: true,
                       ),
                       inputFormatters: [
+                        const NumericInput(),
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       ],
                       validator: (v) => _validateMacro(v, strings, max: 500),
@@ -763,6 +757,7 @@ class _CustomMealFormSheetState extends ConsumerState<_CustomMealFormSheet> {
                         decimal: true,
                       ),
                       inputFormatters: [
+                        const NumericInput(),
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       ],
                       validator: (v) => _validateMacro(v, strings, max: 500),
@@ -1090,6 +1085,7 @@ class _LogCustomMealSheetState extends ConsumerState<_LogCustomMealSheet> {
                   decimal: true,
                 ),
                 inputFormatters: [
+                  const NumericInput(),
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                 ],
                 validator: (v) {

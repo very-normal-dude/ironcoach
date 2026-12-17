@@ -138,7 +138,9 @@ void main() {
     tester,
   ) async {
     final chunks = StreamController<Uint8List>();
-    addTearDown(() => chunks.close());
+    addTearDown(() {
+      if (!chunks.isClosed) unawaited(chunks.close());
+    });
     final adapter = _FakeAdapter((options) async {
       switch (options.path) {
         case '/auth/me':
@@ -167,6 +169,7 @@ void main() {
     await tester.tap(find.text('Chat'));
     await pumpApp(tester);
     await tester.enterText(find.byType(TextField).first, 'Show my next step');
+    await tester.pump(); // Rebuild the send button after onChanged.
     await tester.tap(find.byTooltip('Send'));
     await tester.pump();
 
@@ -174,6 +177,7 @@ void main() {
     final split = first.indexWhere((byte) => byte > 127) + 1;
     chunks.add(Uint8List.fromList(first.sublist(0, split)));
     chunks.add(Uint8List.fromList(first.sublist(split)));
+    await tester.pump(const Duration(milliseconds: 16));
     await tester.pump();
     expect(find.text('مرحباً'), findsOneWidget);
 
@@ -185,6 +189,7 @@ void main() {
         ),
       ),
     );
+    unawaited(chunks.close());
     await pumpApp(tester);
     expect(find.text('مرحباً بك'), findsOneWidget);
     expect(find.text('مرحباً'), findsNothing);

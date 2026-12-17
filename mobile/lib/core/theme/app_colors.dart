@@ -24,7 +24,7 @@ abstract final class AppColors {
   static const Color offWhite = Color(0xFFF5F7F0);
 
   /// Secondary Text (Gray).
-  static const Color secondaryGray = Color(0xFF777E75);
+  static const Color secondaryGray = Color(0xFFADB6AA);
 
   /// Optional Secondary Accent (Electric Blue).
   static const Color electricBlue = Color(0xFF4D8DFF);

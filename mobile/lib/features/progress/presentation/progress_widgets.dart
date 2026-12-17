@@ -254,8 +254,8 @@ class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
         clipBehavior: Clip.none,
         children: [
           for (final h in headers)
-            Positioned(
-              left: h.col * (cellSize + spacing),
+            PositionedDirectional(
+              start: h.col * (cellSize + spacing),
               top: 0,
               child: Text(
                 h.label,
@@ -390,7 +390,7 @@ class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
       final columnCount = (timeline.length / 7).ceil();
       final headers = _monthHeadersForColumns(timeline, columnCount, strings);
       grid = Directionality(
-        textDirection: TextDirection.ltr,
+        textDirection: strings.isArabic ? TextDirection.rtl : TextDirection.ltr,
         child: LayoutBuilder(
           builder: (context, constraints) {
             const spacing = 4.0;
@@ -428,7 +428,7 @@ class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
       const cellSize = 12.0;
       const spacing = 4.0;
       grid = Directionality(
-        textDirection: TextDirection.ltr,
+        textDirection: strings.isArabic ? TextDirection.rtl : TextDirection.ltr,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           reverse: true,
@@ -1231,7 +1231,8 @@ class _ProgressExercisePickerSheetState
             ),
             Expanded(
               child: resultsAsync.when(
-                loading: () => IronLoader(message: strings.loading),
+                loading: () =>
+                    IronLoader(skeleton: true, message: strings.loading),
                 error: (error, _) => Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(

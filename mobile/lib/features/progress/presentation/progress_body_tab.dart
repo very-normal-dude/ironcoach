@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/numeric_input.dart';
+import '../../../core/widgets/iron_empty_message.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/nutrition_history_strings.dart';
 import '../../../core/network/api_client.dart';
@@ -285,20 +287,9 @@ class _BodyWeightLogCardState extends ConsumerState<_BodyWeightLogCard> {
               ),
               child: Column(
                 children: [
-                  Text(
-                    strings.bodyWeightEmptyTitle,
-                    textAlign: TextAlign.center,
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    strings.bodyWeightEmptySubtitle,
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.secondaryGray,
-                    ),
+                  IronEmptyMessage(
+                    title: strings.bodyWeightEmptyTitle,
+                    hint: strings.bodyWeightEmptySubtitle,
                   ),
                 ],
               ),
@@ -813,6 +804,7 @@ class _FitnessCalculatorsSectionState
                           decimal: true,
                         ),
                         inputFormatters: [
+                          const NumericInput(),
                           FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                         ],
                         validator: (v) {
@@ -834,6 +826,7 @@ class _FitnessCalculatorsSectionState
                         textDirection: TextDirection.ltr,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
+                          const NumericInput(),
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         validator: (v) {
@@ -1060,6 +1053,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
                 decimal: true,
               ),
               inputFormatters: [
+                const NumericInput(),
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹.,٫]')),
               ],
               validator: (v) {

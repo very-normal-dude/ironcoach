@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,7 +6,6 @@ import '../../../core/router/app_router.dart';
 import '../../../core/services/sound_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/iron_glow.dart';
-import '../../../core/widgets/iron_button.dart';
 import '../../../core/widgets/iron_card.dart';
 import '../../../core/widgets/iron_coach_robot_icon.dart';
 import '../../../core/widgets/iron_tactile.dart';
@@ -17,9 +14,7 @@ import '../../../data/models/training_plan.dart';
 import '../../coach/application/coach_providers.dart';
 import '../application/home_dashboard_provider.dart';
 
-/// Focal centerpiece on [HomeScreen] featuring a continuous animated Kiwi Lime
-/// glowing border frame, the living animated AI Coach avatar, and highlighted
-/// Smart Recommendations derived from live user data.
+/// Compact daily advice with optional detailed actions.
 class HomeCoachCenterpieceCard extends StatefulWidget {
   const HomeCoachCenterpieceCard({
     super.key,
@@ -51,24 +46,8 @@ class HomeCoachCenterpieceCard extends StatefulWidget {
       _HomeCoachCenterpieceCardState();
 }
 
-class _HomeCoachCenterpieceCardState extends State<HomeCoachCenterpieceCard>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _glowController;
-
-  @override
-  void initState() {
-    super.initState();
-    _glowController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3400),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _glowController.dispose();
-    super.dispose();
-  }
+class _HomeCoachCenterpieceCardState extends State<HomeCoachCenterpieceCard> {
+  bool _expanded = false;
 
   String _trainingRecommendationText(AppStrings strings) {
     final summary = widget.summary;
@@ -95,10 +74,14 @@ class _HomeCoachCenterpieceCardState extends State<HomeCoachCenterpieceCard>
     final advice = widget.adviceState.result?.advice.trim();
     if (!widget.isGuest && advice != null && advice.isNotEmpty) {
       final normalized = advice.replaceAll(RegExp(r'\s+'), ' ').trim();
-      final firstSentenceMatch = RegExp(r'^[^.!؟\n]+[.!؟]?').firstMatch(normalized);
+      final firstSentenceMatch = RegExp(
+        r'^[^.!؟\n]+[.!؟]?',
+      ).firstMatch(normalized);
       final snippet = (firstSentenceMatch?.group(0) ?? normalized).trim();
       return (
-        label: strings.homeRecCoachInsightLabel,
+        label: widget.adviceState.result!.isMock
+            ? strings.demoTextBadge
+            : strings.homeRecCoachInsightLabel,
         text: snippet,
         icon: Icons.auto_awesome_rounded,
         onTap: widget.onOpenCoach,
@@ -162,341 +145,95 @@ class _HomeCoachCenterpieceCardState extends State<HomeCoachCenterpieceCard>
 
     final dailyRec = widget.dailyRecommendation;
 
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _glowController,
-        builder: (context, child) {
-          final t = _glowController.value;
-          final pulse = 0.5 + 0.5 * math.sin(t * 2 * math.pi);
-          final sweepAngle = t * 2 * math.pi;
-
-          return Container(
-            key: const ValueKey<String>('home_ai_coach_centerpiece'),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.kiwiLime.withValues(
-                    alpha: 0.14 + 0.12 * pulse,
-                  ),
-                  blurRadius: 22 + 10 * pulse,
-                  spreadRadius: -2,
-                  offset: const Offset(0, 6),
-                ),
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.52),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: CustomPaint(
-              foregroundPainter: _AnimatedGlowBorderPainter(
-                angle: sweepAngle,
-                pulse: pulse,
-                borderRadius: 26,
+    return IronCard(
+      key: const ValueKey<String>('home_ai_coach_centerpiece'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const IronCoachRobotIcon(size: 30, active: true),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(strings.navAiCoach, style: textTheme.titleMedium),
               ),
-              child: child,
-            ),
-          );
-        },
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.charcoal,
-            borderRadius: BorderRadius.circular(26),
+              IconButton(
+                key: const ValueKey<String>('home_ai_coach_open_btn'),
+                tooltip: strings.homeCoachOpenCta,
+                onPressed: widget.onOpenCoach,
+                icon: const Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  color: AppColors.kiwiLime,
+                ),
+              ),
+            ],
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(25),
-            child: Stack(
-              children: [
-                // Subtle corner Kiwi Lime glow (RTL-aware).
-                PositionedDirectional(
-                  top: -64,
-                  start: -46,
-                  width: 190,
-                  height: 190,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            AppColors.kiwiLime.withValues(alpha: 0.17),
-                            AppColors.kiwiLime.withValues(alpha: 0.04),
-                            Colors.transparent,
-                          ],
-                          stops: const [0.0, 0.55, 1.0],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                PositionedDirectional(
-                  bottom: -74,
-                  end: -48,
-                  width: 180,
-                  height: 180,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            AppColors.kiwiLime.withValues(alpha: 0.10),
-                            AppColors.electricBlue.withValues(alpha: 0.04),
-                            Colors.transparent,
-                          ],
-                          stops: const [0.0, 0.55, 1.0],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              SoundService.instance.playTap();
-                              widget.onOpenCoach();
-                            },
-                            child: const LivingAiCoachAvatar(
-                              size: 56,
-                              iconSize: 30,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Wrap(
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  spacing: 8,
-                                  runSpacing: 4,
-                                  children: [
-                                    Text(
-                                      strings.navAiCoach,
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: AppColors.offWhite,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.kiwiLime.withValues(
-                                          alpha: 0.16,
-                                        ),
-                                        borderRadius: BorderRadius.circular(
-                                          999,
-                                        ),
-                                        border: Border.all(
-                                          color: AppColors.kiwiLime.withValues(
-                                            alpha: 0.55,
-                                          ),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            width: 6,
-                                            height: 6,
-                                            decoration: const BoxDecoration(
-                                              color: AppColors.kiwiLime,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 5),
-                                          Text(
-                                            strings.homeCoachLiveBadge,
-                                            style: textTheme.labelSmall
-                                                ?.copyWith(
-                                                  color: AppColors.kiwiLime,
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.w800,
-                                                  letterSpacing: 0.5,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  strings.homeCoachHeroSubtitle,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: AppColors.secondaryGray,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      IronButton(
-                        key: const ValueKey<String>('home_ai_coach_open_btn'),
-                        label: strings.homeCoachOpenCta,
-                        icon: Icons.chat_bubble_outline_rounded,
-                        expanded: true,
-                        height: 44,
-                        onPressed: widget.onOpenCoach,
-                      ),
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppColors.nearBlack.withValues(alpha: 0.78),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: AppColors.kiwiLime.withValues(alpha: 0.36),
-                          ),
-                          boxShadow: IronGlow.custom(
-                            opacity: 0.10,
-                            blurRadius: 16,
-                            spreadRadius: -3,
-                            offset: const Offset(0, 2),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.auto_awesome_rounded,
-                                  size: 16,
-                                  color: AppColors.kiwiLime,
-                                ),
-                                const SizedBox(width: 7),
-                                Expanded(
-                                  child: Text(
-                                    strings.homeRecommendationsTitle,
-                                    style: textTheme.labelLarge?.copyWith(
-                                      color: AppColors.kiwiLime,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            if (!widget.isGuest && dailyRec != null) ...[
-                              _RecommendationHighlightTile(
-                                key: const ValueKey<String>(
-                                  'home_daily_recommendation_tile',
-                                ),
-                                icon: switch (dailyRec.kind) {
-                                  DailyRecommendationKind.getStarted =>
-                                    Icons.rocket_launch_rounded,
-                                  DailyRecommendationKind.logWorkout =>
-                                    Icons.fitness_center_rounded,
-                                  DailyRecommendationKind.logMeal =>
-                                    Icons.restaurant_rounded,
-                                  DailyRecommendationKind.reviewDay =>
-                                    Icons.fact_check_rounded,
-                                },
-                                badge:
-                                    '${strings.dailyCoachBadgeLabel} · ${dailyRec.title}',
-                                text: dailyRec.recommendation,
-                                actionLabel: switch (dailyRec.kind) {
-                                  DailyRecommendationKind.getStarted =>
-                                    strings.dailyRecActionGetStarted,
-                                  DailyRecommendationKind.logWorkout =>
-                                    strings.dailyRecActionLogWorkout,
-                                  DailyRecommendationKind.logMeal =>
-                                    strings.dailyRecActionLogMeal,
-                                  DailyRecommendationKind.reviewDay =>
-                                    strings.dailyRecActionReviewDay,
-                                },
-                                onTap: () => widget.onDailyRecommendationAction
-                                    ?.call(dailyRec),
-                              ),
-                              const SizedBox(height: 8),
-                            ],
-                            _RecommendationHighlightTile(
-                              icon: Icons.fitness_center_rounded,
-                              badge: strings.homeRecTrainingLabel,
-                              text: trainingRec,
-                              onTap: widget.onTrainingAction,
-                            ),
-                            const SizedBox(height: 8),
-                            _RecommendationHighlightTile(
-                              icon: secondaryRec.icon,
-                              badge: secondaryRec.label,
-                              text: secondaryRec.text,
-                              onTap: secondaryRec.onTap,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+          if (!_expanded)
+            Text(
+              !widget.isGuest && dailyRec != null
+                  ? dailyRec.recommendation
+                  : trainingRec,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodyMedium,
+            ),
+          if (_expanded) ...[
+            if (!widget.isGuest && dailyRec != null) ...[
+              _RecommendationHighlightTile(
+                key: const ValueKey<String>('home_daily_recommendation_tile'),
+                icon: switch (dailyRec.kind) {
+                  DailyRecommendationKind.getStarted =>
+                    Icons.rocket_launch_rounded,
+                  DailyRecommendationKind.logWorkout =>
+                    Icons.fitness_center_rounded,
+                  DailyRecommendationKind.logMeal => Icons.restaurant_rounded,
+                  DailyRecommendationKind.reviewDay => Icons.fact_check_rounded,
+                },
+                badge: '${strings.dailyCoachBadgeLabel} · ${dailyRec.title}',
+                text: dailyRec.recommendation,
+                actionLabel: switch (dailyRec.kind) {
+                  DailyRecommendationKind.getStarted =>
+                    strings.dailyRecActionGetStarted,
+                  DailyRecommendationKind.logWorkout =>
+                    strings.dailyRecActionLogWorkout,
+                  DailyRecommendationKind.logMeal =>
+                    strings.dailyRecActionLogMeal,
+                  DailyRecommendationKind.reviewDay =>
+                    strings.dailyRecActionReviewDay,
+                },
+                onTap: () => widget.onDailyRecommendationAction?.call(dailyRec),
+              ),
+              const SizedBox(height: 8),
+            ],
+            _RecommendationHighlightTile(
+              icon: Icons.fitness_center_rounded,
+              badge: strings.homeRecTrainingLabel,
+              text: trainingRec,
+              onTap: widget.onTrainingAction,
+            ),
+            const SizedBox(height: 8),
+            _RecommendationHighlightTile(
+              icon: secondaryRec.icon,
+              badge: secondaryRec.label,
+              text: secondaryRec.text,
+              onTap: secondaryRec.onTap,
+            ),
+          ],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _expanded = !_expanded),
+              icon: Icon(_expanded ? Icons.expand_less : Icons.expand_more),
+              label: Text(
+                _expanded
+                    ? strings.hideCoachDetails
+                    : strings.homeRecommendationsTitle,
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
-  }
-}
-
-class _AnimatedGlowBorderPainter extends CustomPainter {
-  const _AnimatedGlowBorderPainter({
-    required this.angle,
-    required this.pulse,
-    required this.borderRadius,
-  });
-
-  final double angle;
-  final double pulse;
-  final double borderRadius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(
-      rect.deflate(0.9),
-      Radius.circular(borderRadius),
-    );
-
-    final gradient = SweepGradient(
-      center: Alignment.center,
-      transform: GradientRotation(angle),
-      colors: [
-        AppColors.kiwiLime.withValues(alpha: 0.85),
-        AppColors.kiwiLime.withValues(alpha: 0.22 + 0.14 * pulse),
-        AppColors.electricBlue.withValues(alpha: 0.30),
-        AppColors.kiwiLime.withValues(alpha: 0.22 + 0.14 * pulse),
-        AppColors.kiwiLime.withValues(alpha: 0.85),
-      ],
-      stops: const [0.0, 0.28, 0.5, 0.75, 1.0],
-    );
-
-    final paint = Paint()
-      ..shader = gradient.createShader(rect)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.65;
-
-    canvas.drawRRect(rrect, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _AnimatedGlowBorderPainter oldDelegate) {
-    return oldDelegate.angle != angle || oldDelegate.pulse != pulse;
   }
 }
 

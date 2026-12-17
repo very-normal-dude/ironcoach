@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/numeric_input.dart';
 import '../../../core/config/api_base_url_provider.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
@@ -555,6 +556,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     textDirection: TextDirection.ltr,
                                     keyboardType: TextInputType.number,
                                     inputFormatters: [
+                                      const NumericInput(),
                                       FilteringTextInputFormatter.digitsOnly,
                                     ],
                                     validator: (v) =>
@@ -579,6 +581,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                           decimal: true,
                                         ),
                                     inputFormatters: [
+                                      const NumericInput(),
                                       FilteringTextInputFormatter.allow(
                                         RegExp(r'[0-9.]'),
                                       ),
@@ -605,6 +608,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                           decimal: true,
                                         ),
                                     inputFormatters: [
+                                      const NumericInput(),
                                       FilteringTextInputFormatter.allow(
                                         RegExp(r'[0-9.]'),
                                       ),

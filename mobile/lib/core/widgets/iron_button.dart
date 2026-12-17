@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/sound_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/iron_metrics.dart';
 import '../theme/iron_glow.dart';
 import 'iron_tactile.dart';
 
@@ -17,7 +18,7 @@ class IronButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expanded = false,
-    this.height = 50,
+    this.height = IronMetrics.buttonHeight,
     this.enableHaptics = true,
     this.enableSound = true,
   });
@@ -49,7 +50,7 @@ class IronButton extends StatelessWidget {
     final Widget button = switch (variant) {
       IronButtonVariant.primary => DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
           boxShadow: isEnabled ? IronGlow.primaryButton : null,
         ),
         child: ElevatedButton(
@@ -62,7 +63,7 @@ class IronButton extends StatelessWidget {
             elevation: 0,
             minimumSize: Size(0, height),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
             ),
           ),
           child: child,
@@ -77,7 +78,7 @@ class IronButton extends StatelessWidget {
           side: const BorderSide(color: AppColors.subtleBorder),
           minimumSize: Size(0, height),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
           ),
         ),
         child: child,
@@ -89,7 +90,7 @@ class IronButton extends StatelessWidget {
           disabledForegroundColor: AppColors.secondaryGray,
           minimumSize: Size(0, height),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
           ),
         ),
         child: child,
@@ -103,7 +104,7 @@ class IronButton extends StatelessWidget {
           side: BorderSide(color: AppColors.errorRed.withValues(alpha: 0.45)),
           minimumSize: Size(0, height),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(IronMetrics.controlRadius),
           ),
         ),
         child: child,

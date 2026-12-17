@@ -477,6 +477,17 @@ class AppStrings {
     ar: 'تحليلات فورية، توصيات مخصصة، ومحادثة ذكية بناءً على بياناتك.',
     en: 'Live insights, tailored recommendations, and smart coaching from your logs.',
   );
+  String get firstMealAction =>
+      _pick(ar: 'سجّل أول وجبة اليوم', en: 'Log today’s first meal');
+  String get firstWorkoutAction =>
+      _pick(ar: 'سجّل أول تمرين', en: 'Log your first workout');
+  String get hideCoachDetails =>
+      _pick(ar: 'إخفاء التفاصيل', en: 'Hide details');
+  String get targetPrefix => _pick(ar: 'الهدف', en: 'Goal');
+  String proteinLeft(int grams) => _pick(
+    ar: 'البروتين المتبقي اليوم: $grams غ',
+    en: 'Protein remaining today: $grams g',
+  );
   String get homeCoachOpenCta => _pick(ar: 'تحدث مع المدرب', en: 'Ask Coach');
   String get homeRecommendationsTitle =>
       _pick(ar: 'توصيات ذكية لك', en: 'Smart Recommendations');

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/iron_empty_message.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
@@ -234,20 +235,9 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
                     size: 36,
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    strings.favoritesEmptyTitle,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    strings.favoritesEmptySubtitle,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.secondaryGray,
-                    ),
+                  IronEmptyMessage(
+                    title: strings.favoritesEmptyTitle,
+                    hint: strings.favoritesEmptySubtitle,
                   ),
                 ],
               ),
@@ -327,7 +317,7 @@ class _ExerciseLibraryTabState extends ConsumerState<ExerciseLibraryTab> {
     if (state.isLoading && state.items.isEmpty) {
       return SliverFillRemaining(
         hasScrollBody: false,
-        child: IronLoader(message: strings.loading),
+        child: IronLoader(skeleton: true, message: strings.loading),
       );
     }
 

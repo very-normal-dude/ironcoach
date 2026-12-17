@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/content_direction.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
@@ -38,7 +39,7 @@ class FoodDetailScreen extends ConsumerWidget {
       backgroundColor: AppColors.nearBlack,
       appBar: AppBar(title: Text(strings.foodDetailsTitle)),
       body: foodAsync.when(
-        loading: () => IronLoader(message: strings.loading),
+        loading: () => IronLoader(skeleton: true, message: strings.loading),
         error: (error, _) {
           final message = error is ApiException
               ? error.localizedMessage(strings)
@@ -122,6 +123,7 @@ class _FoodDetailBody extends StatelessWidget {
               children: [
                 Text(
                   displayName,
+                  textDirection: contentDirection(displayName),
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
