@@ -5,7 +5,7 @@ import pytest
 from app.config import settings
 from app.services import ai_limits, llm
 from app.services.intelligence.nutrition_snapshot import HEADER
-from tests.test_api import client, register_and_login
+from tests.test_api import client, enable_fake_ai, register_and_login, sse_reply
 from tests.test_macronutrients import PROFILE, TODAY
 
 
@@ -92,4 +92,26 @@ def test_provider_unavailable_failure_and_shared_quota(client, discussion, monke
     assert client.post(path, headers=owner, json=body).status_code == 502
     assert client.post("/chat", headers=owner, json={"message":"Hello"}).status_code == 429
     assert client.post(path, headers=owner, json=body).status_code == 429
+    assert client.get(f"/intelligence/nutrition/recommendations/{saved['id']}", headers=owner).json() == saved
+
+
+def test_streamed_discussion_requires_consent_and_remains_transient(client, discussion, monkeypatch):
+    owner, saved, path, _ = discussion
+    sent = []
+
+    def provider(request):
+        sent.append(json.loads(request.content))
+        return sse_reply("The saved ", "estimate is approximate.")
+
+    enable_fake_ai(monkeypatch, provider)
+    body = {"message": "Explain", "consent": False}
+    assert client.post(path + "?stream=true", headers=owner, json=body).status_code == 422
+    assert sent == []
+    response = client.post(path + "?stream=true", headers=owner, json=body | {"consent": True})
+    events = [json.loads(line) for line in response.iter_lines()]
+    assert events[-1] == {"type": "done", "result": {
+        "reply": "The saved estimate is approximate.", "is_mock": False,
+    }}
+    assert sent[0]["stream"] and "Historical ANES snapshot" in sent[0]["messages"][0]["content"]
+    assert client.get("/chat/conversations", headers=owner).json()["items"] == []
     assert client.get(f"/intelligence/nutrition/recommendations/{saved['id']}", headers=owner).json() == saved

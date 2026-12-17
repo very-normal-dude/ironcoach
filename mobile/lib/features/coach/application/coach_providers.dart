@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/locale_provider.dart';
@@ -21,9 +22,7 @@ final dailyAdviceProvider = FutureProvider<DailyRecommendation?>((ref) async {
   }
 
   try {
-    return await ref
-        .read(aiCoachRepositoryProvider)
-        .getDailyAdvice(lang: lang);
+    return await ref.read(aiCoachRepositoryProvider).getDailyAdvice(lang: lang);
   } on ApiException catch (e) {
     if (e.isNotFound) {
       return null;
@@ -34,47 +33,71 @@ final dailyAdviceProvider = FutureProvider<DailyRecommendation?>((ref) async {
 
 /// State for the Personal Advice section (`POST /advice`).
 class CoachAdviceState {
-  const CoachAdviceState({this.result, this.isLoading = false, this.error});
+  const CoachAdviceState({
+    this.result,
+    this.isLoading = false,
+    this.partialReply = '',
+    this.error,
+  });
 
   final AdviceResult? result;
   final bool isLoading;
+  final String partialReply;
   final Object? error;
 
   CoachAdviceState copyWith({
     AdviceResult? result,
     bool? isLoading,
+    String? partialReply,
     Object? error,
     bool clearError = false,
   }) {
     return CoachAdviceState(
       result: result ?? this.result,
       isLoading: isLoading ?? this.isLoading,
+      partialReply: isLoading == false
+          ? ''
+          : (partialReply ?? this.partialReply),
       error: clearError ? null : (error ?? this.error),
     );
   }
 }
 
 class CoachAdviceNotifier extends Notifier<CoachAdviceState> {
+  CancelToken? _request;
+
   @override
   CoachAdviceState build() {
     ref.watch(authProvider.select((s) => s.user?.id));
+    ref.watch(aiCoachRepositoryProvider);
+    ref.onDispose(() => _request?.cancel());
     return const CoachAdviceState();
   }
 
   Future<void> generateAdvice({required String lang}) async {
     if (ref.read(authProvider).isGuest) return;
     if (state.isLoading) return;
-    final requestUserId = ref.read(authProvider).user?.id;
+    final request = _request = CancelToken();
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final result = await ref
           .read(aiCoachRepositoryProvider)
-          .getAdvice(lang: lang);
-      if (ref.read(authProvider).user?.id != requestUserId) return;
+          .getAdvice(
+            lang: lang,
+            cancelToken: request,
+            onDelta: (text) {
+              if (!request.isCancelled) {
+                state = state.copyWith(partialReply: state.partialReply + text);
+              }
+            },
+          );
+      if (request.isCancelled) return;
       state = CoachAdviceState(result: result, isLoading: false);
     } catch (e) {
-      if (ref.read(authProvider).user?.id != requestUserId) return;
+      if (request.isCancelled) return;
       state = state.copyWith(isLoading: false, error: e);
+    } finally {
+      if (identical(_request, request)) _request = null;
     }
   }
 }
@@ -140,6 +163,8 @@ class CoachChatState {
     this.nextOffset,
     this.nextBeforeId,
     this.isSending = false,
+    this.pendingMessage = '',
+    this.partialReply = '',
     this.isHistoryLoaded = false,
     this.isLoadingConversation = false,
     this.isLoadingMoreConversations = false,
@@ -155,6 +180,8 @@ class CoachChatState {
   final int? nextOffset;
   final int? nextBeforeId;
   final bool isSending;
+  final String pendingMessage;
+  final String partialReply;
   final bool isHistoryLoaded;
   final bool isLoadingConversation;
   final bool isLoadingMoreConversations;
@@ -211,6 +238,8 @@ class CoachChatState {
     int? nextBeforeId,
     bool clearNextBeforeId = false,
     bool? isSending,
+    String? pendingMessage,
+    String? partialReply,
     bool? isHistoryLoaded,
     bool? isLoadingConversation,
     bool? isLoadingMoreConversations,
@@ -232,6 +261,12 @@ class CoachChatState {
           ? null
           : (nextBeforeId ?? this.nextBeforeId),
       isSending: isSending ?? this.isSending,
+      pendingMessage: isSending == false
+          ? ''
+          : (pendingMessage ?? this.pendingMessage),
+      partialReply: isSending == false
+          ? ''
+          : (partialReply ?? this.partialReply),
       isHistoryLoaded: isHistoryLoaded ?? this.isHistoryLoaded,
       isLoadingConversation:
           isLoadingConversation ?? this.isLoadingConversation,
@@ -250,10 +285,13 @@ class CoachChatState {
 class CoachChatNotifier extends Notifier<CoachChatState> {
   static const int _pageSize = 20;
   String? _activeScope;
+  CancelToken? _request;
 
   @override
   CoachChatState build() {
     final userId = ref.watch(authProvider.select((s) => s.user?.id));
+    ref.watch(aiCoachRepositoryProvider);
+    ref.onDispose(() => _request?.cancel());
     final scope = userId?.toString();
     _activeScope = scope;
     if (userId == null) {
@@ -558,7 +596,18 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
     );
     final isLegacyLocal = activeServerId == null && activeLocal != null;
 
-    state = state.copyWith(isSending: true, clearError: true);
+    final request = _request = CancelToken();
+    void onDelta(String text) {
+      if (!request.isCancelled && _activeScope == scope) {
+        state = state.copyWith(partialReply: state.partialReply + text);
+      }
+    }
+
+    state = state.copyWith(
+      isSending: true,
+      pendingMessage: clampedMessage,
+      clearError: true,
+    );
 
     try {
       if (isLegacyLocal) {
@@ -569,6 +618,8 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
           scope: scope,
           baselineMessages: baselineMessages,
           existingSession: activeLocal,
+          request: request,
+          onDelta: onDelta,
         );
       }
 
@@ -577,8 +628,10 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
           message: clampedMessage,
           conversationId: activeServerId,
           lang: lang,
+          cancelToken: request,
+          onDelta: onDelta,
         );
-        if (_activeScope != scope) return false;
+        if (request.isCancelled || _activeScope != scope) return false;
 
         final updatedMessages = <CoachChatMessageItem>[
           ...baselineMessages,
@@ -607,8 +660,10 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
         save: true,
         recommendationId: recommendationId,
         lang: lang,
+        cancelToken: request,
+        onDelta: onDelta,
       );
-      if (_activeScope != scope) return false;
+      if (request.isCancelled || _activeScope != scope) return false;
 
       final returnedServerId = reply.conversationId;
       if (returnedServerId == null) {
@@ -643,7 +698,7 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
       );
 
       await _historyStore.setActiveSessionId(newSessionKey, userScope: scope);
-      if (_activeScope != scope) return false;
+      if (request.isCancelled || _activeScope != scope) return false;
 
       state = state.copyWith(
         activeSessionId: newSessionKey,
@@ -661,18 +716,22 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
       await refreshConversations();
       return true;
     } on ApiException catch (e) {
-      if (_activeScope == scope) {
+      if (!request.isCancelled && _activeScope == scope) {
         if (activeServerId != null && e.isNotFound) {
           await _handleMissingServerConversation(activeServerId, scope: scope);
         }
-        state = state.copyWith(isSending: false, error: e);
+        if (!request.isCancelled && _activeScope == scope) {
+          state = state.copyWith(isSending: false, error: e);
+        }
       }
       return false;
     } catch (e) {
-      if (_activeScope == scope) {
+      if (!request.isCancelled && _activeScope == scope) {
         state = state.copyWith(isSending: false, error: e);
       }
       return false;
+    } finally {
+      if (identical(_request, request)) _request = null;
     }
   }
 
@@ -683,6 +742,8 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
     required String? scope,
     required List<CoachChatMessageItem> baselineMessages,
     required ChatSession existingSession,
+    required CancelToken request,
+    required void Function(String) onDelta,
   }) async {
     final priorTurns = baselineMessages
         .map((m) => m.turn)
@@ -699,8 +760,10 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
       history: boundedHistory,
       lang: lang,
       recommendationId: recommendationId,
+      cancelToken: request,
+      onDelta: onDelta,
     );
-    if (_activeScope != scope) return false;
+    if (request.isCancelled || _activeScope != scope) return false;
 
     final updated = <CoachChatMessageItem>[
       ...baselineMessages,

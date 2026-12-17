@@ -15,10 +15,9 @@ import '../../../core/widgets/iron_card.dart';
 import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_tactile.dart';
 import '../../../core/widgets/iron_text_field.dart';
-import '../../../data/models/training_plan.dart';
+import '../../../data/models/streak_freeze.dart';
 import '../../../data/repositories/local_settings_repository.dart';
 import '../../auth/application/auth_provider.dart';
-import '../../home/application/home_plan_provider.dart';
 import '../../home/application/home_tour_provider.dart';
 import '../application/settings_provider.dart';
 
@@ -110,36 +109,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await ref.read(homeTourProvider.notifier).replayTour();
     if (!mounted) return;
     context.go(AppRoutes.home);
-  }
-
-  Future<void> _exportPlanBackup(AppStrings strings) async {
-    final schedule = ref.read(weeklyScheduleProvider);
-    await Clipboard.setData(ClipboardData(text: schedule.toExportJson()));
-    HapticFeedback.lightImpact();
-    SoundService.instance.playSuccess();
-    if (!mounted) return;
-    _showPlanBackupMessage(strings.exportPlanCopiedMessage);
-  }
-
-  Future<void> _restorePlanBackup(AppStrings strings) async {
-    final imported = await showDialog<WeeklySchedule>(
-      context: context,
-      builder: (_) => _ImportPlanDialog(strings: strings),
-    );
-    if (imported == null || !mounted) return;
-    await ref.read(weeklyScheduleProvider.notifier).replaceSchedule(imported);
-    HapticFeedback.mediumImpact();
-    SoundService.instance.playSuccess();
-    if (!mounted) return;
-    _showPlanBackupMessage(strings.importPlanSuccessMessage);
-  }
-
-  void _showPlanBackupMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(behavior: SnackBarBehavior.floating, content: Text(message)),
-      );
   }
 
   Future<bool> _confirmSessionDialog({
@@ -572,71 +541,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 20),
                   _SectionLabel(label: strings.settingsStreakFreezeSection),
                   const SizedBox(height: 10),
-                  IronCard(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _SettingsSwitchRow(
-                          icon: Icons.ac_unit_rounded,
-                          iconColor: AppColors.electricBlue,
-                          label: strings.streakFreezeEnableLabel,
-                          subtitle: strings.streakFreezeEnableSubtitle,
-                          value: settings.streakFreezeEnabled,
-                          onChanged: notifier.setStreakFreezeEnabled,
-                        ),
-                        if (settings.streakFreezeEnabled) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            strings.streakFreezeWeeksLabel,
-                            style: textTheme.labelMedium?.copyWith(
-                              color: AppColors.secondaryGray,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              for (var w = 1; w <= 4; w++) ...[
-                                if (w > 1) const SizedBox(width: 8),
-                                Expanded(
-                                  child: _SettingsChoiceChip(
-                                    label: strings.weeksCountLabel(w),
-                                    selected: settings.streakFreezeWeeks == w,
-                                    onTap: () =>
-                                        notifier.setStreakFreezeWeeks(w),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  _SectionLabel(label: strings.settingsPlanBackupSection),
-                  const SizedBox(height: 10),
-                  IronCard(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _ActionTile(
-                          icon: Icons.copy_rounded,
-                          title: strings.exportPlanOptionTitle,
-                          subtitle: strings.exportPlanOptionSubtitle,
-                          onTap: () => _exportPlanBackup(strings),
-                        ),
-                        const SizedBox(height: 12),
-                        _ActionTile(
-                          icon: Icons.restore_rounded,
-                          title: strings.importPlanOptionTitle,
-                          subtitle: strings.importPlanOptionSubtitle,
-                          onTap: () => _restorePlanBackup(strings),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const _StreakFreezeCard(),
                   const SizedBox(height: 20),
                   _SectionLabel(label: strings.aboutAppTitle),
                   const SizedBox(height: 10),
@@ -931,96 +836,89 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 }
 
-class _ImportPlanDialog extends StatefulWidget {
-  const _ImportPlanDialog({required this.strings});
-
-  final AppStrings strings;
+class _StreakFreezeCard extends ConsumerWidget {
+  const _StreakFreezeCard();
 
   @override
-  State<_ImportPlanDialog> createState() => _ImportPlanDialogState();
-}
-
-class _ImportPlanDialogState extends State<_ImportPlanDialog> {
-  final _controller = TextEditingController();
-  String? _error;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final parsed = WeeklySchedule.tryParseImportJson(_controller.text);
-    if (parsed == null) {
-      setState(() => _error = widget.strings.importPlanInvalidError);
-      return;
-    }
-    Navigator.of(context).pop(parsed);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = widget.strings;
-    return AlertDialog(
-      scrollable: true,
-      backgroundColor: AppColors.charcoal,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: AppColors.subtleBorder),
-      ),
-      title: Text(
-        strings.importPlanDialogTitle,
-        style: Theme.of(
-          context,
-        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-      ),
-      content: SizedBox(
-        width: 420,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(strings.importPlanReplacesCurrent),
-            const SizedBox(height: 10),
-            if (_error != null) ...[
-              IronErrorBanner(message: _error!),
-              const SizedBox(height: 10),
-            ],
-            TextField(
-              controller: _controller,
-              textDirection: TextDirection.ltr,
-              maxLines: 7,
-              onChanged: (_) {
-                if (_error != null) setState(() => _error = null);
-              },
-              decoration: InputDecoration(
-                hintText: strings.importPlanInputHint,
-                alignLabelWithHint: true,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppStrings.of(context);
+    final freeze = ref.watch(streakFreezeProvider);
+    final notifier = ref.read(streakFreezeProvider.notifier);
+    final today = ref.watch(streakTodayProvider);
+    final left = freeze.remaining(today);
+    final active = left > 0;
+    final textTheme = Theme.of(context).textTheme;
+    final lastDay = today.add(Duration(days: left - 1));
+    final buttonStyle = IconButton.styleFrom(
+      backgroundColor: AppColors.nearBlack,
+      foregroundColor: AppColors.offWhite,
+      disabledForegroundColor: AppColors.secondaryGray,
+      minimumSize: const Size.square(48),
+    );
+    return IronCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SettingsSwitchRow(
+            key: const ValueKey('streak_freeze_toggle'),
+            icon: Icons.ac_unit_rounded,
+            iconColor: AppColors.electricBlue,
+            label: strings.streakFreezeEnableLabel,
+            value: active,
+            onChanged: notifier.setEnabled,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            active
+                ? strings.streakFreezeThrough(
+                    MaterialLocalizations.of(context).formatMediumDate(lastDay),
+                    left,
+                  )
+                : strings.streakFreezeEnableSubtitle,
+            style: textTheme.bodyMedium?.copyWith(
+              color: AppColors.offWhite.withValues(alpha: 0.8),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(strings.streakFreezeDuration, style: textTheme.labelLarge),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              IconButton(
+                style: buttonStyle,
+                tooltip: strings.streakFreezeRemoveDay,
+                onPressed: (active ? left : freeze.days) > 1
+                    ? () => notifier.setDays(freeze.days - 1)
+                    : null,
+                icon: const Icon(Icons.remove_rounded),
               ),
-            ),
-          ],
-        ),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  label: strings.streakFreezeDuration,
+                  child: Text(
+                    '${freeze.days}',
+                    textAlign: TextAlign.center,
+                    style: textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: active ? AppColors.kiwiLime : AppColors.offWhite,
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                style: buttonStyle,
+                tooltip: strings.streakFreezeAddDay,
+                onPressed: freeze.days < StreakFreeze.maxDays
+                    ? () => notifier.setDays(freeze.days + 1)
+                    : null,
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ],
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(
-            strings.cancel,
-            style: const TextStyle(color: AppColors.offWhite),
-          ),
-        ),
-        TextButton(
-          onPressed: _submit,
-          child: Text(
-            strings.importPlanAction,
-            style: const TextStyle(
-              color: AppColors.kiwiLime,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -1096,6 +994,7 @@ class _SettingsChoiceChip extends StatelessWidget {
 
 class _SettingsSwitchRow extends StatelessWidget {
   const _SettingsSwitchRow({
+    super.key,
     required this.icon,
     this.iconColor = AppColors.kiwiLime,
     required this.label,

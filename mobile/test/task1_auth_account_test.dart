@@ -389,7 +389,7 @@ void main() {
           )
           .first;
 
-      // 1. Privacy Policy placeholder view
+      // 1. Privacy Policy view
       await tester.scrollUntilVisible(
         find.text('Privacy Policy'),
         220,
@@ -397,15 +397,15 @@ void main() {
       );
       await tester.tap(find.text('Privacy Policy'));
       await pumpApp(tester);
-      expect(find.text('Placeholder Draft'), findsOneWidget);
+      expect(find.text('Placeholder Draft'), findsNothing);
       expect(
-        find.text('1. Data Collection Disclosure [Placeholder]'),
+        find.text('Account and activity data'),
         findsOneWidget,
       );
       await tester.pageBack();
       await pumpApp(tester);
 
-      // 2. Terms of Service placeholder view
+      // 2. Terms of Service view
       await tester.scrollUntilVisible(
         find.text('Terms of Service'),
         220,
@@ -413,9 +413,9 @@ void main() {
       );
       await tester.tap(find.text('Terms of Service'));
       await pumpApp(tester);
-      expect(find.text('Placeholder Draft'), findsOneWidget);
+      expect(find.text('Placeholder Draft'), findsNothing);
       expect(
-        find.text('1. Account & Service Use [Placeholder]'),
+        find.text('Who can use the app?'),
         findsOneWidget,
       );
       await tester.pageBack();

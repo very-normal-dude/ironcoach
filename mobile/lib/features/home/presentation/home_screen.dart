@@ -22,7 +22,6 @@ import '../../../data/models/workout.dart';
 import '../../auth/application/auth_provider.dart';
 import '../../coach/application/coach_providers.dart';
 import '../../profile/application/profile_avatar_provider.dart';
-import '../../settings/application/settings_provider.dart';
 import '../application/home_dashboard_provider.dart';
 import '../application/home_plan_provider.dart';
 import 'home_coach_centerpiece.dart';
@@ -116,7 +115,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final avatarState = ref.watch(profileAvatarProvider);
     final schedule = ref.watch(weeklyScheduleProvider);
     final streak = ref.watch(workoutStreakProvider);
-    final settings = ref.watch(settingsProvider);
     final dashboardAsync = ref.watch(homeDashboardSummaryProvider);
     final adviceState = ref.watch(coachAdviceProvider);
     final dailyAdvice = ref.watch(dailyAdviceProvider).valueOrNull;
@@ -234,7 +232,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(height: 16),
                     WorkoutStreakCard(
                       streak: streak,
-                      streakFreezeEnabled: settings.streakFreezeEnabled,
                       strings: strings,
                       onTapSettings: () => context.push(AppRoutes.settings),
                     ),

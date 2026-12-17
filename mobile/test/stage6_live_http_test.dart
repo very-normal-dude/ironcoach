@@ -26,7 +26,12 @@ void main() {
       ).join();
       await dio.post(
         '/auth/register',
-        data: {'email': email, 'password': password},
+        data: {
+          'email': email,
+          'password': password,
+          'age': 30,
+          'accepted_terms': true,
+        },
       );
       final login = await dio.post<Map<String, dynamic>>(
         '/auth/login',

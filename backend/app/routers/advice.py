@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session
 
 from app import models, schemas
 from app.database import get_db
-from app.deps import get_current_user
-from app.services import ai_limits, coach, llm
+from app.deps import get_current_user, require_adult
+from app.services import ai_limits, ai_stream, coach, llm
 
 router = APIRouter(prefix="/advice", tags=["advice"])
 
@@ -82,11 +82,12 @@ def get_daily_recommendation(
     return schemas.DailyRecommendationOut(date=today, kind=kind, title=title, recommendation=recommendation)
 
 
-@router.post("", response_model=schemas.AdviceOut)
+@router.post("", response_model=schemas.AdviceOut, responses=ai_stream.RESPONSES)
 def get_advice(
     lang: Literal["en", "ar"] = Query(default="en", description="language of the advice"),
     user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    stream: bool = Query(default=False, description="Stream provider text as NDJSON"),
 ):
     """Coaching advice for the coming week, based on the last 14 days of training and meals.
 
@@ -95,11 +96,21 @@ def get_advice(
     if not llm.is_configured():
         return schemas.AdviceOut(summary=summary, advice=coach.mock_advice(summary, lang), is_mock=True)
 
-    ai_limits.count_request(user.id)
     messages = [
         {"role": "system", "content": coach.system_prompt(lang, summary)},
         {"role": "user", "content": coach.ADVICE_REQUEST},
     ]
+    require_adult(user)
+    user_id = user.id
+    if stream:
+        db.rollback()
+        return ai_stream.response(
+            user_id,
+            messages,
+            lambda advice: schemas.AdviceOut(summary=summary, advice=advice, is_mock=False),
+            max_tokens=900,
+        )
+    ai_limits.count_request(user_id)
     try:
         advice = llm.complete(messages, max_tokens=900, retry_unavailable=True)
     except llm.LLMError as error:

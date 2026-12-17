@@ -15,6 +15,7 @@ import '../../../core/widgets/iron_tactile.dart';
 import '../../../data/models/exercise.dart';
 import '../../auth/application/auth_provider.dart';
 import '../../home/application/home_tour_provider.dart';
+import '../../settings/application/settings_provider.dart';
 import '../../workouts/application/workouts_providers.dart';
 import '../../workouts/presentation/workout_widgets.dart';
 import '../application/progress_providers.dart';
@@ -342,6 +343,8 @@ class _ActivityConsistencyCard extends ConsumerWidget {
     final windowDays = ref.watch(activityWindowDaysProvider);
     final heatmapMetric = ref.watch(heatmapMetricProvider);
     final activityAsync = ref.watch(activityStatsProvider);
+    final today = ref.watch(streakTodayProvider);
+    final freeze = ref.watch(streakFreezeProvider);
 
     return IronCard(
       padding: const EdgeInsets.all(16),
@@ -422,6 +425,7 @@ class _ActivityConsistencyCard extends ConsumerWidget {
                 final summary = buildActivityTimelineSummary(
                   rawActivity,
                   windowDays,
+                  anchorDate: today,
                 );
                 return Column(
                   key: ValueKey<String>('activity_data_$windowDays'),
@@ -495,6 +499,7 @@ class _ActivityConsistencyCard extends ConsumerWidget {
                       summary: summary,
                       strings: strings,
                       metric: heatmapMetric,
+                      protectedDates: freeze.protectedDates,
                     ),
                     if (rawActivity.isEmpty) ...[
                       const SizedBox(height: 10),

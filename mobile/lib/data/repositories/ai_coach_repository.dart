@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -24,13 +25,18 @@ class AiCoachRepository {
   final SharedPreferences? _prefs;
 
   /// Requests weekly coaching advice (`POST /advice?lang=ar|en`).
-  Future<AdviceResult> getAdvice({String lang = 'en'}) async {
+  Future<AdviceResult> getAdvice({
+    String lang = 'en',
+    void Function(String)? onDelta,
+    CancelToken? cancelToken,
+  }) async {
     final normalizedLang = lang == 'ar' ? 'ar' : 'en';
-    final response = await _client.post<Map<String, dynamic>>(
+    final data = await _postAi(
       '/advice',
-      queryParameters: <String, dynamic>{'lang': normalizedLang},
+      lang: normalizedLang,
+      onDelta: onDelta,
+      cancelToken: cancelToken,
     );
-    final data = response.data;
     if (data == null) {
       throw const ApiException(
         message: 'Empty AI response',
@@ -78,6 +84,8 @@ class AiCoachRepository {
     int? recommendationId,
     bool save = false,
     int? conversationId,
+    void Function(String)? onDelta,
+    CancelToken? cancelToken,
   }) async {
     final normalizedLang = switch (lang) {
       'ar' || 'en' || 'auto' => lang,
@@ -115,12 +123,14 @@ class AiCoachRepository {
       };
     }
 
-    final response = await _client.post<Map<String, dynamic>>(
+    final data = await _postAi(
       '/chat',
-      queryParameters: <String, dynamic>{'lang': normalizedLang},
+      lang: normalizedLang,
       data: payload,
+      onDelta: onDelta,
+      cancelToken: cancelToken,
     );
-    return _parseReply(response.data);
+    return _parseReply(data);
   }
 
   Future<ChatReply> discussNutrition({
@@ -130,6 +140,8 @@ class AiCoachRepository {
     required String message,
     required List<ChatTurn> history,
     required String lang,
+    void Function(String)? onDelta,
+    CancelToken? cancelToken,
   }) async {
     if (!consent || message.trim().isEmpty) {
       throw const ApiException(
@@ -140,17 +152,109 @@ class AiCoachRepository {
     final lastExchange = history.length <= 2
         ? history
         : history.sublist(history.length - 2);
-    final response = await _client.post<Map<String, dynamic>>(
+    final data = await _postAi(
       '/chat/nutrition/$recordId',
-      options: Options(headers: {'X-IronCoach-Account': accountId}),
-      queryParameters: {'lang': lang},
+      headers: {'X-IronCoach-Account': accountId},
+      lang: lang,
+      onDelta: onDelta,
+      cancelToken: cancelToken,
       data: {
         'message': _clampContent(message.trim()),
         'consent': consent,
         'history': _sanitizeTurns(lastExchange).map((t) => t.toJson()).toList(),
       },
     );
-    return _parseReply(response.data);
+    return _parseReply(data);
+  }
+
+  Future<Map<String, dynamic>?> _postAi(
+    String path, {
+    required String lang,
+    Map<String, dynamic>? data,
+    Map<String, dynamic>? headers,
+    void Function(String)? onDelta,
+    CancelToken? cancelToken,
+  }) async {
+    if (onDelta == null) {
+      final response = await _client.post<Map<String, dynamic>>(
+        path,
+        queryParameters: {'lang': lang},
+        options: Options(headers: headers),
+        data: data,
+        cancelToken: cancelToken,
+      );
+      return response.data;
+    }
+
+    final response = await _client.post<ResponseBody>(
+      path,
+      queryParameters: {'lang': lang, 'stream': true},
+      options: Options(
+        responseType: ResponseType.stream,
+        headers: {
+          ...?headers,
+          'Accept': 'application/x-ndjson, application/json',
+        },
+      ),
+      data: data,
+      cancelToken: cancelToken,
+    );
+    final body = response.data;
+    if (body == null) return null;
+
+    final chunks = utf8.decoder.bind(
+      body.stream.timeout(
+        _client.dio.options.receiveTimeout ?? const Duration(seconds: 45),
+      ),
+    );
+    try {
+      final contentType = response.headers.value(Headers.contentTypeHeader);
+      if (contentType?.split(';').first.trim() != 'application/x-ndjson') {
+        if (jsonDecode(await chunks.join())
+            case final Map<String, dynamic> result) {
+          return result;
+        }
+        throw const FormatException('Expected an AI response object');
+      }
+
+      await for (final line in chunks.transform(const LineSplitter())) {
+        if (line.trim().isEmpty) continue;
+        switch (jsonDecode(line)) {
+          case {'type': 'delta', 'text': final String text}:
+            onDelta(text);
+          case {'type': 'done', 'result': final Map<String, dynamic> result}:
+            return result;
+          case {
+            'type': 'error',
+            'status_code': final int statusCode,
+            'detail': final detail,
+          }:
+            throw ApiException.fromHttpError(statusCode, detail);
+          default:
+            throw const FormatException('Unknown stream event');
+        }
+      }
+    } on ApiException {
+      rethrow;
+    } on TimeoutException {
+      throw const ApiException(message: 'Request timed out.', isTimeout: true);
+    } on FormatException {
+      throw const ApiException(
+        message: 'Invalid AI response.',
+        statusCode: 502,
+      );
+    } on Exception {
+      throw const ApiException(
+        message: 'The AI response was interrupted.',
+        isNetworkError: true,
+      );
+    } finally {
+      body.close();
+    }
+    throw const ApiException(
+      message: 'The AI response was interrupted.',
+      statusCode: 502,
+    );
   }
 
   ChatReply _parseReply(Map<String, dynamic>? data) {

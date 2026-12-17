@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -154,7 +156,10 @@ void main() {
               Response(
                 requestOptions: request,
                 statusCode: 200,
-                data: {'reply': 'Explanation text', 'is_mock': ar},
+                data: ResponseBody.fromString(
+                  jsonEncode({'reply': 'Explanation text', 'is_mock': ar}),
+                  200,
+                ),
               ),
             );
           } else {
@@ -200,7 +205,16 @@ void main() {
       expect(requests, isEmpty);
       final consent = find.byType(CheckboxListTile).last;
       await tap(consent);
-      await tap(send);
+      await tester.ensureVisible(send);
+      final submit = tester.widget<FilledButton>(send).onPressed!;
+      // Let the streamed Dio response drain on the real async queue.
+      await tester.runAsync(() async {
+        submit();
+        for (var i = 0; i < 10; i++) {
+          await Future<void>.delayed(Duration.zero);
+        }
+      });
+      await tester.pumpAndSettle();
       expect(requests.single.path, '/chat/nutrition/7');
       expect(requests.single.headers['X-IronCoach-Account'], 42);
       expect(requests.single.data, {
@@ -517,6 +531,21 @@ void main() {
     await tester.enterText(fields.at(1), '170');
     await tester.enterText(fields.at(2), '70');
     await _select(tester, 0, 'Female');
+    await _select(tester, 2, 'Yes');
+    await _select(tester, 0, 'Male');
+    final pregnancy = find.byKey(const ValueKey('pregnancy-male'));
+    final locked = tester.widget<DropdownButtonFormField>(pregnancy);
+    expect(locked.onChanged, isNull);
+    expect(
+      find.descendant(of: pregnancy, matching: find.text('No')),
+      findsOneWidget,
+    );
+    await _select(tester, 0, 'Female');
+    final unlocked = tester.widget<DropdownButtonFormField>(
+      find.byKey(const ValueKey('pregnancy-female')),
+    );
+    expect(unlocked.enabled, isTrue);
+    expect(unlocked.initialValue, isNull);
     await _select(tester, 1, 'Inactive · mostly routine daily tasks');
     await _select(tester, 2, 'No');
     await _select(tester, 3, 'No');

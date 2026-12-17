@@ -83,12 +83,12 @@ class WeeklyScheduleNotifier extends Notifier<WeeklySchedule> {
   Future<void> deleteCustomTemplate(String templateId) =>
       _persist(state.removeCustomTemplate(templateId));
 
-  /// Replaces the entire schedule (e.g., after importing a validated JSON plan).
   Future<void> replaceSchedule(WeeklySchedule next) => _persist(next);
 }
 
 /// 365-day activity summary used for Home workout streak calculation.
 final yearlyActivityProvider = FutureProvider<List<ActivityDay>>((ref) async {
+  ref.watch(streakTodayProvider);
   final userId = ref.watch(authProvider.select((s) => s.user?.id));
   if (userId == null) {
     return const <ActivityDay>[];
@@ -96,15 +96,13 @@ final yearlyActivityProvider = FutureProvider<List<ActivityDay>>((ref) async {
   return ref.read(statsRepositoryProvider).getActivity(days: 365);
 });
 
-/// Reactive streak metrics honoring [settingsProvider] Streak Freeze setting.
+/// Reactive streak metrics for the current account and local date.
 final workoutStreakProvider = Provider<WorkoutStreakSummary>((ref) {
   final activity =
       ref.watch(yearlyActivityProvider).valueOrNull ?? const <ActivityDay>[];
-  final settings = ref.watch(settingsProvider);
-
   return computeWorkoutStreakSummary(
     activity,
-    streakFreezeEnabled: settings.streakFreezeEnabled,
-    maxFreezeWeeks: settings.streakFreezeWeeks,
+    freeze: ref.watch(streakFreezeProvider),
+    anchorDate: ref.watch(streakTodayProvider),
   );
 });

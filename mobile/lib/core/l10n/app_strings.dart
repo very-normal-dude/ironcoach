@@ -20,11 +20,15 @@ class AppStrings {
 
   String _pick({required String ar, required String en}) => isArabic ? ar : en;
 
-  String get waterRetry => _pick(ar: 'إعادة تحميل سجل الماء', en: 'Retry water log');
+  String get waterRetry =>
+      _pick(ar: 'إعادة تحميل سجل الماء', en: 'Retry water log');
   String get waterTitle => _pick(ar: 'الماء', en: 'Water');
-  String get waterEditGoal => _pick(ar: 'تعديل هدف الماء', en: 'Edit water goal');
-  String get waterGoalField => _pick(ar: 'الهدف اليومي (مل)', en: 'Daily goal (mL)');
-  String get waterRemoveLast => _pick(ar: 'إزالة آخر كوب', en: 'Remove last glass');
+  String get waterEditGoal =>
+      _pick(ar: 'تعديل هدف الماء', en: 'Edit water goal');
+  String get waterGoalField =>
+      _pick(ar: 'الهدف اليومي (مل)', en: 'Daily goal (mL)');
+  String get waterRemoveLast =>
+      _pick(ar: 'إزالة آخر كوب', en: 'Remove last glass');
   String waterAddGlass(int amount) =>
       _pick(ar: 'أضف كوبًا ($amount مل)', en: 'Add glass ($amount mL)');
   String waterProgress(int total, int goal) =>
@@ -409,8 +413,8 @@ class AppStrings {
   String get rulerDragHint =>
       _pick(ar: 'اسحب أفقياً للضبط', en: 'Slide horizontally to adjust');
   String get ageValidationError => _pick(
-    ar: 'العمر يجب أن يكون بين ١٠ و ١٠٠ سنة',
-    en: 'Age must be between 10 and 100',
+    ar: 'العمر يجب أن يكون بين ١٨ و١٠٠ سنة',
+    en: 'Age must be between 18 and 100',
   );
   String get heightValidationError => _pick(
     ar: 'أدخل طولاً صحيحاً بالسنتيمتر (١ - ٢٩٩)',
@@ -476,10 +480,8 @@ class AppStrings {
   String get homeCoachOpenCta => _pick(ar: 'تحدث مع المدرب', en: 'Ask Coach');
   String get homeRecommendationsTitle =>
       _pick(ar: 'توصيات ذكية لك', en: 'Smart Recommendations');
-  String get homeRecTrainingLabel =>
-      _pick(ar: 'التمرين', en: 'Training');
-  String get homeRecNutritionLabel =>
-      _pick(ar: 'التغذية', en: 'Nutrition');
+  String get homeRecTrainingLabel => _pick(ar: 'التمرين', en: 'Training');
+  String get homeRecNutritionLabel => _pick(ar: 'التغذية', en: 'Nutrition');
   String get homeRecCoachInsightLabel =>
       _pick(ar: 'نصيحة المدرب', en: 'Coach Insight');
   String get homeRecWorkoutDone => _pick(
@@ -506,7 +508,10 @@ class AppStrings {
     ar: 'تجاوزت الهدف اليومي بـ $overKcal سعرة — اجعل وجبتك القادمة خفيفة وغنية بالبروتين.',
     en: 'Over target by $overKcal kcal — keep your next meal light and high-protein.',
   );
-  String homeRecNutritionProtein(int remainingKcal, int proteinTargetG) => _pick(
+  String homeRecNutritionProtein(
+    int remainingKcal,
+    int proteinTargetG,
+  ) => _pick(
     ar: 'متبقٍ $remainingKcal سعرة اليوم — ركّز على البروتين للوصول إلى $proteinTargetG جم.',
     en: '$remainingKcal kcal left today — prioritize lean protein toward your ${proteinTargetG}g goal.',
   );
@@ -843,6 +848,9 @@ class AppStrings {
   String daysWindowLabel(int days) => _pick(ar: '$days يوم', en: '${days}d');
   String get activityLessLabel => _pick(ar: 'أقل', en: 'Less');
   String get activityMoreLabel => _pick(ar: 'أكثر', en: 'More');
+  String get frozenDayLabel => _pick(ar: 'يوم مجمّد', en: 'Frozen day');
+  String get frozenWorkoutLabel =>
+      _pick(ar: 'تمرين أثناء التجميد', en: 'Workout during freeze');
   String get activityEmptyTitle => _pick(
     ar: 'لا يوجد نشاط مسجل في هذه الفترة',
     en: 'No training activity in this window',
@@ -1122,18 +1130,23 @@ class AppStrings {
   String get restSoundCueLabel =>
       _pick(ar: 'صوت تنبيه خفيف', en: 'Subtle Sound Cue');
   String get settingsStreakFreezeSection =>
-      _pick(ar: 'تجميد السلسلة (Streak Freeze)', en: 'Streak Freeze');
+      _pick(ar: 'حماية السلسلة', en: 'Streak protection');
   String get streakFreezeEnableLabel =>
-      _pick(ar: 'تفعيل حماية السلسلة', en: 'Enable Streak Freeze');
+      _pick(ar: 'تجميد السلسلة', en: 'Freeze streak');
   String get streakFreezeEnableSubtitle => _pick(
-    ar: 'يحمي سلسلة الأسابيع المتتالية في أسابيع المرض أو السفر.',
-    en: 'Protects your weekly streak during sick or travel weeks.',
+    ar: 'تبدأ الحماية اليوم. أيام التجميد لا تُحسب كتمارين.',
+    en: 'Protection starts today. Frozen days don’t count as workouts.',
   );
-  String get streakFreezeWeeksLabel =>
-      _pick(ar: 'أسابيع التجميد المسموحة', en: 'Allowed Freeze Weeks');
-  String weeksCountLabel(int count) => _pick(
-    ar: count == 1 ? 'أسبوع واحد' : '$count أسابيع',
-    en: count == 1 ? '1 week' : '$count weeks',
+  String get streakFreezeDuration => _pick(
+    ar: 'مدة التجميد من 1 إلى 30 يومًا',
+    en: 'Freeze duration in days (1–30)',
+  );
+  String get streakFreezeAddDay => _pick(ar: 'إضافة يوم', en: 'Add one day');
+  String get streakFreezeRemoveDay =>
+      _pick(ar: 'إنقاص يوم', en: 'Remove one day');
+  String streakFreezeThrough(String date, int left) => _pick(
+    ar: 'الحماية حتى $date\nالأيام المتبقية بما فيها اليوم: $left',
+    en: 'Protected through $date\nDays left including today: $left',
   );
   String get aboutAppTitle => _pick(ar: 'حول التطبيق', en: 'About App');
 
@@ -1355,12 +1368,9 @@ class AppStrings {
   String get tourPrevious => _pick(ar: 'السابق', en: 'Previous');
   String get tourDone => _pick(ar: 'تم', en: 'Done');
   String tourStepCounter(int current, int total) => '$current / $total';
-  String get tourWelcomeBadge =>
-      _pick(ar: 'جولة سريعة', en: 'QUICK TOUR');
-  String get tourWelcomeTitle => _pick(
-    ar: 'مرحباً بك في IRON COACH',
-    en: 'Welcome to IRON COACH',
-  );
+  String get tourWelcomeBadge => _pick(ar: 'جولة سريعة', en: 'QUICK TOUR');
+  String get tourWelcomeTitle =>
+      _pick(ar: 'مرحباً بك في IRON COACH', en: 'Welcome to IRON COACH');
   String get tourWelcomeSubtitle => _pick(
     ar: 'سنأخذك في جولة سريعة خطوة بخطوة لنوضح لك كيفية استخدام أقسام التمارين والتغذية والتقدم والمدرب الذكي والإعدادات.',
     en: 'Take a quick step-by-step tour to see how to use Workouts, Nutrition, Progress, AI Coach, and Profile & Settings.',
@@ -1616,85 +1626,114 @@ class AppStrings {
   String get privacyPolicyTitle =>
       _pick(ar: 'سياسة الخصوصية', en: 'Privacy Policy');
   String get privacyPolicySubtitle => _pick(
-    ar: 'عرض مسودة سياسة الخصوصية التجريبية',
-    en: 'View placeholder privacy policy draft',
+    ar: 'البيانات التي نحفظها وكيف تطلب حذفها',
+    en: 'Stored data and how to request deletion',
   );
   String get termsOfServiceTitle =>
       _pick(ar: 'شروط الخدمة', en: 'Terms of Service');
   String get termsOfServiceSubtitle => _pick(
-    ar: 'عرض مسودة شروط الخدمة التجريبية',
-    en: 'View placeholder terms of service draft',
+    ar: 'أهلية الاستخدام وحدود التوصيات',
+    en: 'Eligibility and limits of recommendations',
   );
-  String get legalPlaceholderBadge =>
-      _pick(ar: 'مسودة تجريبية', en: 'Placeholder Draft');
-  String get legalPlaceholderBanner => _pick(
-    ar: 'محتوى تجريبي فقط. لم يتم اعتماد أو نشر السياسات القانونية النهائية من قبل مشغّل التطبيق بعد.',
-    en: 'Placeholder content only. Final legal and data-handling policies have not been published by the operator yet.',
+  String get acceptanceLabel => _pick(
+    ar: 'قرأت سياسة الخصوصية وشروط الخدمة وأوافق عليهما.',
+    en: 'I have read and agree to the Privacy Policy and Terms of Service.',
   );
-  List<({String heading, String body})> get privacyPlaceholderSections => [
+  String get acceptanceRequired => _pick(
+    ar: 'يجب الموافقة على الوثيقتين لإنشاء الحساب.',
+    en: 'Accept both documents to create an account.',
+  );
+  String get legalVersion =>
+      _pick(ar: '١٧ كانون الأول ٢٠٢٦', en: '17 December 2026');
+  String get legalOperator => _pick(
+    ar: 'يدير فريق تطوير IronCoach، نور الدين القليح ومدين شنينة، هذا التطبيق ضمن مشروع تخرّج للاستخدام الأكاديمي فقط.',
+    en: 'The IronCoach development team (نور الدين القليح and مدين شنينة) operates this graduation project for academic use only.',
+  );
+  List<({String heading, String body})> get privacySections => [
     (
       heading: _pick(
-        ar: '١. جمع البيانات [نص تجريبي]',
-        en: '1. Data Collection Disclosure [Placeholder]',
+        ar: 'بيانات الحساب والنشاط',
+        en: 'Account and activity data',
       ),
       body: _pick(
-        ar: 'هذا القسم مخصّص لتوضيح أنواع البيانات التي يجمعها التطبيق عند نشر السياسة الرسمية. لم يتم إدراج التزامات قانونية فعلية هنا بعد.',
-        en: 'Placeholder section reserved for final disclosures regarding account and activity data once published by the app operator.',
+        ar: 'يحفظ الخادم بريدك وبصمة كلمة المرور واسم العرض والعمر والطول والوزن والهدف لإدارة حسابك. نستخدم سجلات التدريب والوجبات والمياه والوزن لعرض التقدم وحساب التوصيات. يحتفظ الخادم أيضاً بالمحادثات والتوصيات التي تحفظها وملاحظاتك عليها.',
+        en: 'The server stores your email, password hash, display name, age, height, weight and goal to manage your account. Workout, food, water and weight logs power progress reports and recommendations. Saved conversations, recommendations and feedback remain on the server.',
       ),
     ),
     (
-      heading: _pick(
-        ar: '٢. التخزين والاحتفاظ بالبيانات [نص تجريبي]',
-        en: '2. Storage & Retention [Placeholder]',
-      ),
+      heading: _pick(ar: 'التخزين على جهازك', en: 'Device storage'),
       body: _pick(
-        ar: 'هذا القسم مخصّص لتفاصيل حفظ البيانات والاحتفاظ بها وحذفها عند اعتماد السياسة النهائية.',
-        en: 'Placeholder section reserved for final storage, retention, and deletion policy details prior to production release.',
+        ar: 'يحتفظ التطبيق ببيانات الجلسة والصورة الشخصية والخطة الأسبوعية ومسودات التمرين على جهازك. قد تبقى التفضيلات واللغة بعد مسح البيانات المحلية.',
+        en: 'Session data, your avatar, weekly plan and workout drafts are stored locally. Language and preferences may remain after local data is cleared.',
       ),
     ),
     (
-      heading: _pick(
-        ar: '٣. التواصل وحقوق المستخدم [نص تجريبي]',
-        en: '3. Contact & User Rights [Placeholder]',
-      ),
+      heading: _pick(ar: 'المدرب الذكي', en: 'AI coach'),
       body: _pick(
-        ar: 'سيتم إضافة قنوات التواصل الرسمية وتفاصيل حقوق المستخدم في النسخة المعتمدة من سياسة الخصوصية.',
-        en: 'Placeholder section reserved for official contact details and user rights disclosures in the published Privacy Policy.',
+        ar: 'عند طلب نصيحة أو محادثة، قد نرسل إلى Gemini ملخص التدريب وسؤالك وسياق المحادثة والتوصية المختارة. يستبعد الملخص اسمك وبريدك. تتطلب مناقشة تقدير غذائي موافقة منفصلة لمشاركة النتيجة والسؤال والسياق المحدد. قد تستخدم Google المدخلات والردود لتحسين خدماتها المجانية وقد يراجعها أشخاص. استخدم بيانات محاكاة ولا ترسل معلومات شخصية أو صحية حساسة.',
+        en: 'Advice and chat may send a training summary, your message, prior context and the selected recommendation to Gemini. The summary excludes your name and email. Discussing a nutrition estimate requires separate consent to share that result, question and limited context. Google may use inputs and responses to improve its free services and human reviewers may see them. Use simulated data and avoid personal or sensitive health information.',
       ),
     ),
+    (
+      heading: _pick(ar: 'خدمات أخرى', en: 'Other services'),
+      body: _pick(
+        ar: 'تُحمّل صور التمارين من مصدر خارجي وقد يستخدم المشروع مزوّد بريد لإرسال رموز الاستعادة. تخضع البيانات لدى هذه الخدمات لسياساتها.',
+        en: 'Exercise images load from an external host and a mail provider may deliver reset codes. External providers apply their own data policies.',
+      ),
+    ),
+    (
+      heading: _pick(ar: 'الاحتفاظ والحذف', en: 'Retention and deletion'),
+      body: _pick(
+        ar: 'نحتفظ ببيانات الحساب على الخادم حتى تطلب حذفها. أرسل طلب حذف الحساب وسجلاته إلى الفريق بالبريد أدناه. مسح البيانات المحلية أو تسجيل الخروج لا يحذف بيانات الخادم.',
+        en: 'We retain account data on the server until you request deletion. Email the team below to request removal of your account and records. Clearing local data or signing out does not delete server records.',
+      ),
+    ),
+    _legalContact,
   ];
-  List<({String heading, String body})> get termsPlaceholderSections => [
+  List<({String heading, String body})> get termsSections => [
     (
       heading: _pick(
-        ar: '١. استخدام الحساب والخدمة [نص تجريبي]',
-        en: '1. Account & Service Use [Placeholder]',
+        ar: 'من يمكنه استخدام التطبيق؟',
+        en: 'Who can use the app?',
       ),
       body: _pick(
-        ar: 'هذا القسم مخصّص لشروط استخدام الحساب والوصول إلى خدمات التطبيق عند نشر الشروط النهائية.',
-        en: 'Placeholder section reserved for final eligibility and account usage terms before production release.',
+        ar: 'يقتصر الاستخدام، بما فيه وضع الزائر، على من أتمّوا 18 عاماً لأغراض المشروع الأكاديمي. يتطلب تقدير الطاقة في نظام ANES إتمام 19 عاماً واستيفاء شروط التقييم.',
+        en: 'All users, including guests, must be at least 18 and use the app for this academic project. ANES energy estimates require age 19 or older and eligibility screening.',
+      ),
+    ),
+    (
+      heading: _pick(ar: 'مسؤولية المستخدم', en: 'Your responsibilities'),
+      body: _pick(
+        ar: 'أدخل عمرك الصحيح واحمِ بيانات الدخول. استخدم سجلات محاكاة للعرض الأكاديمي. لا ترفع بيانات أشخاص آخرين أو تحاول الوصول إلى حساباتهم أو تعطيل الخدمة.',
+        en: 'Provide your correct age and protect your login details. Use simulated records for demonstrations. Do not upload data about others, access their accounts or disrupt the service.',
+      ),
+    ),
+    (
+      heading: _pick(ar: 'حدود التوصيات', en: 'Limits of recommendations'),
+      body: _pick(
+        ar: 'تعتمد تقديرات التدريب والتغذية على مدخلاتك وقد تخطئ ردود المدرب الذكي. تهدف النتائج إلى توضيح عمل المشروع ولا تغني عن تقييم مختص. راجع التوصية قبل تطبيقها. قبولها لا يغير أوزانك أو أهدافك تلقائياً.',
+        en: 'Training and nutrition estimates depend on your inputs. AI replies can be wrong. Results demonstrate the project and cannot replace professional assessment. Review recommendations before acting. Accepting one does not automatically change your loads or targets.',
       ),
     ),
     (
       heading: _pick(
-        ar: '٢. إخلاء المسؤولية الرياضية [نص تجريبي]',
-        en: '2. Fitness & Guidance Disclaimer [Placeholder]',
+        ar: 'توافر الخدمة والتحديثات',
+        en: 'Availability and changes',
       ),
       body: _pick(
-        ar: 'هذا القسم مخصّص لإخلاء المسؤولية الرسمي المتعلق بالتمارين والتغذية عند اعتماد النص القانوني النهائي.',
-        en: 'Placeholder section reserved for final training, nutrition, and health-related legal disclaimers.',
+        ar: 'قد تتوقف بعض الميزات بسبب الصيانة أو حدود الخدمات الخارجية. قد تتغير الميزات خلال المشروع، ويظهر تاريخ تحديث الشروط أعلى الصفحة.',
+        en: 'Maintenance or external service limits may interrupt features. Features may change during the project. The date above identifies this version of the terms.',
       ),
     ),
-    (
-      heading: _pick(
-        ar: '٣. التعديلات وتوفّر الخدمة [نص تجريبي]',
-        en: '3. Service Availability & Updates [Placeholder]',
-      ),
-      body: _pick(
-        ar: 'سيتم تحديد البنود الرسمية المتعلقة بتوفّر الخدمة وتحديث الشروط في النسخة القانونية المعتمدة.',
-        en: 'Placeholder section reserved for final service availability and terms modification notices.',
-      ),
-    ),
+    _legalContact,
   ];
+  ({String heading, String body}) get _legalContact => (
+    heading: _pick(ar: 'التواصل مع الفريق', en: 'Contact the team'),
+    body: _pick(
+      ar: 'للدعم أو تصحيح البيانات أو حذف الحساب راسلنا من بريدك المسجّل. لا ترسل كلمة المرور أو رمز الاستعادة.\n\nnouralqllih@gmail.com',
+      en: 'For support, corrections or account deletion, use your registered email. Never send your password or reset code.\n\nnouralqllih@gmail.com',
+    ),
+  );
   String get settingsAccountDataSection =>
       _pick(ar: 'الحساب والبيانات', en: 'Account & Data');
   String get deleteAccountTitle =>
@@ -2029,8 +2068,7 @@ class AppStrings {
   String get workoutsTabMuscleMap => _pick(ar: 'العضلات', en: 'Muscles');
   String get muscleMapFrontLabel => _pick(ar: 'أمام', en: 'Front');
   String get muscleMapBackLabel => _pick(ar: 'خلف', en: 'Back');
-  String get showJointsLabel =>
-      _pick(ar: 'إظهار المفاصل', en: 'Show Joints');
+  String get showJointsLabel => _pick(ar: 'إظهار المفاصل', en: 'Show Joints');
   String get muscleMapRotateHint => _pick(
     ar: 'اضغط على أي عضلة على الجسم • بدّل بين أمام وخلف',
     en: 'Tap any muscle on the diagram • Flip Front / Back',
@@ -2056,20 +2094,15 @@ class AppStrings {
       _pick(ar: 'اكتمل التمرين!', en: 'Workout Completed!');
   String get workoutSummaryCloseTooltip =>
       _pick(ar: 'إغلاق الملخص', en: 'Close summary');
-  String get workoutSummaryDurationLabel =>
-      _pick(ar: 'المدة', en: 'Duration');
+  String get workoutSummaryDurationLabel => _pick(ar: 'المدة', en: 'Duration');
   String get workoutSummaryTotalVolumeLabel =>
       _pick(ar: 'حجم التدريب', en: 'Total Volume');
-  String get workoutSummarySetsLabel =>
-      _pick(ar: 'المجموعات', en: 'Sets');
+  String get workoutSummarySetsLabel => _pick(ar: 'المجموعات', en: 'Sets');
   String get workoutSummaryPrsLabel =>
       _pick(ar: 'الأرقام القياسية', en: 'Personal Records');
-  String newPrItemPrefix(String exerciseName) => _pick(
-    ar: 'رقم قياسي جديد: $exerciseName',
-    en: 'New PR: $exerciseName',
-  );
-  String get workoutSummaryAwesomeButton =>
-      _pick(ar: 'رائع!', en: 'Awesome!');
+  String newPrItemPrefix(String exerciseName) =>
+      _pick(ar: 'رقم قياسي جديد: $exerciseName', en: 'New PR: $exerciseName');
+  String get workoutSummaryAwesomeButton => _pick(ar: 'رائع!', en: 'Awesome!');
   String get shareButtonLabel => _pick(ar: 'مشاركة', en: 'Share');
   String get workoutSummaryCopiedMessage => _pick(
     ar: 'تم نسخ ملخص التمرين إلى الحافظة',
@@ -2077,8 +2110,7 @@ class AppStrings {
   );
   String get musclesWorkedTitle =>
       _pick(ar: 'العضلات التي مرنتها', en: 'Muscles Worked');
-  String get musclesWorkedPrimaryLegend =>
-      _pick(ar: 'أساسية', en: 'Primary');
+  String get musclesWorkedPrimaryLegend => _pick(ar: 'أساسية', en: 'Primary');
   String get musclesWorkedSecondaryLegend =>
       _pick(ar: 'مساعدة', en: 'Secondary');
   String get noMusclesMappedLabel => _pick(
@@ -2091,24 +2123,19 @@ class AppStrings {
   String get improvedBadge => _pick(ar: 'تقدّم', en: 'Improved');
   String get matchedBadge => _pick(ar: 'مطابق', en: 'Matched');
   String get lighterBadge => _pick(ar: 'أخف', en: 'Lighter');
-  String get lastTimeRowLabel =>
-      _pick(ar: 'المرة السابقة', en: 'Last Time');
+  String get lastTimeRowLabel => _pick(ar: 'المرة السابقة', en: 'Last Time');
   String get todayRowLabel => _pick(ar: 'اليوم', en: 'Today');
-  String get nextTimeRowLabel =>
-      _pick(ar: 'في المرة القادمة', en: 'Next Time');
+  String get nextTimeRowLabel => _pick(ar: 'في المرة القادمة', en: 'Next Time');
   String get increaseTargetBadge => _pick(ar: 'زيادة', en: 'Increase');
   String repsShortCount(int count) =>
       _pick(ar: '$count تكرار', en: '$count reps');
-  String repsDeltaShort(int minDelta, int maxDelta) => _pick(
-    ar: '+$minDelta–$maxDelta تكرار',
-    en: '+$minDelta–$maxDelta reps',
-  );
+  String repsDeltaShort(int minDelta, int maxDelta) =>
+      _pick(ar: '+$minDelta–$maxDelta تكرار', en: '+$minDelta–$maxDelta reps');
   String get workoutSummaryShareHeader => _pick(
     ar: 'IRON COACH — اكتمل التمرين!',
     en: 'IRON COACH — Workout Completed!',
   );
-  String get workoutSummaryShareNotesLabel =>
-      _pick(ar: 'ملاحظات', en: 'Notes');
+  String get workoutSummaryShareNotesLabel => _pick(ar: 'ملاحظات', en: 'Notes');
   String get workoutSummarySharePrsHeader =>
       _pick(ar: 'الأرقام القياسية الجديدة', en: 'New Personal Records');
   String get workoutSummaryShareExercisesHeader =>
@@ -2127,8 +2154,7 @@ class AppStrings {
     ar: 'تدور الحصص بالترتيب يوماً بعد يوم بغض النظر عن اسم اليوم.',
     en: 'Workouts cycle in order session-by-session regardless of weekday.',
   );
-  String get tapToPlanLabel =>
-      _pick(ar: 'اضغط لتخطيط شيء', en: 'Tap to plan');
+  String get tapToPlanLabel => _pick(ar: 'اضغط لتخطيط شيء', en: 'Tap to plan');
   String get startWorkoutShort =>
       _pick(ar: 'ابدأ التمرين', en: 'Start Workout');
   String planExercisesCount(int count) => _pick(
@@ -2162,41 +2188,6 @@ class AppStrings {
       _pick(ar: 'تم تبديل $dayA مع $dayB', en: 'Swapped $dayA & $dayB');
   String get markAsRestDayAction =>
       _pick(ar: 'تعيين كيوم راحة', en: 'Mark as Rest Day');
-  String get settingsPlanBackupSection =>
-      _pick(ar: 'نسخ الخطة واستعادتها', en: 'Plan Backup & Restore');
-  String get exportPlanOptionTitle =>
-      _pick(ar: 'نسخ الخطة', en: 'Copy Plan Backup');
-  String get exportPlanOptionSubtitle => _pick(
-    ar: 'انسخ الخطة والروتينات إلى الحافظة بصيغة JSON',
-    en: 'Copy your schedule and routines to the clipboard as JSON',
-  );
-  String get exportPlanCopiedMessage => _pick(
-    ar: 'تم نسخ الخطة إلى الحافظة. احفظ النص لاستعادتها لاحقاً.',
-    en: 'Plan copied to the clipboard. Save the text to restore it later.',
-  );
-  String get importPlanOptionTitle =>
-      _pick(ar: 'استعادة خطة', en: 'Restore a Plan');
-  String get importPlanOptionSubtitle => _pick(
-    ar: 'الصق نص JSON لخطة محفوظة أو مشتركة',
-    en: 'Paste JSON from a saved or shared plan',
-  );
-  String get importPlanDialogTitle =>
-      _pick(ar: 'استعادة خطة (JSON)', en: 'Restore Plan (JSON)');
-  String get importPlanReplacesCurrent => _pick(
-    ar: 'استعادة النسخة تستبدل جدولك الأسبوعي وروتيناتك المخصصة الحالية.',
-    en: 'Restoring the backup replaces your current schedule and custom routines.',
-  );
-  String get importPlanInputHint => _pick(
-    ar: 'الصق محتوى JSON للخطة هنا...',
-    en: 'Paste exported Iron Coach plan JSON here...',
-  );
-  String get importPlanAction => _pick(ar: 'استعادة', en: 'Restore');
-  String get importPlanInvalidError => _pick(
-    ar: 'صيغة JSON غير صالحة أو لا تطابق هيكل خطة Iron Coach.',
-    en: 'Invalid JSON format or unrecognized Iron Coach plan structure.',
-  );
-  String get importPlanSuccessMessage =>
-      _pick(ar: 'تمت استعادة الخطة', en: 'Plan restored');
   String get printPdfOptionTitle =>
       _pick(ar: 'طباعة / حفظ كملف PDF', en: 'Print / Save as PDF');
   String get printPdfOptionSubtitle => _pick(
@@ -2253,8 +2244,7 @@ class AppStrings {
       _pick(ar: 'ابدأ التسجيل', en: 'Start Logging');
   String get dailyRecActionLogWorkout =>
       _pick(ar: 'سجّل تمرينك', en: 'Log Workout');
-  String get dailyRecActionLogMeal =>
-      _pick(ar: 'سجّل وجبتك', en: 'Log Meal');
+  String get dailyRecActionLogMeal => _pick(ar: 'سجّل وجبتك', en: 'Log Meal');
   String get dailyRecActionReviewDay =>
       _pick(ar: 'راجع اليوم', en: 'Review Today');
 

@@ -20,4 +20,11 @@ def get_current_user(
             detail="Invalid or expired token",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    if user.age is not None and user.age < 18:
+        raise HTTPException(status_code=403, detail="Minimum age is 18")
     return user
+
+
+def require_adult(user: models.User) -> None:
+    if user.age is None or user.age < 18:
+        raise HTTPException(status_code=403, detail="Confirm age in profile before using the coach")

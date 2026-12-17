@@ -49,11 +49,29 @@ def client():
 
 
 def register_and_login(client, email="a@test.com", password="password123"):
-    r = client.post("/auth/register", json={"email": email, "password": password})
+    r = client.post("/auth/register", json={"age": 30, "accepted_terms": True, "email": email, "password": password})
     assert r.status_code == 201, r.text
     r = client.post("/auth/login", data={"username": email, "password": password})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+@pytest.mark.parametrize("extra", [
+    {}, {"age": 18}, {"accepted_terms": True}, {"age": 17, "accepted_terms": True},
+    {"age": 18, "accepted_terms": False}, {"age": 18, "accepted_terms": "true"},
+])
+def test_registration_requires_adult_acceptance(client, extra):
+    body = {"email": "adult@example.org", "password": "test-pass", **extra}
+    assert client.post("/auth/register", json=body).status_code == 422
+
+
+def test_age_boundary(client):
+    body = {"email": "adult@example.org", "password": "test-pass", "age": 18, "accepted_terms": True}
+    assert client.post("/auth/register", json=body).json()["age"] == 18
+    headers = register_and_login(client)
+    for age in (17, None, 101):
+        assert client.patch("/auth/me", headers=headers, json={"age": age}).status_code == 422
+    assert client.get("/auth/me", headers=headers).json()["age"] == 30
 
 
 def test_health(client):
@@ -67,7 +85,7 @@ def test_health(client):
 ])
 def test_register_and_get_display_name(client, extra, expected):
     email, password = "profile@test.com", "password123"
-    response = client.post("/auth/register", json={"email": email, "password": password, **extra})
+    response = client.post("/auth/register", json={"age": 30, "accepted_terms": True, "email": email, "password": password, **extra})
     assert response.status_code == 201
     assert response.json()["display_name"] == expected
 
@@ -99,7 +117,7 @@ def test_patch_display_name(client, clear_value):
 
 def test_rejects_display_name_over_100_characters(client):
     name = "x" * 101
-    response = client.post("/auth/register", json={
+    response = client.post("/auth/register", json={"age": 30, "accepted_terms": True,
         "email": "profile@test.com", "password": "password123", "display_name": name,
     })
     assert response.status_code == 422
@@ -111,7 +129,7 @@ def test_rejects_display_name_over_100_characters(client):
 
 def test_duplicate_email_rejected(client):
     register_and_login(client)
-    r = client.post("/auth/register", json={"email": "a@test.com", "password": "password123"})
+    r = client.post("/auth/register", json={"age": 30, "accepted_terms": True, "email": "a@test.com", "password": "password123"})
     assert r.status_code == 409
 
 
@@ -512,6 +530,59 @@ def ai_ok(text):
     return httpx.Response(200, json={"choices": [{"message": {"role": "assistant", "content": text}}]})
 
 
+def sse_reply(*chunks, finished=True):
+    frames = [{"choices": [{"delta": {"reasoning_content": "private reasoning"}}]}]
+    frames.extend({"choices": [{"delta": {"content": text}}]} for text in chunks)
+    body = "".join(f"data: {json.dumps(frame, ensure_ascii=False)}\n\n" for frame in frames)
+    if finished:
+        body += 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'
+    return httpx.Response(200, text=body, headers={"Content-Type": "text/event-stream"})
+
+
+@pytest.mark.parametrize("finished", [True, False])
+def test_streamed_chat_saves_only_a_complete_reply(client, monkeypatch, finished):
+    headers = register_and_login(client)
+
+    def provider(request):
+        body = json.loads(request.content)
+        assert body["stream"] is True
+        assert "Modern Standard Arabic" in body["messages"][0]["content"]
+        return sse_reply("ابدأ", " بالتدرج.", finished=finished)
+
+    enable_fake_ai(monkeypatch, provider)
+    response = client.post("/chat?lang=ar&stream=true", headers=headers, json={"message": "نصيحة؟", "save": True})
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/x-ndjson")
+    events = [json.loads(line) for line in response.iter_lines()]
+    assert events[:2] == [{"type": "delta", "text": "ابدأ"}, {"type": "delta", "text": " بالتدرج."}]
+    conversations = client.get("/chat/conversations", headers=headers).json()["items"]
+    if finished:
+        assert len(conversations) == 1
+        conversation_id = conversations[0]["id"]
+        assert events[2] == {"type": "done", "result": {
+            "reply": "ابدأ بالتدرج.", "is_mock": False, "conversation_id": conversation_id,
+        }}
+        detail = client.get(f"/chat/conversations/{conversation_id}", headers=headers).json()
+        assert [(m["role"], m["content"]) for m in detail["messages"]] == [
+            ("user", "نصيحة؟"), ("assistant", "ابدأ بالتدرج."),
+        ]
+    else:
+        assert events[2]["type"] == "error" and events[2]["status_code"] == 502
+        assert conversations == []
+
+
+def test_streamed_advice_preserves_summary_and_mock_mode(client, monkeypatch):
+    headers = register_and_login(client)
+    assert client.post("/advice?stream=true", headers=headers).json()["is_mock"]
+    enable_fake_ai(monkeypatch, lambda request: sse_reply("Keep a ", "steady routine."))
+    response = client.post("/advice?stream=true", headers=headers)
+    events = [json.loads(line) for line in response.iter_lines()]
+    assert [event["type"] for event in events] == ["delta", "delta", "done"]
+    assert events[-1]["result"]["advice"] == "Keep a steady routine."
+    assert events[-1]["result"]["summary"]["workouts_completed"] == 0
+    assert events[-1]["result"]["is_mock"] is False
+
+
 def test_advice_is_demo_text_when_no_provider_is_configured(client, monkeypatch):
     headers = register_and_login(client)
     monkeypatch.setattr(settings, "llm_api_key", "only-a-key")  # key without a model is not enough
@@ -641,11 +712,11 @@ def test_daily_ai_allowance_is_per_user(client, monkeypatch):
 def test_authentication_handles_bcrypt_utf8_boundary(client):
     email = "utf8-boundary@example.com"
     password = "ض" * 36
-    response = client.post("/auth/register", json={"email": email, "password": password + "ض"})
+    response = client.post("/auth/register", json={"age": 30, "accepted_terms": True, "email": email, "password": password + "ض"})
     assert response.status_code == 422
     assert password not in response.text
 
-    assert client.post("/auth/register", json={"email": email, "password": password}).status_code == 201
+    assert client.post("/auth/register", json={"age": 30, "accepted_terms": True, "email": email, "password": password}).status_code == 201
     assert client.post("/auth/login", data={"username": email, "password": password}).status_code == 200
     assert client.post("/auth/login", data={"username": email, "password": password + "ض"}).status_code == 401
 
@@ -977,7 +1048,7 @@ def test_anes_declines_unknown_and_known_underage(client):
     assert unknown.json()["rule_code"] == "ELIGIBILITY_UNKNOWN"
     assert unknown.json()["estimated_maintenance_kcal_per_day"] is None
 
-    assert client.patch("/auth/me", json={"age": 16}, headers=headers).status_code == 200
+    assert client.patch("/auth/me", json={"age": 18}, headers=headers).status_code == 200
     result = client.post(ANES_PATH, json=ANES_REQUEST, headers=headers)
     assert result.status_code == 200
     assert result.json()["rule_code"] == "AGE_OUTSIDE_ADULT_EQUATION"

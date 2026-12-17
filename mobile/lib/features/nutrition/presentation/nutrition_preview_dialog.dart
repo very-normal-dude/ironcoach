@@ -193,11 +193,16 @@ class _NutritionPreviewDialogState
   Widget _choice<T>(
     String label,
     Map<T, String> options,
-    ValueChanged<T?> update,
-  ) {
+    ValueChanged<T?> update, {
+    T? initialValue,
+    bool locked = false,
+    Key? fieldKey,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<T>(
+        key: fieldKey,
+        initialValue: initialValue,
         isExpanded: true,
         decoration: InputDecoration(labelText: label),
         items: [
@@ -207,7 +212,9 @@ class _NutritionPreviewDialogState
               child: Text(option.value, overflow: TextOverflow.ellipsis),
             ),
         ],
-        onChanged: _loading ? null : (value) => _edit(() => update(value)),
+        onChanged: _loading || locked
+            ? null
+            : (value) => _edit(() => update(value)),
       ),
     );
   }
@@ -319,11 +326,19 @@ class _NutritionPreviewDialogState
                 min: 25,
                 max: 350,
               ),
-              _choice(strings.previewSex, {
-                'female': strings.previewFemale,
-                'male': strings.previewMale,
-                'unsure': strings.previewUnsure,
-              }, (value) => _sex = value),
+              _choice(
+                strings.previewSex,
+                {
+                  'female': strings.previewFemale,
+                  'male': strings.previewMale,
+                  'unsure': strings.previewUnsure,
+                },
+                (value) {
+                  if (_sex == value) return;
+                  _sex = value;
+                  _pregnancy = value == 'male' ? _Answer.no : null;
+                },
+              ),
               Text(strings.previewActivityHelp),
               _choice(strings.previewActivity, {
                 'inactive': strings.previewInactive,
@@ -335,11 +350,14 @@ class _NutritionPreviewDialogState
               const SizedBox(height: 8),
               Text(strings.previewHealthIntro),
               const SizedBox(height: 12),
-              _question(
-                strings.previewPregnancy,
-                answers,
+              Text(strings.previewPregnancy),
+              _choice(
                 strings.previewAnswer,
+                answers,
                 (value) => _pregnancy = value,
+                fieldKey: ValueKey('pregnancy-$_sex'),
+                initialValue: _pregnancy,
+                locked: _sex == 'male',
               ),
               _question(
                 strings.previewEatingDisorder,

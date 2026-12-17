@@ -101,6 +101,9 @@ void main() {
       final dio = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000'));
       final adapter = _FakeAdapter((options) async {
         if (options.path == '/auth/register' && options.method == 'POST') {
+          final registration = options.data as Map<String, dynamic>;
+          expect(registration['age'], 25);
+          expect(registration['accepted_terms'], isTrue);
           return _json(userJson, statusCode: 201);
         }
         if (options.path == '/auth/login' && options.method == 'POST') {
@@ -116,7 +119,8 @@ void main() {
           final body = options.data as Map<String, dynamic>;
           userJson = <String, dynamic>{
             ...userJson,
-            if (body.containsKey('display_name')) 'display_name': body['display_name'],
+            if (body.containsKey('display_name'))
+              'display_name': body['display_name'],
             if (body.containsKey('weight_kg')) 'weight_kg': body['weight_kg'],
             if (body.containsKey('height_cm')) 'height_cm': body['height_cm'],
             if (body.containsKey('age')) 'age': body['age'],
@@ -221,6 +225,31 @@ void main() {
       final fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'athlete@ironcoach.app');
       await tester.enterText(fields.at(1), 'strongpass123');
+      await tester.enterText(fields.at(2), '17');
+      final submit = find.widgetWithText(ElevatedButton, 'Create Account');
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await pumpApp(tester);
+      expect(find.text('Age must be between 18 and 100'), findsOneWidget);
+      expect(
+        find.text('Accept both documents to create an account.'),
+        findsOneWidget,
+      );
+      for (final title in ['Privacy Policy', 'Terms of Service']) {
+        await tester.ensureVisible(find.text(title));
+        await tester.tap(find.text(title));
+        await pumpApp(tester);
+        expect(find.text('17 December 2026'), findsOneWidget);
+        await tester.pageBack();
+        await pumpApp(tester);
+      }
+      await tester.enterText(fields.at(2), '25');
+      await tester.ensureVisible(find.byType(Checkbox));
+      await tester.tap(find.byType(Checkbox));
+      await pumpApp(tester);
+      await tester.ensureVisible(
+        find.widgetWithText(ElevatedButton, 'Create Account'),
+      );
       await tester.tap(find.widgetWithText(ElevatedButton, 'Create Account'));
       await pumpApp(tester);
 
@@ -307,11 +336,15 @@ void main() {
 
       // Server Base URL is hidden behind 5-tap Developer Options unlock
       expect(find.text('Apply URL'), findsNothing);
-      final profileScrollable = find.descendant(
-        of: find.byType(SingleChildScrollView),
-        matching: find.byType(Scrollable),
-      ).first;
-      final versionTile = find.byKey(const ValueKey<String>('profile_version_tile'));
+      final profileScrollable = find
+          .descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final versionTile = find.byKey(
+        const ValueKey<String>('profile_version_tile'),
+      );
       await tester.scrollUntilVisible(
         versionTile,
         200,
@@ -362,17 +395,25 @@ void main() {
       expect(find.text('الملف الشخصي والإعدادات'), findsOneWidget);
 
       // Confirm sign-out and verify that the Arabic Welcome screen returns.
-      final signOut = find.byKey(const ValueKey<String>('profile_sign_out_btn'));
-      await tester.scrollUntilVisible(signOut, 200, scrollable: profileScrollable);
-      expect(find.descendant(of: signOut, matching: find.text('تسجيل خروج')), findsOneWidget);
+      final signOut = find.byKey(
+        const ValueKey<String>('profile_sign_out_btn'),
+      );
+      await tester.scrollUntilVisible(
+        signOut,
+        200,
+        scrollable: profileScrollable,
+      );
+      expect(
+        find.descendant(of: signOut, matching: find.text('تسجيل خروج')),
+        findsOneWidget,
+      );
       await tester.tap(signOut);
       await pumpApp(tester);
       final confirmation = find.byType(AlertDialog);
       expect(find.text('تأكيد تسجيل الخروج'), findsOneWidget);
-      await tester.tap(find.descendant(
-        of: confirmation,
-        matching: find.text('تسجيل خروج'),
-      ));
+      await tester.tap(
+        find.descendant(of: confirmation, matching: find.text('تسجيل خروج')),
+      );
       await pumpApp(tester);
       expect(find.text('ابدأ الآن'), findsOneWidget);
       expect(await storage.readToken(), isNull);
@@ -389,10 +430,9 @@ void main() {
     final storage = InMemoryTokenStorage();
     final dio = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000'));
     dio.httpClientAdapter = _FakeAdapter((options) async {
-      return _json(
-        <String, dynamic>{'detail': 'Email already registered'},
-        statusCode: 409,
-      );
+      return _json(<String, dynamic>{
+        'detail': 'Email already registered',
+      }, statusCode: 409);
     });
     final client = ApiClient(tokenStorage: storage, dio: dio);
 
@@ -414,6 +454,13 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'dup@ironcoach.app');
     await tester.enterText(fields.at(1), 'password123');
+    await tester.enterText(fields.at(2), '25');
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await pumpApp(tester);
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Create Account'),
+    );
     await tester.tap(find.widgetWithText(ElevatedButton, 'Create Account'));
     await pumpApp(tester);
 
@@ -433,10 +480,9 @@ void main() {
     final storage = InMemoryTokenStorage();
     final dio = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000'));
     dio.httpClientAdapter = _FakeAdapter((options) async {
-      return _json(
-        <String, dynamic>{'detail': 'Incorrect email or password'},
-        statusCode: 401,
-      );
+      return _json(<String, dynamic>{
+        'detail': 'Incorrect email or password',
+      }, statusCode: 401);
     });
     final client = ApiClient(tokenStorage: storage, dio: dio);
 
@@ -534,9 +580,14 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text('Welcome back, Nour'), findsOneWidget);
-    await scrollHomeTo(tester, find.byKey(const ValueKey<String>('home_error')));
+    await scrollHomeTo(
+      tester,
+      find.byKey(const ValueKey<String>('home_error')),
+    );
     expect(
-      find.text('Unable to reach the server. Check your network and server URL.'),
+      find.text(
+        'Unable to reach the server. Check your network and server URL.',
+      ),
       findsOneWidget,
     );
     expect(find.text('Retry'), findsOneWidget);

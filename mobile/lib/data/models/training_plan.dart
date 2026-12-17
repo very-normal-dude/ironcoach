@@ -1,6 +1,5 @@
-import 'dart:convert';
-
 import 'stats.dart';
+import 'streak_freeze.dart';
 
 /// Specification for one exercise inside a starter or custom [WorkoutTemplate].
 class TemplateExerciseSpec {
@@ -848,8 +847,6 @@ class WeeklySchedule {
     this.activeProgramId,
   });
 
-  static const String exportSchemaVersion = 'iron_coach_plan_v1';
-
   /// Keys `1` (Mon) through `7` (Sun). Values are template IDs or `null`.
   final Map<int, String?> days;
   final ScheduleMode mode;
@@ -986,116 +983,34 @@ class WeeklySchedule {
             .toList(growable: false),
     };
   }
-
-  /// Clean structure-only JSON string for sharing/backup (no logged weights).
-  String toExportJson() {
-    final payload = <String, dynamic>{
-      'schema': exportSchemaVersion,
-      'mode': mode.apiValue,
-      if (activeProgramId != null) 'active_program_id': activeProgramId,
-      'days': <String, String?>{
-        for (var weekday = 1; weekday <= 7; weekday++)
-          '$weekday': days[weekday],
-      },
-      'custom_templates': customTemplates
-          .map((t) => t.toJson())
-          .toList(growable: false),
-    };
-    return const JsonEncoder.withIndent('  ').convert(payload);
-  }
-
-  /// Validates and parses an exported Iron Coach plan JSON string.
-  static WeeklySchedule? tryParseImportJson(String rawJson) {
-    try {
-      final decoded = jsonDecode(rawJson.trim());
-      if (decoded is! Map<String, dynamic>) return null;
-      if (decoded['days'] is! Map<String, dynamic>) return null;
-      final daysMap = decoded['days'] as Map<String, dynamic>;
-      final parsedDays = <int, String?>{};
-
-      final rawCustom =
-          (decoded['custom_templates'] as List<dynamic>? ?? const <dynamic>[]);
-      final custom = rawCustom
-          .whereType<Map<String, dynamic>>()
-          .map(WorkoutTemplate.fromJson)
-          .where((t) => t.id.isNotEmpty && t.exercises.isNotEmpty)
-          .toList(growable: false);
-      final customIds = custom.map((t) => t.id).toSet();
-
-      for (var weekday = 1; weekday <= 7; weekday++) {
-        final val = daysMap['$weekday'];
-        if (val == null) continue;
-        if (val is! String) return null;
-        final trimmed = val.trim();
-        if (trimmed.isEmpty) continue;
-        final isKnown =
-            StarterWorkoutTemplates.byId(trimmed) != null ||
-            customIds.contains(trimmed);
-        if (isKnown) {
-          parsedDays[weekday] = trimmed;
-        }
-      }
-
-      return WeeklySchedule(
-        days: Map<int, String?>.unmodifiable(parsedDays),
-        mode: ScheduleMode.fromString(decoded['mode'] as String?),
-        customTemplates: List<WorkoutTemplate>.unmodifiable(custom),
-        activeProgramId: (decoded['active_program_id'] as String?)?.trim(),
-      );
-    } catch (_) {
-      return null;
-    }
-  }
 }
 
-/// Workout streak & volume summary computed from real `GET /stats/activity`
-/// rows and the user's Streak Freeze setting.
+/// Only actual workouts add to streaks. Frozen dates bridge gaps.
 class WorkoutStreakSummary {
   const WorkoutStreakSummary({
     required this.consecutiveWeeks,
     required this.consecutiveDays,
     required this.workoutsThisWeek,
     required this.totalWorkouts,
-    required this.usedFreezeWeeks,
+    required this.freezeActive,
   });
 
   final int consecutiveWeeks;
   final int consecutiveDays;
   final int workoutsThisWeek;
   final int totalWorkouts;
-  final int usedFreezeWeeks;
+  final bool freezeActive;
 }
 
-String _isoDate(DateTime date) {
-  final y = date.year.toString().padLeft(4, '0');
-  final m = date.month.toString().padLeft(2, '0');
-  final d = date.day.toString().padLeft(2, '0');
-  return '$y-$m-$d';
-}
-
-DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
-
-/// Computes streak metrics cleanly (returning `0` everywhere when empty).
 WorkoutStreakSummary computeWorkoutStreakSummary(
   List<ActivityDay> activity, {
-  bool streakFreezeEnabled = false,
-  int maxFreezeWeeks = 1,
+  StreakFreeze freeze = const StreakFreeze(),
   DateTime? anchorDate,
 }) {
-  if (activity.isEmpty) {
-    return const WorkoutStreakSummary(
-      consecutiveWeeks: 0,
-      consecutiveDays: 0,
-      workoutsThisWeek: 0,
-      totalWorkouts: 0,
-      usedFreezeWeeks: 0,
-    );
-  }
-
-  final today = _dateOnly(anchorDate ?? DateTime.now());
+  final today = streakDate(anchorDate ?? DateTime.now());
+  final frozen = freeze.protectedDates;
   final byDate = <String, int>{};
   var totalWorkouts = 0;
-
   for (final day in activity) {
     if (day.workouts > 0) {
       byDate[day.date] = (byDate[day.date] ?? 0) + day.workouts;
@@ -1103,56 +1018,39 @@ WorkoutStreakSummary computeWorkoutStreakSummary(
     }
   }
 
-  if (totalWorkouts == 0) {
-    return const WorkoutStreakSummary(
-      consecutiveWeeks: 0,
-      consecutiveDays: 0,
-      workoutsThisWeek: 0,
-      totalWorkouts: 0,
-      usedFreezeWeeks: 0,
-    );
-  }
-
-  // Monday of current week.
-  final currentMonday = today.subtract(Duration(days: today.weekday - 1));
-  var workoutsThisWeek = 0;
-  for (var i = 0; i < 7; i++) {
-    final iso = _isoDate(currentMonday.add(Duration(days: i)));
-    workoutsThisWeek += byDate[iso] ?? 0;
-  }
-
-  // Consecutive active days ending today (or yesterday if today has 0 so far).
+  // Today's workout can still happen. Earlier missed days must be covered.
   var consecutiveDays = 0;
-  var cursor = (byDate[_isoDate(today)] ?? 0) > 0
-      ? today
-      : today.subtract(const Duration(days: 1));
-  while ((byDate[_isoDate(cursor)] ?? 0) > 0) {
-    consecutiveDays++;
-    cursor = cursor.subtract(const Duration(days: 1));
-  }
-
-  // Consecutive active weeks (Mon–Sun), honoring Streak Freeze when enabled.
-  final allowedFreezes = streakFreezeEnabled ? maxFreezeWeeks.clamp(1, 4) : 0;
-  var weekStart = workoutsThisWeek > 0
-      ? currentMonday
-      : currentMonday.subtract(const Duration(days: 7));
-
-  var consecutiveWeeks = 0;
-  var usedFreezes = 0;
-  for (var w = 0; w < 52; w++) {
-    var weekWorkouts = 0;
-    for (var i = 0; i < 7; i++) {
-      final iso = _isoDate(weekStart.add(Duration(days: i)));
-      weekWorkouts += byDate[iso] ?? 0;
-    }
-    if (weekWorkouts > 0) {
-      consecutiveWeeks++;
-    } else if (usedFreezes < allowedFreezes) {
-      usedFreezes++;
-    } else {
+  for (
+    var cursor = today;
+    ;
+    cursor = cursor.subtract(const Duration(days: 1))
+  ) {
+    final key = streakDateKey(cursor);
+    if (byDate.containsKey(key)) {
+      consecutiveDays++;
+    } else if (cursor != today && !frozen.contains(key)) {
       break;
     }
-    weekStart = weekStart.subtract(const Duration(days: 7));
+  }
+
+  // Weeks run Monday–Sunday. An empty week only breaks the streak if
+  // its closing day passed without protection.
+  var monday = today.subtract(Duration(days: today.weekday - 1));
+  var workoutsThisWeek = 0;
+  var consecutiveWeeks = 0;
+  for (var w = 0; w <= 52; w++) {
+    var count = 0;
+    for (var i = 0; i < 7; i++) {
+      count += byDate[streakDateKey(monday.add(Duration(days: i)))] ?? 0;
+    }
+    if (w == 0) workoutsThisWeek = count;
+    if (count > 0) {
+      consecutiveWeeks++;
+    } else if (w != 0 &&
+        !frozen.contains(streakDateKey(monday.add(const Duration(days: 6))))) {
+      break;
+    }
+    monday = monday.subtract(const Duration(days: 7));
   }
 
   return WorkoutStreakSummary(
@@ -1160,6 +1058,6 @@ WorkoutStreakSummary computeWorkoutStreakSummary(
     consecutiveDays: consecutiveDays,
     workoutsThisWeek: workoutsThisWeek,
     totalWorkouts: totalWorkouts,
-    usedFreezeWeeks: consecutiveWeeks > 0 ? usedFreezes : 0,
+    freezeActive: freeze.remaining(today) > 0,
   );
 }

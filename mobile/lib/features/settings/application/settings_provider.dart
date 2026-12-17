@@ -1,9 +1,15 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/config/api_base_url_provider.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/services/sound_service.dart';
+import '../../../data/models/streak_freeze.dart';
 import '../../../data/repositories/local_settings_repository.dart';
+import '../../auth/application/auth_provider.dart';
 
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(
   SettingsNotifier.new,
@@ -65,10 +71,45 @@ class SettingsNotifier extends Notifier<AppSettings> {
       SoundService.instance.playTap();
     }
   }
+}
 
-  Future<void> setStreakFreezeEnabled(bool enabled) =>
-      _persist(state.copyWith(streakFreezeEnabled: enabled));
+/// Recheck local midnight after sleep or a time zone change.
+final streakTodayProvider = Provider<DateTime>((ref) {
+  final now = DateTime.now();
+  final midnight = DateTime(now.year, now.month, now.day + 1);
+  final timer = Timer(midnight.difference(now), ref.invalidateSelf);
+  final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  ref.onDispose(listener.dispose);
+  return streakDate(now);
+});
 
-  Future<void> setStreakFreezeWeeks(int weeks) =>
-      _persist(state.copyWith(streakFreezeWeeks: weeks.clamp(1, 4)));
+final streakFreezeProvider =
+    NotifierProvider<StreakFreezeNotifier, StreakFreeze>(
+      StreakFreezeNotifier.new,
+    );
+
+class StreakFreezeNotifier extends Notifier<StreakFreeze> {
+  late String _key;
+
+  @override
+  StreakFreeze build() {
+    final user = ref.watch(authProvider.select((s) => s.user));
+    _key = LocalSettingsRepository.freezeKey(
+      ref.watch(apiBaseUrlProvider),
+      user,
+    );
+    return ref.watch(localSettingsRepositoryProvider).loadFreeze(_key);
+  }
+
+  Future<void> _save(StreakFreeze next) {
+    state = next;
+    return ref.read(localSettingsRepositoryProvider).saveFreeze(_key, next);
+  }
+
+  Future<void> setEnabled(bool enabled) =>
+      _save(state.toggle(enabled, ref.read(streakTodayProvider)));
+
+  Future<void> setDays(int days) =>
+      _save(state.resize(days, ref.read(streakTodayProvider)));
 }

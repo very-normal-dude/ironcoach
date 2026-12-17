@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 
 from app import models, schemas
 from app.database import get_db
-from app.deps import get_current_user
-from app.services import ai_limits, coach, llm
+from app.deps import get_current_user, require_adult
+from app.services import ai_limits, ai_stream, coach, llm
 from app.routers.nutrition_history import Account, Database
 from app.routers.nutrition_recommendations import owned_record
 from app.services.intelligence.nutrition_explanation import explanation_prompt
@@ -117,22 +117,24 @@ def delete_conversation(
     db.commit()
 
 
-@router.post("", response_model=schemas.ChatOut, response_model_exclude_unset=True)
+@router.post("", response_model=schemas.ChatOut, response_model_exclude_unset=True, responses=ai_stream.RESPONSES)
 def chat(
     data: schemas.ChatRequest,
     lang: ChatLanguage = Query(default="auto", description="auto = answer in the user's language"),
     user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    stream: bool = Query(default=False, description="Stream provider text as NDJSON"),
 ):
     """Send a coach message. Set save=true to start a saved conversation, or pass its
     conversation_id to continue it using the last ten stored messages. Legacy unsaved
     requests supply their own history (oldest first)."""
+    require_adult(user)
     user_id = user.id
-    conversation = None
+    conversation_id = data.conversation_id
     recommendation_id = data.recommendation_id
     history = [turn.model_dump() for turn in data.history[-MAX_HISTORY_TURNS:]]
-    if data.conversation_id is not None:
-        conversation = get_conversation(db, user_id, data.conversation_id)
+    if conversation_id is not None:
+        conversation = get_conversation(db, user_id, conversation_id)
         if recommendation_id is not None and recommendation_id != conversation.recommendation_id:
             raise HTTPException(status_code=422, detail="Conversation recommendation cannot be changed")
         recommendation_id = conversation.recommendation_id
@@ -162,23 +164,45 @@ def chat(
 
     is_mock = not llm.is_configured()
     if is_mock:
-        arabic = lang == "ar" or (lang == "auto" and re.search(r"[\u0621-\u064A]", data.message))
-        reply = coach.MOCK_CHAT_REPLY_AR if arabic else coach.MOCK_CHAT_REPLY
+        reply = mock_reply(data.message, lang)
     else:
-        reply = complete_chat(data.message, history, lang, summary, user, db)
+        messages = chat_messages(data.message, history, lang, summary, user, db)
+        if stream:
+            bind = db.get_bind()
+            db.rollback()
 
+            def finish(reply: str) -> schemas.ChatOut:
+                with Session(bind=bind) as write_db:
+                    return persist_reply(write_db, user_id, data, recommendation_id, reply, False)
+
+            return ai_stream.response(user_id, messages, finish)
+        reply = provider_reply(user_id, messages)
+
+    return persist_reply(db, user_id, data, recommendation_id, reply, is_mock)
+
+
+def persist_reply(
+    db: Session,
+    user_id: int,
+    data: schemas.ChatRequest,
+    recommendation_id: int | None,
+    reply: str,
+    is_mock: bool,
+) -> schemas.ChatOut:
     result = schemas.ChatOut(reply=reply, is_mock=is_mock)
-    if conversation is None and not data.save:
+    conversation_id = data.conversation_id
+    if conversation_id is None and not data.save:
         return result
 
-    if conversation is None:
+    if conversation_id is None:
         clean_text = "".join(char for char in data.message if category(char) != "Cc" or char.isspace())
         title = " ".join(clean_text.split())[:100].rstrip() or "Chat"
         conversation = Conversation(user_id=user_id, title=title, recommendation_id=recommendation_id)
         db.add(conversation)
         db.flush()
     else:
-        lock_conversation(db, user_id, conversation.id)
+        lock_conversation(db, user_id, conversation_id)
+        conversation = get_conversation(db, user_id, conversation_id)
     now = models.utcnow()
     conversation.updated_at = now
     result.conversation_id = conversation.id
@@ -190,14 +214,19 @@ def chat(
     return result
 
 
-def complete_chat(
+def mock_reply(message: str, lang: ChatLanguage) -> str:
+    arabic = lang == "ar" or (lang == "auto" and re.search(r"[\u0621-\u064A]", message))
+    return coach.MOCK_CHAT_REPLY_AR if arabic else coach.MOCK_CHAT_REPLY
+
+
+def chat_messages(
     message: str,
     history: list[dict[str, str]],
     lang: ChatLanguage,
     summary: dict | None,
     user: models.User,
     db: Session,
-) -> str:
+) -> list[dict[str, str]]:
     if summary is None:
         prompt = coach.system_prompt(lang, coach.build_user_summary(user, db))
     else:
@@ -211,7 +240,7 @@ def complete_chat(
     messages = [{"role": "system", "content": prompt}]
     messages += history
     messages.append({"role": "user", "content": message})
-    return provider_reply(user.id, messages)
+    return messages
 
 
 def provider_reply(user_id, messages):
@@ -229,19 +258,24 @@ class NutritionDiscussionRequest(BaseModel):
     history: list[schemas.ChatTurn] = Field(default_factory=list, max_length=2)
 
 
-@router.post("/nutrition/{record_id}", response_model=schemas.ChatOut, response_model_exclude_unset=True)
+@router.post("/nutrition/{record_id}", response_model=schemas.ChatOut,
+             response_model_exclude_unset=True, responses=ai_stream.RESPONSES)
 def discuss_nutrition(record_id: int, data: NutritionDiscussionRequest, user: Account,
-                      db: Database, response: Response, lang: ChatLanguage = Query(default="auto")):
+                      db: Database, response: Response, lang: ChatLanguage = Query(default="auto"),
+                      stream: bool = Query(default=False, description="Stream provider text as NDJSON")):
     """Explain one owned saved ANES result after consent. This discussion is transient."""
     response.headers["Cache-Control"] = "no-store"
     if not data.consent:
         raise HTTPException(422, "Consent required for external explanation")
     row = owned_record(db, user.id, record_id)
     if not llm.is_configured():
-        arabic = lang == "ar" or (lang == "auto" and re.search(r"[\u0621-\u064A]", data.message))
-        reply = coach.MOCK_CHAT_REPLY_AR if arabic else coach.MOCK_CHAT_REPLY
-        return schemas.ChatOut(reply=reply, is_mock=True)
+        return schemas.ChatOut(reply=mock_reply(data.message, lang), is_mock=True)
     messages = [{"role": "system", "content": explanation_prompt(row, lang)}]
     messages.extend(turn.model_dump() for turn in data.history)
     messages.append({"role": "user", "content": data.message})
-    return schemas.ChatOut(reply=provider_reply(user.id, messages), is_mock=False)
+    require_adult(user)
+    user_id = user.id
+    if stream:
+        db.rollback()
+        return ai_stream.response(user_id, messages, lambda reply: schemas.ChatOut(reply=reply, is_mock=False))
+    return schemas.ChatOut(reply=provider_reply(user_id, messages), is_mock=False)

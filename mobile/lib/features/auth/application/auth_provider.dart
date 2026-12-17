@@ -12,6 +12,7 @@ import '../../../data/repositories/local_chat_history_repository.dart';
 import '../../../data/repositories/local_custom_meal_repository.dart';
 import '../../../data/repositories/local_exercise_favorites_repository.dart';
 import '../../../data/repositories/local_plan_repository.dart';
+import '../../../data/repositories/local_settings_repository.dart';
 import '../../home/application/home_tour_provider.dart';
 
 /// Authentication & onboarding lifecycle states for IRON COACH.
@@ -222,6 +223,8 @@ class AuthNotifier extends Notifier<AuthState> {
 
   /// Registers via `POST /auth/register`, then signs in and loads `/auth/me`.
   Future<void> register({
+    required int age,
+    required bool acceptedTerms,
     required String email,
     required String password,
     String? displayName,
@@ -229,6 +232,8 @@ class AuthNotifier extends Notifier<AuthState> {
     final revision = _serverRevision;
     final repo = _authRepo;
     await repo.register(
+      age: age,
+      acceptedTerms: acceptedTerms,
       email: email,
       password: password,
       displayName: displayName,
@@ -366,6 +371,7 @@ class AuthNotifier extends Notifier<AuthState> {
     final prefs = await _prefs();
     const avatarPrefsKey = 'iron_coach_avatar_b64';
     await prefs.remove(avatarPrefsKey);
+    await prefs.remove(LocalSettingsRepository.freezeKey(server, user));
     if (email != null && email.trim().isNotEmpty) {
       final normalizedEmail = email.trim().toLowerCase();
       await prefs.remove(_emailKey(email));

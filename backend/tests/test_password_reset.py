@@ -34,7 +34,7 @@ def recovery(tmp_path, monkeypatch):
     monkeypatch.setitem(app.dependency_overrides, get_reset_mailer, lambda: lambda *args: sent.append(args))
     monkeypatch.setattr(password_reset, "time", type("Clock", (), {"time": staticmethod(lambda: clock[0])}))
     client = TestClient(app, client=("198.51.100.10", 12345))
-    assert client.post("/auth/register", json={"email": EMAIL, "password": "old-password"}).status_code == 201
+    assert client.post("/auth/register", json={"age": 30, "accepted_terms": True, "email": EMAIL, "password": "old-password"}).status_code == 201
     yield client, sent, clock, sessions
     engine.dispose()
 

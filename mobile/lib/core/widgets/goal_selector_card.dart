@@ -45,7 +45,7 @@ class GoalOption {
 abstract final class ProfileMetricValidators {
   static String? validateAge(String? value, AppStrings strings) {
     final parsed = int.tryParse((value ?? '').trim());
-    if (parsed == null || parsed < 10 || parsed > 100) {
+    if (parsed == null || parsed < 18 || parsed > 100) {
       return strings.ageValidationError;
     }
     return null;

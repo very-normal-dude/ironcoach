@@ -24,6 +24,16 @@ DisplayName = Annotated[str | None, Field(max_length=100), BeforeValidator(norma
 
 
 class UserCreate(BaseModel):
+    age: int = Field(strict=True, ge=18, le=100)
+    accepted_terms: bool = Field(strict=True, description="Privacy policy and terms accepted")
+
+    @field_validator("accepted_terms")
+    @classmethod
+    def require_acceptance(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError("Accept the privacy policy and terms to register")
+        return value
+
     email: EmailStr
     password: str = Field(min_length=8, max_length=64)
     display_name: DisplayName = None
@@ -61,7 +71,7 @@ class UserProfileUpdate(BaseModel):
     display_name: DisplayName = None
     weight_kg: float | None = Field(default=None, gt=0, lt=500)
     height_cm: float | None = Field(default=None, gt=0, lt=300)
-    age: int | None = Field(default=None, ge=10, le=100)
+    age: int | None = Field(default=None, strict=True, ge=18, le=100)
     goal: str | None = Field(default=None, max_length=100)
 
 

@@ -8,8 +8,6 @@ import '../../../core/widgets/iron_card.dart';
 
 enum LegalDocumentType { privacyPolicy, termsOfService }
 
-/// Dedicated Settings view displaying clearly marked placeholder Privacy Policy
-/// or Terms of Service drafts without inventing legal/data-handling claims.
 class LegalDocumentScreen extends ConsumerWidget {
   const LegalDocumentScreen({super.key, required this.documentType});
 
@@ -26,8 +24,8 @@ class LegalDocumentScreen extends ConsumerWidget {
         ? strings.privacyPolicyTitle
         : strings.termsOfServiceTitle;
     final sections = isPrivacy
-        ? strings.privacyPlaceholderSections
-        : strings.termsPlaceholderSections;
+        ? strings.privacySections
+        : strings.termsSections;
 
     return Scaffold(
       backgroundColor: AppColors.nearBlack,
@@ -80,7 +78,7 @@ class LegalDocumentScreen extends ConsumerWidget {
                               const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
-                                  strings.legalPlaceholderBadge,
+                                  strings.legalVersion,
                                   style: textTheme.labelSmall?.copyWith(
                                     color: AppColors.electricBlue,
                                     fontWeight: FontWeight.w700,
@@ -92,7 +90,7 @@ class LegalDocumentScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          strings.legalPlaceholderBanner,
+                          strings.legalOperator,
                           style: textTheme.bodySmall?.copyWith(
                             color: AppColors.offWhite,
                             height: 1.45,
@@ -117,10 +115,10 @@ class LegalDocumentScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Text(
+                          SelectableText(
                             sections[i].body,
                             style: textTheme.bodyMedium?.copyWith(
-                              color: AppColors.secondaryGray,
+                              color: AppColors.offWhite,
                               height: 1.5,
                             ),
                           ),

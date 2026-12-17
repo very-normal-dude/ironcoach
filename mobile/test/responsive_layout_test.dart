@@ -1,21 +1,26 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iron_coach/core/config/api_base_url_provider.dart';
 import 'package:iron_coach/core/l10n/app_strings.dart';
 import 'package:iron_coach/core/l10n/locale_provider.dart';
 import 'package:iron_coach/core/network/api_client.dart';
 import 'package:iron_coach/core/network/token_storage.dart';
 import 'package:iron_coach/core/router/app_router.dart';
+import 'package:iron_coach/core/theme/app_colors.dart';
+import 'package:iron_coach/data/models/stats.dart';
+import 'package:iron_coach/data/models/streak_freeze.dart';
 import 'package:iron_coach/data/models/training_plan.dart';
 import 'package:iron_coach/data/models/user.dart';
 import 'package:iron_coach/data/repositories/local_plan_repository.dart';
+import 'package:iron_coach/data/repositories/local_settings_repository.dart';
 import 'package:iron_coach/features/auth/application/auth_provider.dart';
 import 'package:iron_coach/features/auth/presentation/loading_screen.dart';
 import 'package:iron_coach/features/auth/presentation/login_screen.dart';
@@ -31,7 +36,9 @@ import 'package:iron_coach/features/nutrition/presentation/nutrition_screen.dart
 import 'package:iron_coach/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:iron_coach/features/profile/presentation/avatar_crop_dialog.dart';
 import 'package:iron_coach/features/profile/presentation/profile_screen.dart';
+import 'package:iron_coach/features/progress/application/progress_providers.dart';
 import 'package:iron_coach/features/progress/presentation/progress_screen.dart';
+import 'package:iron_coach/features/settings/application/settings_provider.dart';
 import 'package:iron_coach/features/settings/presentation/settings_screen.dart';
 import 'package:iron_coach/features/workouts/presentation/exercise_detail_screen.dart';
 import 'package:iron_coach/features/workouts/presentation/log_workout_screen.dart';
@@ -117,6 +124,7 @@ Future<ProviderContainer> _pumpLayoutApp(
   WidgetTester tester, {
   required String language,
   required AuthState auth,
+  List<ActivityDay>? activity,
 }) async {
   SharedPreferences.setMockInitialValues({'iron_coach_locale': language});
   final prefs = await SharedPreferences.getInstance();
@@ -129,6 +137,8 @@ Future<ProviderContainer> _pumpLayoutApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         authProvider.overrideWith(() => _LayoutAuth(auth)),
+        if (activity != null)
+          activityStatsProvider.overrideWith((ref) async => activity),
         apiClientProvider.overrideWithValue(
           ApiClient(tokenStorage: tokens, dio: dio),
         ),
@@ -173,82 +183,148 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('Settings copies and restores an existing plan backup', (
-    tester,
-  ) async {
-    final messenger = tester.binding.defaultBinaryMessenger;
-    String? clipboardText;
-    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.setData') {
-        clipboardText = (call.arguments as Map)['text'] as String;
-      }
-      return null;
-    });
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-    );
-
-    final strings = AppStrings.forLocale(const Locale('en'));
-    final container = await _pumpLayoutApp(
+  for (final language in ['ar', 'en']) {
+    testWidgets('Settings limits the freeze to 1–30 days in $language', (
       tester,
-      language: 'en',
-      auth: const AuthState.guest(),
-    );
-    container.read(routerProvider).go(AppRoutes.settings);
-    await pumpApp(tester);
-    final schedule = container.read(weeklyScheduleProvider.notifier);
-    final templateId = StarterWorkoutTemplates.all.first.id;
-    await schedule.assignDay(DateTime.monday, templateId);
-
-    final backupTitle = find.text(strings.settingsPlanBackupSection);
-    await tester.ensureVisible(backupTitle);
-    await pumpApp(tester);
-    expect(backupTitle.hitTestable(), findsOneWidget);
-
-    final copy = find.text(strings.exportPlanOptionTitle);
-    await tester.ensureVisible(copy);
-    await pumpApp(tester);
-    await tester.tap(copy);
-    await pumpApp(tester);
-    expect(WeeklySchedule.tryParseImportJson(clipboardText!)?.days, {
-      DateTime.monday: templateId,
+    ) async {
+      _setViewport(tester, const Size(320, 540), language == 'ar' ? 2 : 1);
+      final strings = AppStrings.forLocale(Locale(language));
+      final container = await _pumpLayoutApp(
+        tester,
+        language: language,
+        auth: const AuthState.guest(),
+      );
+      container.read(routerProvider).go(AppRoutes.settings);
+      await pumpApp(tester);
+      expect(find.textContaining('JSON'), findsNothing);
+      expect(find.text('نسخ الخطة واستعادتها'), findsNothing);
+      expect(find.text('Plan Backup & Restore'), findsNothing);
+      final plus = find.byTooltip(strings.streakFreezeAddDay);
+      final minus = find.byTooltip(strings.streakFreezeRemoveDay);
+      await tester.ensureVisible(plus);
+      await pumpApp(tester);
+      await tester.tap(minus);
+      await tester.pump();
+      expect(container.read(streakFreezeProvider).days, 1);
+      for (var days = 2; days <= 30; days++) {
+        await tester.tap(plus);
+        await tester.pump();
+        expect(container.read(streakFreezeProvider).days, days);
+      }
+      await tester.tap(plus);
+      await tester.pump();
+      expect(container.read(streakFreezeProvider).days, 30);
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(minus);
+        await tester.pump();
+      }
+      expect(find.text('27'), findsOneWidget);
+      final toggle = find.descendant(
+        of: find.byKey(const ValueKey('streak_freeze_toggle')),
+        matching: find.byType(Switch),
+      );
+      await tester.ensureVisible(toggle);
+      await pumpApp(tester);
+      await tester.tap(toggle);
+      await pumpApp(tester);
+      expect(container.read(workoutStreakProvider).freezeActive, isTrue);
+      container.invalidate(streakFreezeProvider);
+      await pumpApp(tester);
+      expect(
+        container
+            .read(streakFreezeProvider)
+            .remaining(container.read(streakTodayProvider)),
+        27,
+      );
+      await tester.tap(toggle);
+      await pumpApp(tester);
+      expect(container.read(workoutStreakProvider).freezeActive, isFalse);
+      expect(tester.takeException(), isNull);
     });
-    expect(find.text(strings.exportPlanCopiedMessage), findsOneWidget);
-    await schedule.assignDay(DateTime.monday, null);
+  }
 
-    final restore = find.text(strings.importPlanOptionTitle);
-    await tester.ensureVisible(restore);
-    await pumpApp(tester);
-    await tester.tap(restore);
-    await pumpApp(tester);
-    expect(find.text(strings.importPlanReplacesCurrent), findsOneWidget);
-    final input = find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.byType(TextField),
-    );
-    final submit = find.widgetWithText(TextButton, strings.importPlanAction);
-    await tester.enterText(input, 'invalid');
-    await tester.tap(submit);
-    await pumpApp(tester);
-    expect(find.text(strings.importPlanInvalidError), findsOneWidget);
-    expect(
-      container.read(weeklyScheduleProvider).days[DateTime.monday],
-      isNull,
-    );
+  for (final language in ['ar', 'en']) {
+    testWidgets('Activity heatmap shows protected dates in $language', (
+      tester,
+    ) async {
+      _setViewport(tester, const Size(360, 800), 1);
+      const user = User(id: 5, email: 'athlete@example.test');
+      final today = streakDate(DateTime.now());
+      String date(int offset) =>
+          streakDateKey(today.add(Duration(days: offset)));
+      final strings = AppStrings.forLocale(Locale(language));
+      final container = await _pumpLayoutApp(
+        tester,
+        language: language,
+        auth: const AuthState(status: AuthStatus.authenticated, user: user),
+        activity: [
+          ActivityDay(date: date(-1), workouts: 1, sets: 4, volumeKg: 0),
+          ActivityDay(date: date(-7), workouts: 2, sets: 8, volumeKg: 400),
+        ],
+      );
+      final repo = container.read(localSettingsRepositoryProvider);
+      await repo.saveFreeze(
+        LocalSettingsRepository.freezeKey(
+          container.read(apiBaseUrlProvider),
+          user,
+        ),
+        StreakFreeze(days: 6, start: today.subtract(const Duration(days: 3))),
+      );
+      container.invalidate(streakFreezeProvider);
+      container.read(routerProvider).go(AppRoutes.progress);
+      await pumpApp(tester);
 
-    await tester.enterText(input, clipboardText!);
-    await tester.tap(submit);
-    await pumpApp(tester);
-    expect(find.text(strings.importPlanSuccessMessage), findsOneWidget);
-    expect(
-      container.read(weeklyScheduleProvider).days[DateTime.monday],
-      templateId,
-    );
-    final saved = await container
-        .read(localPlanRepositoryProvider)
-        .loadSchedule(userScope: '_guest');
-    expect(saved.days[DateTime.monday], templateId);
-  });
+      Finder cell(int offset) =>
+          find.byKey(ValueKey('activity_day_${date(offset)}'));
+      BoxDecoration style(int offset) =>
+          tester.widget<Container>(cell(offset)).decoration! as BoxDecoration;
+      Color border(int offset) => (style(offset).border! as Border).top.color;
+
+      for (final days in kActivityWindowOptions) {
+        container.read(activityWindowDaysProvider.notifier).state = days;
+        await pumpApp(tester);
+        expect(find.text('2/$days'), findsOneWidget);
+        expect(find.text(strings.frozenDayLabel), findsOneWidget);
+        expect(find.text(strings.frozenWorkoutLabel), findsOneWidget);
+        expect(cell(1), findsNothing);
+        for (final metric in HeatmapMetric.values) {
+          container.read(heatmapMetricProvider.notifier).state = metric;
+          await pumpApp(tester);
+          expect(style(0).color, AppColors.electricBlue);
+          expect(style(-3).color, AppColors.electricBlue);
+          expect(style(-4).color, AppColors.nearBlack);
+          expect(style(-7).color, AppColors.kiwiLime);
+          expect(border(-7), isNot(AppColors.electricBlue));
+          expect(border(-1), AppColors.electricBlue);
+          expect(
+            style(-1).color,
+            AppColors.kiwiLime.withValues(
+              alpha: metric == HeatmapMetric.volumeKg ? 0.26 : 0.72,
+            ),
+          );
+        }
+        await tester.ensureVisible(cell(-1));
+        await tester.tap(cell(-1));
+        await pumpApp(tester);
+        expect(border(-1), AppColors.electricBlue);
+        expect(
+          find.textContaining('${strings.frozenWorkoutLabel} · 0'),
+          findsOneWidget,
+        );
+        await tester.ensureVisible(cell(0));
+        await tester.tap(cell(0));
+        await pumpApp(tester);
+        expect(find.text(strings.frozenDayLabel), findsNWidgets(2));
+        expect(tester.takeException(), isNull);
+      }
+
+      await container.read(streakFreezeProvider.notifier).setEnabled(false);
+      await pumpApp(tester);
+      expect(style(0).color, AppColors.nearBlack);
+      expect(style(-2).color, AppColors.electricBlue);
+      expect(border(-1), AppColors.electricBlue);
+    });
+  }
 
   const cases = [
     (size: Size(400, 689), language: 'ar', scale: 1.0),
@@ -549,8 +625,7 @@ void main() {
               await tester.tap(find.byKey(const ValueKey('plan_options_btn')));
               await pumpApp(tester);
               final sheet = find.byType(BottomSheet);
-              expect(find.text(strings.exportPlanOptionTitle), findsNothing);
-              expect(find.text(strings.importPlanOptionTitle), findsNothing);
+              expect(find.textContaining('JSON'), findsNothing);
               expect(
                 find.byKey(const ValueKey('plan_opt_print_pdf')),
                 findsOneWidget,

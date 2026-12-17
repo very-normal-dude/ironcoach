@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/exercise.dart';
 import '../../../data/models/stats.dart';
+import '../../../data/models/streak_freeze.dart';
 import '../../../data/repositories/exercise_repository.dart';
 import '../../../data/repositories/stats_repository.dart';
 import '../../auth/application/auth_provider.dart';
+import '../../settings/application/settings_provider.dart';
 import '../../workouts/application/workouts_providers.dart';
 
 export 'body_weight_provider.dart';
@@ -16,8 +18,6 @@ String formatStatsIsoDate(DateTime date) {
   final d = date.day.toString().padLeft(2, '0');
   return '$y-$m-$d';
 }
-
-DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Supported activity lookback windows (`days` query param on `GET /stats/activity`).
 const List<int> kActivityWindowOptions = <int>[30, 90, 365];
@@ -41,6 +41,7 @@ final muscleVolumeWindowDaysProvider = StateProvider<int>((ref) => 7);
 
 /// Training activity rows (`GET /stats/activity?days=...`).
 final activityStatsProvider = FutureProvider<List<ActivityDay>>((ref) async {
+  ref.watch(streakTodayProvider);
   final userId = ref.watch(authProvider.select((s) => s.user?.id));
   if (userId == null) {
     return const <ActivityDay>[];
@@ -75,7 +76,7 @@ ActivityTimelineSummary buildActivityTimelineSummary(
   int days, {
   DateTime? anchorDate,
 }) {
-  final today = _dateOnly(anchorDate ?? DateTime.now());
+  final today = streakDate(anchorDate ?? DateTime.now());
   final byDate = <String, ActivityDay>{
     for (final row in rawStats) row.date: row,
   };
@@ -86,7 +87,7 @@ ActivityTimelineSummary buildActivityTimelineSummary(
   var totalVolumeKg = 0.0;
 
   final timeline = List<ActivityDay>.generate(days, (index) {
-    final day = _dateOnly(today.subtract(Duration(days: days - 1 - index)));
+    final day = today.subtract(Duration(days: days - 1 - index));
     final iso = formatStatsIsoDate(day);
     final entry =
         byDate[iso] ??

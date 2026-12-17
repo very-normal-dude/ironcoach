@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/locale_provider.dart';
+import '../models/streak_freeze.dart';
+import '../models/user.dart';
 
 /// Preferred display weight unit for workout summaries and targets.
 enum PreferredWeightUnit {
@@ -53,8 +55,7 @@ class AppSettings {
     this.restFlashEnabled = true,
     this.restSoundCueEnabled = true,
     this.soundEffectsEnabled = true,
-    this.streakFreezeEnabled = false,
-    this.streakFreezeWeeks = 1,
+    this.defaultFreezeDays = 1,
   });
 
   final TrainingExperienceLevel experienceLevel;
@@ -65,8 +66,8 @@ class AppSettings {
   final bool restFlashEnabled;
   final bool restSoundCueEnabled;
   final bool soundEffectsEnabled;
-  final bool streakFreezeEnabled;
-  final int streakFreezeWeeks;
+  // Carry over the old device-wide duration until each account picks its own.
+  final int defaultFreezeDays;
 
   static const double _kgToLbsFactor = 2.20462262185;
 
@@ -79,8 +80,6 @@ class AppSettings {
     bool? restFlashEnabled,
     bool? restSoundCueEnabled,
     bool? soundEffectsEnabled,
-    bool? streakFreezeEnabled,
-    int? streakFreezeWeeks,
   }) {
     return AppSettings(
       experienceLevel: experienceLevel ?? this.experienceLevel,
@@ -91,8 +90,7 @@ class AppSettings {
       restFlashEnabled: restFlashEnabled ?? this.restFlashEnabled,
       restSoundCueEnabled: restSoundCueEnabled ?? this.restSoundCueEnabled,
       soundEffectsEnabled: soundEffectsEnabled ?? this.soundEffectsEnabled,
-      streakFreezeEnabled: streakFreezeEnabled ?? this.streakFreezeEnabled,
-      streakFreezeWeeks: streakFreezeWeeks ?? this.streakFreezeWeeks,
+      defaultFreezeDays: defaultFreezeDays,
     );
   }
 
@@ -149,12 +147,11 @@ class AppSettings {
     final precision = rawPrecision == 0.25 ? 0.25 : 0.5;
 
     final rawStep = (json['weight_step_kg'] as num?)?.toDouble() ?? 2.5;
+    final days = json['default_freeze_days'];
+    final weeks = json['streak_freeze_weeks'];
     final step = (rawStep == 1.25 || rawStep == 2.5 || rawStep == 5.0)
         ? rawStep
         : 2.5;
-
-    final rawFreezeWeeks = (json['streak_freeze_weeks'] as num?)?.toInt() ?? 1;
-    final freezeWeeks = rawFreezeWeeks.clamp(1, 4);
 
     return AppSettings(
       experienceLevel: TrainingExperienceLevel.fromString(
@@ -169,8 +166,11 @@ class AppSettings {
       restFlashEnabled: (json['rest_flash_enabled'] as bool?) ?? true,
       restSoundCueEnabled: (json['rest_sound_cue_enabled'] as bool?) ?? true,
       soundEffectsEnabled: (json['sound_effects_enabled'] as bool?) ?? true,
-      streakFreezeEnabled: (json['streak_freeze_enabled'] as bool?) ?? false,
-      streakFreezeWeeks: freezeWeeks,
+      defaultFreezeDays: days is int
+          ? days.clamp(1, StreakFreeze.maxDays)
+          : weeks is int
+          ? weeks.clamp(1, 4) * 7
+          : 1,
     );
   }
 
@@ -184,8 +184,7 @@ class AppSettings {
       'rest_flash_enabled': restFlashEnabled,
       'rest_sound_cue_enabled': restSoundCueEnabled,
       'sound_effects_enabled': soundEffectsEnabled,
-      'streak_freeze_enabled': streakFreezeEnabled,
-      'streak_freeze_weeks': streakFreezeWeeks,
+      'default_freeze_days': defaultFreezeDays,
     };
   }
 }
@@ -203,6 +202,29 @@ class LocalSettingsRepository implements SettingsStore {
   LocalSettingsRepository({SharedPreferences? prefs}) : _prefs = prefs;
 
   static const String storageKey = 'iron_coach_app_settings_v1';
+
+  static String freezeKey(String server, User? user) =>
+      'iron_coach_freeze_v1:$server:${user?.id}:${user?.email ?? "_guest"}';
+
+  StreakFreeze loadFreeze(String key) {
+    final raw = _prefs?.getString(key);
+    try {
+      if (raw != null) {
+        return StreakFreeze.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      }
+      // Old device-wide allowances had no start date. Keep the chosen
+      // duration without starting a new freeze on every account.
+      return StreakFreeze(days: loadSync()?.defaultFreezeDays ?? 1);
+    } catch (_) {
+      // Corrupt local data must not prevent opening Settings.
+    }
+    return const StreakFreeze();
+  }
+
+  Future<void> saveFreeze(String key, StreakFreeze freeze) async {
+    final prefs = await _getPrefs();
+    await prefs.setString(key, jsonEncode(freeze.toJson()));
+  }
 
   final SharedPreferences? _prefs;
 

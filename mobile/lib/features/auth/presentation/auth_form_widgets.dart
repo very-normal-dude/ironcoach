@@ -54,6 +54,7 @@ class AuthFormView extends StatelessWidget {
     required this.isSubmitting,
     required this.onSubmit,
     this.errorMessage,
+    this.registrationFields,
     this.passwordAutofillHints = const [AutofillHints.password],
     this.onContinueAsGuest,
     this.forgotPasswordLabel,
@@ -74,6 +75,7 @@ class AuthFormView extends StatelessWidget {
   final bool isSubmitting;
   final VoidCallback onSubmit;
   final String? errorMessage;
+  final Widget? registrationFields;
   final Iterable<String> passwordAutofillHints;
   final VoidCallback? onContinueAsGuest;
   final String? forgotPasswordLabel;
@@ -175,7 +177,9 @@ class AuthFormView extends StatelessWidget {
                             hint: strings.passwordHint,
                             enabled: !isSubmitting,
                             obscureText: obscurePassword,
-                            textInputAction: TextInputAction.done,
+                            textInputAction: registrationFields == null
+                                ? TextInputAction.done
+                                : TextInputAction.next,
                             textDirection: TextDirection.ltr,
                             autofillHints: passwordAutofillHints,
                             prefixIcon: const Icon(
@@ -193,7 +197,9 @@ class AuthFormView extends StatelessWidget {
                             ),
                             validator: (v) =>
                                 AuthValidators.validatePassword(v, strings),
-                            onFieldSubmitted: (_) => onSubmit(),
+                            onFieldSubmitted: registrationFields == null
+                                ? (_) => onSubmit()
+                                : null,
                           ),
                           if (forgotPasswordLabel != null &&
                               onForgotPassword != null) ...[
@@ -222,6 +228,7 @@ class AuthFormView extends StatelessWidget {
                             const SizedBox(height: 12),
                           ] else
                             const SizedBox(height: 22),
+                          ?registrationFields,
                           IronButton(
                             label: submitLabel,
                             expanded: true,

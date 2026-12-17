@@ -419,7 +419,16 @@ class _PersonalAdviceTab extends ConsumerWidget {
             ),
           ),
         ],
-        if (adviceState.isLoading && adviceState.result == null) ...[
+        if (adviceState.partialReply.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          IronCard(
+            padding: const EdgeInsets.all(18),
+            child: SelectableText(
+              adviceState.partialReply,
+              style: textTheme.bodyLarge?.copyWith(height: 1.55),
+            ),
+          ),
+        ] else if (adviceState.isLoading && adviceState.result == null) ...[
           const SizedBox(height: 28),
           IronLoader(message: strings.loading),
         ] else if (adviceState.result != null) ...[
@@ -665,8 +674,15 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
         !chatState.isLoadingConversation;
 
     final hasOlderToggle = chatState.nextBeforeId != null;
+    final visibleMessages = [
+      ...chatState.messages,
+      if (chatState.isSending)
+        CoachChatMessageItem(
+          turn: ChatTurn(role: 'user', content: chatState.pendingMessage),
+        ),
+    ];
     final listItemCount =
-        chatState.messages.length +
+        visibleMessages.length +
         (chatState.isSending ? 1 : 0) +
         (hasOlderToggle ? 1 : 0);
 
@@ -902,6 +918,17 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       if (chatState.isSending && index == 0) {
+                        if (chatState.partialReply.isNotEmpty) {
+                          return _ChatBubble(
+                            item: CoachChatMessageItem(
+                              turn: ChatTurn(
+                                role: 'assistant',
+                                content: chatState.partialReply,
+                              ),
+                            ),
+                            strings: strings,
+                          );
+                        }
                         return Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: Container(
@@ -943,7 +970,9 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
                       if (hasOlderToggle && index == listItemCount - 1) {
                         return Center(
                           child: TextButton.icon(
-                            onPressed: chatState.isLoadingOlderMessages
+                            onPressed:
+                                chatState.isLoadingOlderMessages ||
+                                    chatState.isSending
                                 ? null
                                 : () => ref
                                       .read(coachChatProvider.notifier)
@@ -974,10 +1003,10 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
                       }
 
                       final msgIndex =
-                          chatState.messages.length -
+                          visibleMessages.length -
                           1 -
                           (chatState.isSending ? index - 1 : index);
-                      final item = chatState.messages[msgIndex];
+                      final item = visibleMessages[msgIndex];
                       return _ChatBubble(item: item, strings: strings);
                     },
                   ),

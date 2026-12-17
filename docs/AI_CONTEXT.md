@@ -67,7 +67,7 @@ Muscle names are lowercase strings from the library, e.g. `chest`, `quadriceps`,
 `muscle_group` = the exercise's first primary muscle.
 
 ## 6. Auth
-- `POST /auth/register` accepts JSON `{email, password, display_name?}` (password 8 to 64 characters).
+- `POST /auth/register` accepts JSON `{email, password, age, accepted_terms, display_name?}` (password 8 to 64 characters).
 - Registration and `GET /auth/me` and `PATCH /auth/me` return nullable `display_name`. Names are trimmed and limited to 100 characters. A PATCH with `null` or a blank name clears it. Omitting the field preserves the stored name.
 - `POST /auth/login`: **form-encoded** (not JSON): `username` (the email) and `password`. Returns `{access_token, token_type}`
 - All protected routes need header: `Authorization: Bearer <access_token>`
@@ -116,6 +116,7 @@ Rules the app can rely on:
 - **AI coach:** `POST /advice` returns `{summary, advice, is_mock}`; `POST /chat` takes `{message, history[]}` (roles `user` or `assistant`,
   max 1000 characters each, at most 20 turns, the last 10 are used) and returns `{reply, is_mock}` for legacy requests.
   For saved history, pass `save: true` on the first message and `conversation_id` on subsequent messages. See [Coach API](COACH_API.md).
+  Send `stream=true` to receive provider text as NDJSON from chat, weekly advice, and consented ANES discussions.
   `is_mock: true` means demo text because no AI provider is configured; the app should show it as a demo, not as advice.
   Errors the app must handle: 429 (daily allowance or provider quota), 502 (provider problem), 504 (provider too slow). `detail` is safe to show to the user.
 - **Images** are hosted by the free-exercise-db project; the API returns full `https://` URLs.
@@ -123,7 +124,11 @@ Rules the app can rely on:
 
 ## 8. Status
 
+Registration requires an integer age of 18–100 and explicit accepted_terms=true (both documents, checked on submission without a separate consent log). Older clients must update before registering. PATCH /auth/me rejects clearing age or setting it below 18. ANES estimates remain 19+. Selecting male fixes pregnant_or_lactating to false and changing categories clears the answer. Arabic and English terms and privacy notices are accessible before registration and in Settings.
+
 Flutter's floating bottom navigation expands the selected tab to show its label beside the icon. The five tabs support English and Arabic.
+
+Flutter displays provider text as it arrives in coach chat, weekly advice, and ANES explanations.
 
 Android Debug and Release have Internet permission. Flutter stores sessions by API base URL and checks the selected server's session after a server change. The first saved workout for each exercise establishes its PR baseline.
 
@@ -133,7 +138,9 @@ Flutter stores downloaded exercise images in the device cache for the library an
 
 Saved coach conversations and their messages return UTC timestamps in the conversation detail response.
 
-Flutter Settings includes bilingual plan backup and restore. The weekly plan menu offers PDF export and routine creation from workout history.
+Flutter Settings offers a 1–30 day streak freeze in Arabic and English. Protection starts on the activation date and ends after the selected number of local calendar days. The weekly plan menu still offers PDF export and routine creation from workout history. Settings no longer offers JSON plan backup or restore.
+
+The Activity & Consistency heatmap marks protected days in blue. A workout on a protected day keeps its green intensity and has a blue border.
 
 Stage 8 stabilization evidence and open verification are tracked in the [progress report](STAGE8_PROGRESS.md). Authentication rejects overlong UTF-8 passwords before bcrypt and requires the expiration claim issued by the server.
 
@@ -176,6 +183,14 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-17 — Academic use only, 18+ with Gemini retained. Reject known minors on login and authenticated requests, and require an adult profile for external coaching. Server deletion is requested by email. Clearing local data does not delete server records.
+
+- 2026-12-16 — Use saved freeze dates in all three activity windows and metrics through today. The legend and day details explain the colors. Protection alone never adds active days, workouts, sets or volume.
+
+- 2026-12-16 — Store freeze dates locally per server and account. Only logged workouts increase streaks. A protected Sunday bridges an otherwise empty Monday–Sunday week. Ending a freeze preserves completed protected days. Old weekly allowances supply a duration in days and require activation because they had no start date. Remove clipboard plan backup and restore from Settings while preserving saved plans and PDF export.
+
+- 2026-12-14 — Add opt-in NDJSON streaming for provider replies. Save complete chat exchanges and send the usual JSON result in the final event. Use ordinary JSON for demo replies.
 
 - 2026-12-13 — Show the selected tab's label inside an expanding pill. Show icons for inactive tabs and expose localized names and selection state to screen readers.
 

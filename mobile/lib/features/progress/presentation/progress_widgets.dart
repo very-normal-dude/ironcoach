@@ -123,18 +123,20 @@ class ActivitySummaryTile extends StatelessWidget {
   }
 }
 
-/// Dark GitHub-style consistency heatmap treating missing days as zero activity.
+/// A streak freeze changes the date marker without changing activity totals.
 class ActivityHeatmapGrid extends StatefulWidget {
   const ActivityHeatmapGrid({
     super.key,
     required this.summary,
     required this.strings,
     this.metric = HeatmapMetric.workouts,
+    this.protectedDates = const {},
   });
 
   final ActivityTimelineSummary summary;
   final AppStrings strings;
   final HeatmapMetric metric;
+  final Set<String> protectedDates;
 
   @override
   State<ActivityHeatmapGrid> createState() => _ActivityHeatmapGridState();
@@ -142,6 +144,22 @@ class ActivityHeatmapGrid extends StatefulWidget {
 
 class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
   String? _selectedDate;
+
+  bool _isFrozen(ActivityDay day) => widget.protectedDates.contains(day.date);
+
+  Widget _buildCell(ActivityDay day, double maxValue, {double radius = 6}) {
+    return _HeatmapCell(
+      day: day,
+      color: _cellColor(day, maxValue),
+      frozen: _isFrozen(day),
+      selected: _selectedDate == day.date,
+      strings: widget.strings,
+      borderRadius: radius,
+      onTap: () => setState(() {
+        _selectedDate = _selectedDate == day.date ? null : day.date;
+      }),
+    );
+  }
 
   double _metricValue(ActivityDay day) {
     return switch (widget.metric) {
@@ -178,13 +196,15 @@ class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
   }
 
   String _formatSelectedValue(ActivityDay day, AppStrings strings) {
-    return switch (widget.metric) {
+    if (_isFrozen(day) && !day.hasTraining) return strings.frozenDayLabel;
+    final value = switch (widget.metric) {
       HeatmapMetric.workouts =>
         '${day.workouts} ${strings.heatmapMetricWorkouts}',
       HeatmapMetric.sets => strings.setsCount(day.sets),
       HeatmapMetric.volumeKg =>
         '${formatWeightValue(day.volumeKg)} ${strings.unitKg}',
     };
+    return _isFrozen(day) ? '${strings.frozenWorkoutLabel} · $value' : value;
   }
 
   ActivityDay? _findSelectedDay(List<ActivityDay> timeline) {
@@ -257,7 +277,6 @@ class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
     required double cellSize,
     required double spacing,
     required double maxMetricValue,
-    required AppStrings strings,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,23 +292,10 @@ class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
                   SizedBox(
                     width: cellSize,
                     height: cellSize,
-                    child: _HeatmapCell(
-                      day: timeline[col * 7 + row],
-                      color: _cellColor(
-                        timeline[col * 7 + row],
-                        maxMetricValue,
-                      ),
-                      selected: _selectedDate == timeline[col * 7 + row].date,
-                      strings: strings,
-                      borderRadius: cellSize >= 16 ? 5 : 3,
-                      onTap: () {
-                        final clicked = timeline[col * 7 + row].date;
-                        setState(() {
-                          _selectedDate = _selectedDate == clicked
-                              ? null
-                              : clicked;
-                        });
-                      },
+                    child: _buildCell(
+                      timeline[col * 7 + row],
+                      maxMetricValue,
+                      radius: cellSize >= 16 ? 5 : 3,
                     ),
                   )
                 else
@@ -312,6 +318,9 @@ class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
       return v > best ? v : best;
     });
     final selectedDay = _findSelectedDay(timeline);
+    final legendStyle = textTheme.labelSmall?.copyWith(
+      color: AppColors.offWhite.withValues(alpha: 0.8),
+    );
 
     Widget grid;
     if (widget.summary.days <= 30) {
@@ -341,50 +350,37 @@ class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
               crossAxisSpacing: 5,
               childAspectRatio: 1,
             ),
-            itemBuilder: (context, index) {
-              final day = timeline[index];
-              return _HeatmapCell(
-                day: day,
-                color: _cellColor(day, maxMetricValue),
-                selected: _selectedDate == day.date,
-                strings: strings,
-                onTap: () => setState(() {
-                  _selectedDate = _selectedDate == day.date ? null : day.date;
-                }),
-              );
-            },
+            itemBuilder: (context, index) =>
+                _buildCell(timeline[index], maxMetricValue),
           ),
           if (timeline.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _formatShortDate(timeline.first.date, strings),
+                  style: textTheme.labelSmall?.copyWith(
+                    color: AppColors.secondaryGray,
+                    fontSize: 10,
+                  ),
+                ),
+                if (midDay != null)
                   Text(
-                    _formatShortDate(timeline.first.date, strings),
+                    _formatShortDate(midDay.date, strings),
                     style: textTheme.labelSmall?.copyWith(
                       color: AppColors.secondaryGray,
                       fontSize: 10,
                     ),
                   ),
-                  if (midDay != null)
-                    Text(
-                      _formatShortDate(midDay.date, strings),
-                      style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.secondaryGray,
-                        fontSize: 10,
-                      ),
-                    ),
-                  Text(
-                    _formatShortDate(timeline.last.date, strings),
-                    style: textTheme.labelSmall?.copyWith(
-                      color: AppColors.secondaryGray,
-                      fontSize: 10,
-                    ),
+                Text(
+                  _formatShortDate(timeline.last.date, strings),
+                  style: textTheme.labelSmall?.copyWith(
+                    color: AppColors.secondaryGray,
+                    fontSize: 10,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ],
@@ -419,7 +415,6 @@ class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
                   cellSize: cellSize,
                   spacing: spacing,
                   maxMetricValue: maxMetricValue,
-                  strings: strings,
                 ),
               ],
             );
@@ -454,7 +449,6 @@ class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
                 cellSize: cellSize,
                 spacing: spacing,
                 maxMetricValue: maxMetricValue,
-                strings: strings,
               ),
             ],
           ),
@@ -467,105 +461,118 @@ class _ActivityHeatmapGridState extends State<ActivityHeatmapGrid> {
       children: [
         grid,
         const SizedBox(height: 10),
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
           children: [
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 160),
-                child: selectedDay != null
-                    ? Align(
-                        key: ValueKey<String>(selectedDay.date),
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.nearBlack,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: AppColors.kiwiLime.withValues(alpha: 0.45),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Directionality(
-                                textDirection: TextDirection.ltr,
-                                child: Text(
-                                  selectedDay.date,
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: AppColors.offWhite,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 10.5,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  _formatSelectedValue(selectedDay, strings),
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: AppColors.kiwiLime,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 10.5,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    : Align(
-                        key: const ValueKey<String>('hint'),
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          strings.tapDayForDetailsHint,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: AppColors.secondaryGray,
-                            fontSize: 10.5,
-                          ),
-                        ),
+            if (timeline.any((day) => _isFrozen(day) && !day.hasTraining))
+              _FreezeLegendItem(label: strings.frozenDayLabel),
+            if (timeline.any((day) => _isFrozen(day) && day.hasTraining))
+              _FreezeLegendItem(
+                label: strings.frozenWorkoutLabel,
+                trained: true,
+              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(strings.activityLessLabel, style: legendStyle),
+                const SizedBox(width: 4),
+                for (final alpha in <double>[0.0, 0.26, 0.45, 0.72, 1.0])
+                  Container(
+                    width: 9,
+                    height: 9,
+                    margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                    decoration: BoxDecoration(
+                      color: alpha == 0.0
+                          ? AppColors.nearBlack
+                          : AppColors.kiwiLime.withValues(alpha: alpha),
+                      borderRadius: BorderRadius.circular(2.5),
+                      border: Border.all(
+                        color: alpha == 0.0
+                            ? AppColors.subtleBorder
+                            : Colors.transparent,
                       ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              strings.activityLessLabel,
-              style: textTheme.labelSmall?.copyWith(
-                color: AppColors.secondaryGray,
-                fontSize: 10.5,
-              ),
-            ),
-            const SizedBox(width: 4),
-            for (final alpha in <double>[0.0, 0.26, 0.45, 0.72, 1.0]) ...[
-              Container(
-                width: 9,
-                height: 9,
-                margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                decoration: BoxDecoration(
-                  color: alpha == 0.0
-                      ? AppColors.nearBlack
-                      : AppColors.kiwiLime.withValues(alpha: alpha),
-                  borderRadius: BorderRadius.circular(2.5),
-                  border: Border.all(
-                    color: alpha == 0.0
-                        ? AppColors.subtleBorder
-                        : Colors.transparent,
+                    ),
                   ),
-                ),
-              ),
-            ],
-            const SizedBox(width: 4),
-            Text(
-              strings.activityMoreLabel,
-              style: textTheme.labelSmall?.copyWith(
-                color: AppColors.secondaryGray,
-                fontSize: 10.5,
-              ),
+                const SizedBox(width: 4),
+                Text(strings.activityMoreLabel, style: legendStyle),
+              ],
             ),
           ],
+        ),
+        const SizedBox(height: 8),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 160),
+          child: Align(
+            key: ValueKey(selectedDay?.date),
+            alignment: AlignmentDirectional.centerStart,
+            child: selectedDay == null
+                ? Text(strings.tapDayForDetailsHint, style: legendStyle)
+                : Semantics(
+                    liveRegion: true,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          selectedDay.date,
+                          textDirection: TextDirection.ltr,
+                          style: legendStyle,
+                        ),
+                        Text(
+                          _formatSelectedValue(selectedDay, strings),
+                          style: textTheme.labelMedium?.copyWith(
+                            color: _isFrozen(selectedDay)
+                                ? AppColors.offWhite
+                                : AppColors.kiwiLime,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+extension on ActivityDay {
+  bool get hasTraining => workouts > 0 || sets > 0 || volumeKg > 0;
+}
+
+class _FreezeLegendItem extends StatelessWidget {
+  const _FreezeLegendItem({required this.label, this.trained = false});
+
+  final String label;
+  final bool trained;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: trained ? AppColors.kiwiLime : AppColors.electricBlue,
+            border: Border.all(color: AppColors.electricBlue, width: 2),
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            label,
+            style: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(color: AppColors.offWhite),
+          ),
         ),
       ],
     );
@@ -578,40 +585,61 @@ class _HeatmapCell extends StatelessWidget {
     required this.color,
     required this.strings,
     required this.onTap,
-    this.selected = false,
-    this.borderRadius = 6,
+    required this.frozen,
+    required this.selected,
+    required this.borderRadius,
   });
 
   final ActivityDay day;
   final Color color;
   final AppStrings strings;
   final VoidCallback onTap;
+  final bool frozen;
   final bool selected;
   final double borderRadius;
 
   @override
   Widget build(BuildContext context) {
-    final isZero = day.workouts <= 0 && day.sets <= 0;
-    final tooltipText = isZero
-        ? '${day.date}: 0'
-        : '${day.date}: ${day.workouts} • ${strings.setsCount(day.sets)} • ${formatWeightValue(day.volumeKg)} ${strings.unitKg}';
+    final stats = day.hasTraining
+        ? '${day.workouts} • ${strings.setsCount(day.sets)} • ${formatWeightValue(day.volumeKg)} ${strings.unitKg}'
+        : '0';
+    final description = switch ((frozen, day.hasTraining)) {
+      (true, false) => strings.frozenDayLabel,
+      (true, true) => '${strings.frozenWorkoutLabel} • $stats',
+      _ => stats,
+    };
+    final fill = switch ((frozen, day.hasTraining)) {
+      (true, false) => AppColors.electricBlue,
+      // A workout can have zero volume (for example a bodyweight session).
+      (true, true) when color == AppColors.nearBlack =>
+        AppColors.kiwiLime.withValues(alpha: 0.26),
+      _ => color,
+    };
+    final border = switch ((frozen, selected, day.hasTraining)) {
+      (true, _, _) => AppColors.electricBlue,
+      (_, true, _) => AppColors.offWhite,
+      (_, _, true) => AppColors.kiwiLime.withValues(alpha: 0.35),
+      _ => AppColors.subtleBorder,
+    };
 
     return Tooltip(
-      message: tooltipText,
+      message: '${day.date}: $description',
       child: GestureDetector(
         onTap: onTap,
         child: Container(
+          key: ValueKey('activity_day_${day.date}'),
           decoration: BoxDecoration(
-            color: color,
+            color: fill,
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
-              color: selected
-                  ? AppColors.offWhite
-                  : (isZero
-                        ? AppColors.subtleBorder
-                        : AppColors.kiwiLime.withValues(alpha: 0.35)),
-              width: selected ? 1.6 : 1.0,
+              color: border,
+              width: frozen && day.hasTraining ? 2 : (selected ? 1.6 : 1),
             ),
+            boxShadow: frozen && selected
+                ? const [
+                    BoxShadow(color: AppColors.offWhite, spreadRadius: 1.5),
+                  ]
+                : null,
           ),
         ),
       ),

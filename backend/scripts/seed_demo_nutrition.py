@@ -17,7 +17,7 @@ def seed(client, email, password, today):
         response.raise_for_status()
         return response.json()
 
-    request("POST", "/auth/register", json={"email": email, "password": password})
+    request("POST", "/auth/register", json={"age": 30, "accepted_terms": True, "email": email, "password": password})
     session = request("POST", "/auth/login", data={"username": email, "password": password})
     client.headers["Authorization"] = f"Bearer {session['access_token']}"
     request("PATCH", "/auth/me", json={

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/api_base_url_provider.dart';
 import '../config/api_config.dart';
 import '../l10n/app_strings.dart';
+import 'streaming_http_adapter.dart';
 import 'token_storage.dart';
 
 /// Structured exception representing IronCoach FastAPI errors and network failures.
@@ -58,8 +61,10 @@ class ApiException implements Exception {
       );
     }
 
-    final statusCode = response.statusCode;
-    final data = response.data;
+    return ApiException.fromHttpError(response.statusCode, response.data);
+  }
+
+  factory ApiException.fromHttpError(int? statusCode, Object? data) {
     final rawDetail = _extractRawDetail(data);
     final parsedMessage = _formatDetail(rawDetail, statusCode);
 
@@ -160,6 +165,11 @@ class ApiClient {
                headers: const <String, dynamic>{'Accept': 'application/json'},
              ),
            ) {
+    if (kIsWeb && dio == null) {
+      this.dio.httpClientAdapter = StreamingHttpAdapter(
+        this.dio.httpClientAdapter,
+      );
+    }
     _attachInterceptors();
   }
 
@@ -228,6 +238,7 @@ class ApiClient {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
+    CancelToken? cancelToken,
   }) async {
     try {
       return await dio.post<T>(
@@ -235,8 +246,18 @@ class ApiClient {
         data: data,
         queryParameters: queryParameters,
         options: options,
+        cancelToken: cancelToken,
       );
     } on DioException catch (e) {
+      if (e.response?.data case final ResponseBody body) {
+        Object? data;
+        try {
+          data = jsonDecode(await utf8.decoder.bind(body.stream).join());
+        } on Exception {
+          // Use the HTTP status when the server could not supply details.
+        }
+        throw ApiException.fromHttpError(e.response?.statusCode, data);
+      }
       throw ApiException.fromDioException(e);
     }
   }

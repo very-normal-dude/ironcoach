@@ -21,6 +21,8 @@ class AuthRepository {
 
   /// Registers a new account (`POST /auth/register`).
   Future<User> register({
+    required int age,
+    required bool acceptedTerms,
     required String email,
     required String password,
     String? displayName,
@@ -31,6 +33,8 @@ class AuthRepository {
       data: <String, dynamic>{
         'email': email.trim(),
         'password': password,
+        'age': age,
+        'accepted_terms': acceptedTerms,
         if (trimmedName != null && trimmedName.isNotEmpty)
           'display_name': trimmedName,
       },

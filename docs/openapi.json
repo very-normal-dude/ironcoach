@@ -1517,6 +1517,18 @@
               "title": "Lang"
             },
             "description": "language of the advice"
+          },
+          {
+            "name": "stream",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Stream provider text as NDJSON",
+              "default": false,
+              "title": "Stream"
+            },
+            "description": "Stream provider text as NDJSON"
           }
         ],
         "responses": {
@@ -1527,6 +1539,13 @@
                 "schema": {
                   "$ref": "#/components/schemas/AdviceOut"
                 }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string",
+                  "description": "One JSON event per line. A done event contains the endpoint's JSON result."
+                },
+                "example": "{\"type\":\"delta\",\"text\":\"Hello\"}\n"
               }
             }
           },
@@ -1805,6 +1824,18 @@
               "title": "Lang"
             },
             "description": "auto = answer in the user's language"
+          },
+          {
+            "name": "stream",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Stream provider text as NDJSON",
+              "default": false,
+              "title": "Stream"
+            },
+            "description": "Stream provider text as NDJSON"
           }
         ],
         "requestBody": {
@@ -1825,6 +1856,13 @@
                 "schema": {
                   "$ref": "#/components/schemas/ChatOut"
                 }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string",
+                  "description": "One JSON event per line. A done event contains the endpoint's JSON result."
+                },
+                "example": "{\"type\":\"delta\",\"text\":\"Hello\"}\n"
               }
             }
           },
@@ -1880,6 +1918,18 @@
             }
           },
           {
+            "name": "stream",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Stream provider text as NDJSON",
+              "default": false,
+              "title": "Stream"
+            },
+            "description": "Stream provider text as NDJSON"
+          },
+          {
             "name": "X-IronCoach-Account",
             "in": "header",
             "required": false,
@@ -1914,6 +1964,13 @@
                 "schema": {
                   "$ref": "#/components/schemas/ChatOut"
                 }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string",
+                  "description": "One JSON event per line. A done event contains the endpoint's JSON result."
+                },
+                "example": "{\"type\":\"delta\",\"text\":\"Hello\"}\n"
               }
             }
           },

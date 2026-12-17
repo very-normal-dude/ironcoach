@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,6 +28,8 @@ class _DiscussionState extends ConsumerState<NutritionDiscussionDialog> {
   final _question = TextEditingController();
   final _turns = <ChatTurn>[];
   bool _consent = false, _sending = false, _closed = false;
+  CancelToken? _request;
+  String _partialReply = '';
   String? _notice;
 
   static int? _owner(AuthState a) => a.isAuthenticated ? a.user?.id : null;
@@ -35,6 +38,7 @@ class _DiscussionState extends ConsumerState<NutritionDiscussionDialog> {
 
   @override
   void dispose() {
+    _request?.cancel();
     _question.dispose();
     super.dispose();
   }
@@ -43,6 +47,7 @@ class _DiscussionState extends ConsumerState<NutritionDiscussionDialog> {
     final question = _question.text.trim();
     if (!_available || !_consent || _sending || question.isEmpty) return;
     final consent = _consent;
+    final request = _request = CancelToken();
     FocusScope.of(context).unfocus();
     setState(() {
       _sending = true;
@@ -59,9 +64,16 @@ class _DiscussionState extends ConsumerState<NutritionDiscussionDialog> {
             message: question,
             history: _turns,
             lang: strings.langCode,
+            cancelToken: request,
+            onDelta: (text) {
+              if (mounted && _available && !request.isCancelled) {
+                setState(() => _partialReply += text);
+              }
+            },
           );
-      if (!mounted || !_available) return;
+      if (!mounted || !_available || request.isCancelled) return;
       setState(() {
+        _partialReply = '';
         if (result.isMock) {
           _notice = strings.discussionOffline;
         } else {
@@ -73,7 +85,7 @@ class _DiscussionState extends ConsumerState<NutritionDiscussionDialog> {
         }
       });
     } on ApiException catch (error) {
-      if (!mounted || !_available) return;
+      if (!mounted || !_available || request.isCancelled) return;
       setState(() {
         if (error.isNotFound || error.isConflict || error.isUnauthorized) {
           _closed = true;
@@ -86,7 +98,13 @@ class _DiscussionState extends ConsumerState<NutritionDiscussionDialog> {
         }
       });
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (identical(_request, request)) _request = null;
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _partialReply = '';
+        });
+      }
     }
   }
 
@@ -96,6 +114,7 @@ class _DiscussionState extends ConsumerState<NutritionDiscussionDialog> {
     final owner = ref.watch(authProvider.select(_owner));
     ref.listen(authProvider.select(_owner), (_, next) {
       if (next != widget.accountId) {
+        _request?.cancel();
         setState(() {
           _closed = true;
           _consent = false;
@@ -120,7 +139,11 @@ class _DiscussionState extends ConsumerState<NutritionDiscussionDialog> {
                 Text(strings.savedSummary(widget.record)),
                 const Divider(),
                 Text(strings.explanationHelp),
-                for (final turn in _turns)
+                for (final turn in [
+                  ..._turns,
+                  if (_partialReply.isNotEmpty)
+                    ChatTurn(role: 'assistant', content: _partialReply),
+                ])
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: Column(

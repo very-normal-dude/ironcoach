@@ -66,7 +66,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _selectedGoal = user?.goal;
     _selectedExperience = ref.read(settingsProvider).experienceLevel;
 
-    _age = (user?.age ?? 25).clamp(10, 100);
+    _age = (user?.age ?? 25).clamp(18, 100);
     _heightCm = ((user?.heightCm ?? 175.0).clamp(100.0, 240.0)).toDouble();
     _heightInches = (_heightCm / _cmPerInch).round().clamp(36, 96);
     _weightKg = ((user?.weightKg ?? 75.0).clamp(30.0, 220.0)).toDouble();
@@ -552,7 +552,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           formattedValue: _age.toString(),
           unitLabel: strings.ageUnit,
           staticUnitBadge: strings.ageUnit,
-          minValue: 10.0,
+          minValue: 18.0,
           maxValue: 100.0,
           step: 1.0,
           value: _age.toDouble(),
@@ -562,7 +562,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           enabled: !_isSubmitting,
           onChanged: (next) {
             setState(() {
-              _age = next.round().clamp(10, 100);
+              _age = next.round().clamp(18, 100);
             });
           },
         ),

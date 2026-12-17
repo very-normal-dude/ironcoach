@@ -515,13 +515,11 @@ class WorkoutStreakCard extends StatelessWidget {
   const WorkoutStreakCard({
     super.key,
     required this.streak,
-    required this.streakFreezeEnabled,
     required this.strings,
     this.onTapSettings,
   });
 
   final WorkoutStreakSummary streak;
-  final bool streakFreezeEnabled;
   final AppStrings strings;
   final VoidCallback? onTapSettings;
 
@@ -551,7 +549,7 @@ class WorkoutStreakCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (streakFreezeEnabled)
+              if (streak.freezeActive)
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 9,

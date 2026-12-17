@@ -1,0 +1,504 @@
+# IronCoach | مرجع المحادثات والأطروحة | 17 كانون الأول 2026
+هذا الملف ملخص للقرارات والعمل المنجز حتى التاريخ أعلاه. عند تعارض وثيقة قديمة مع قرار أحدث اعتمد الأحدث وراجع الكود الحالي عند توفره. لا تفترض إمكانية الوصول إلى الملفات المحلية من ChatGPT أو معرفة أي تغييرات لاحقة. تحدث معي بالعربية السورية واكتب نصوص الأطروحة بفصحى أكاديمية واضحة. لا تخترع نتائج أو مصادر. اسأل سؤالاً واحداً في كل مرة عند غموض المتطلبات، وانتظر التأكيد قبل تنفيذ تغييرات جوهرية.
+
+## الفريق والهدف
+مشروع تخرج أكاديمي فقط لفريق تطوير IronCoach، نور الدين القليح ومدين شنينة. بريد الدعم وطلبات الحذف المعتمد للنشر في التطبيق nouralqllih@gmail.com. الميزانية صفر. التطبيق ثنائي اللغة، العربية افتراضياً من اليمين إلى اليسار والإنجليزية من اليسار إلى اليمين. تصميم داكن بأخضر ليموني #C7FF35 وخط IBM Plex Sans Arabic. نسخة الهاتف Flutter مع Riverpod وGoRouter وDio. الخادم FastAPI وSQLAlchemy وSQLite للتطوير. المستودع ironcoach. اتبع AGENTS.md وdocs/AI_CONTEXT.md وdocs/openapi.json عند العمل على الكود. شغّل أوامر بايثون من backend مع البيئة الافتراضية. لا ترفع مفاتيح أو قواعد بيانات أو ملفات بيئة.
+
+## منطق المشروع
+يسجّل الرياضي التمارين والأوزان والتكرارات والإحماء ومجموعات العمل والجهد المتبقي RIR وجودة التقنية والألم. يحسب التطبيق حجم التدريب وتقدير أقصى تكرار 1RM ويعرض الأرقام القياسية والتقدم وخريطة النشاط والعضلات. أول حصة للتمرين خط أساس. هناك خطط أسبوعية وروتينات ومفضلة ومؤقت راحة وحماية للسلسلة. التغذية تشمل الوجبات والمغذيات والماء والوزن واكتمال سجل اليوم. المكتبتان مبنيتان على free-exercise-db وUSDA مع أسماء عربية. تحقق من الأعداد من النسخة المستخدمة.
+ATES نظام قواعد للتدريب يعرض أسباب القرار وسجل التوصيات وقبول المستخدم أو رفضه. ANES نظام تغذية يعتمد معادلات NASEM 2023 وتقييم الأهلية وكفاية السجلات وثبات الوزن ونطاقات المغذيات. لا يطبق أي تغيير تلقائي بمجرد القبول. المدرب اللغوي يستخدم Gemini في الإعداد الحالي لدعم المحادثة والشرح والتوصيات الأسبوعية. لا تنسب إليه قرارات النظامين. توصية الصفحة الرئيسية اليومية محلية القواعد. شرح تقدير غذائي يتطلب موافقة مشاركة مستقلة. استخدم بيانات محاكاة فقط للعروض ولا تشارك بيانات شخصية مع المزوّد المجاني.
+التقييم العلمي اصطناعي. توثّق docs/ANES_EVALUATION_V2.md عينة تطوير 144 ومسارات تقييم 5040. لا تستنتج دقة سريرية أو فعالية حقيقية من هذه التجارب. راجع docs/ATES_STAGE5.md للتجربة التدريبية مع مراعاة تاريخ التقرير.
+
+## القرارات النهائية
+اختيار ذكر في ANES يجعل الحمل والإرضاع «لا» ويقفل الحقل، والتبديل إلى فئة أخرى يمسح الجواب. أُلغي اقتراح 16 مع موافقة ولي الأمر. القرار النهائي 18 سنة للتطبيق مع الإبقاء على Gemini و19 لتقديرات ANES. التسجيل يطلب age من 18 إلى 100 وaccepted_terms=true مع روابط قابلة للفتح قبل التسجيل. لا يوجد سجل موافقات مستقل. مراجعة الخصوصية والشروط بالعربية والإنجليزية للاستخدام الأكاديمي فقط، دون اعتماد قانوني متخصص. يحتفظ الفريق بالبيانات حتى طلب الحذف بالبريد. المسح المحلي لا يحذف الخادم. لا تفترض وجود حذف آلي من الخادم.
+آخر تحقق نجح فيه 269 اختبار خادم و18 اختبار Flutter مركّزاً. لم تنجح المجموعة الشاملة بالكامل، وتحتاج اختبارات البث والمحادثات وملف tour_and_coach_composer_test.dart الفارغ إلى مراجعة. تحديث عقد التسجيل المحلي b2756a6 يخص العقد فقط. توجد تعديلات محلية غير ملتزم بها. لا تفترض النشر أو مزامنة النسخ.
+
+## الأطروحة والفصل الخامس
+الفصل الخامس هو التطبيق العملي. الصور حقيقية من Flutter Web بمقاس هاتف. الحساب باسم نور الدين القليح، بياناته الرياضية محاكاة لرياضي محترف بخبرة تتجاوز ثلاث سنوات وهدف بناء العضلات. العمر 28 والطول 178 سم والوزن 79 كغ لأغراض العرض فقط وليست معلومات شخصية عن صاحب المحادثة. من 22 تشرين الأول إلى 16 كانون الأول 2026، 32 حصة و570 مجموعة تدريب و945 قيد طعام و422 قيد مياه و32 قياس وزن و55 يوماً غذائياً مكتملاً. أربع حصص أسبوعياً علوي وسفلي مع أسبوع تخفيف. حجم التدريب 322867.5 كغ. جلسة تصوير ملخص التمرين المؤقتة حُذفت. مثال ضغط الصدر 90 كغ × 8، تقدير 114 كغ، واقتراح 92.5 كغ. تقدير التغذية 3119 سعرة بالمعادلة الأولية بسبب تغير الوزن في نافذة التقييم. لا تخلط أرقام العرض بنتائج البحث.
+الملفات المحلية Chapter-5/ للصور وoutput/IronCoach-Chapter-5-Explained.docx وoutput/pdf/IronCoach-Chapter-5-Explained.pdf للنسخة المشروحة. 78 صورة في 39 صفحة، صورتان من اليمين إلى اليسار، التفاف أمام النص مع عنوان وشرح قصير. الأرقام المقترحة للاختصار إلى 12 صفحة هي 1، 2، 8، 10، 12، 18، 22، 25، 28، 30، 31، 34، 37، 39، 43، 47، 50، 56، 58، 60، 63، 67، 69، 71. الاختيار النهائي للمستخدم ولم تُنشأ نسخة مختصرة بعد. هذه أرقام الأشكال لا أسماء ملفات PNG.
+مهم عند استكمال الأطروحة: اللقطات تسبق التعديلات الأخيرة. حدّث خصوصاً التسجيل 5.02، الخصوصية 5.77، الشروط 5.78، ولقطات ANES ذات الصلة. توجد نسخ سابقة للأطروحة في docs/thesis. لا تفترض أن الملف المشروح دُمج بها. اطلب النسخة الأخيرة عند تحريرها.
+
+## ملحق تقني من المستودع
+يتضمن سجلاً تاريخياً. قد تصف بعض المراحل القديمة ميزات أضيفت لاحقاً.
+
+
+## docs/AI_CONTEXT.md
+
+# IronCoach: Shared Context for AI Assistants (and humans)
+
+> HOW TO USE: paste this whole file into your AI chat at the START of every session.
+> At the END of a session, ask your AI: "Update the Decisions log and Status sections of
+> this file with what we changed", then commit the updated file. This file is the shared
+> memory of the project. Both AIs read the same file, so they stay in sync.
+
+## 1. The project
+IronCoach is a mobile app (Flutter) that lets users log strength workouts and meals.
+A Python/FastAPI backend stores the data, calculates 1RM (one-rep max), and (later) sends a
+compact summary of the user's data to an LLM to produce personalised training and nutrition
+advice and a chat assistant. Future idea: rep counting with the camera.
+
+## 2. Team split
+- Backend (Python, FastAPI, SQLAlchemy): [NAME]
+- Mobile app (Flutter, Dart): [NAME]
+- Supervisor: [NAME]
+
+## 3. Hard rules (AIs: follow these)
+1. Budget is $0. Suggest only free tools, free tiers, and free/open datasets. Never suggest paid plans.
+2. Never commit secrets (.env, API keys). Real keys live only in each developer's local `.env`.
+3. The API contract is the source of truth: `docs/openapi.json` (generated from the backend code)
+   plus the live docs at http://127.0.0.1:8000/docs. Do NOT invent endpoints or field names.
+4. Do NOT rename or remove an API field on your own. If a change is needed, tell your human,
+   who coordinates with the other developer. Then update this file and regenerate openapi.json.
+5. Mobile and backend developers work in separate folders (`mobile/`, `backend/`) to avoid merge conflicts.
+6. Before writing code that touches data, check Section 5 (Glossary) and use those exact names.
+7. Adding a new field to a response is safe. Renaming or removing one breaks the other developer.
+
+## 4. Naming conventions
+| Thing | Convention | Example |
+|---|---|---|
+| JSON fields and DB columns | snake_case | `muscle_group`, `weight_kg` |
+| Units | always in the field name | `weight_kg`, `height_cm`, `quantity_g`, `protein_g`, `volume_kg` |
+| IDs | integers | `"exercise_id": 4` |
+| Dates | ISO string `YYYY-MM-DD` | `"2026-10-26"` |
+| Date-times | ISO 8601, UTC | `"2026-10-26T14:30:00Z"` |
+| Endpoint paths | plural nouns, lowercase | `/workouts`, `/exercises` |
+| Errors | JSON `{"detail": "message"}` | 401, 404, 409, 422 |
+| Dart classes | PascalCase, same noun as backend | `Workout`, `WorkoutSet`, `Exercise` |
+| Dart fields | camelCase, mapped from snake_case in `fromJson` | `estimated1rmKg` <- `estimated_1rm_kg` |
+
+## 5. Glossary: one name per concept
+| Concept | DB table | API name / field | Dart class |
+|---|---|---|---|
+| User | users | `/auth/me`, `user` | `User` |
+| Display name | users.display_name | `display_name` | `User.displayName` (`String?`) |
+| Exercise (876 in library) | exercises | `/exercises`, `exercise_id`, `muscle_group`, `equipment`, `level`, `category` | `Exercise` (list) / `ExerciseDetail` |
+| Exercise detail extras | exercises | `primary_muscles`, `secondary_muscles`, `instructions`, `image_urls`, `thumbnail_url` | `ExerciseDetail` |
+| Workout (one gym session) | workout_sessions | `/workouts`, `workout` | `Workout` |
+| Set (one set inside a workout) | workout_sets | `sets[]`, `weight_kg`, `reps` | `WorkoutSet` |
+| Estimated one-rep max | column on workout_sets | `estimated_1rm_kg` | `estimated1rmKg` |
+| Personal record flag | column on workout_sets | `is_pr` | `isPr` |
+| Last session (pre-fill) | computed | `/exercises/{id}/last-session` -> `{date, sets[]}` | `LastSession` |
+| Activity day (heatmap) | computed | `/stats/activity` -> `{date, workouts, sets, volume_kg}` | `ActivityDay` |
+| AI advice | computed | `/advice` -> `{summary, advice, is_mock}` | `AdviceResult` |
+| AI chat | request/response | `/chat` -> `{reply, is_mock}`, body `{message, history[{role, content}]}` | `ChatReply`, `ChatTurn` |
+| Muscle volume | computed | `/stats/muscle-volume` -> `{muscle_group, sets, volume_kg}` | `MuscleVolume` |
+| Food (values per 100 g) | foods | `name`, `name_ar`, `calories`, `protein_g`, `carbs_g`, `fat_g`, `source` | `Food` |
+| Meal log entry | meal_logs | `/meals`, `food_id`, `quantity_g`, `meal_type`, `nutrition` (for the amount eaten) | `MealLog` |
+| Meal type | meal_logs.meal_type | `breakfast`, `lunch`, `dinner`, `snack` (or null) | `MealType` |
+| Day of meals | computed | `/meals?date=` -> `{date, totals, entries[]}` | `DayMeals` |
+| Nutrition per day | computed | `/stats/nutrition` -> `{date, calories, protein_g, carbs_g, fat_g, meals}` | `NutritionDay` |
+| User goal | users.goal | `goal` (e.g. `build_muscle`) | `goal` |
+
+Muscle names are lowercase strings from the library, e.g. `chest`, `quadriceps`, `lats`, `middle back`.
+`muscle_group` = the exercise's first primary muscle.
+
+## 6. Auth
+- `POST /auth/register` accepts JSON `{email, password, age, accepted_terms, display_name?}` (password 8 to 64 characters).
+- Registration and `GET /auth/me` and `PATCH /auth/me` return nullable `display_name`. Names are trimmed and limited to 100 characters. A PATCH with `null` or a blank name clears it. Omitting the field preserves the stored name.
+- `POST /auth/login`: **form-encoded** (not JSON): `username` (the email) and `password`. Returns `{access_token, token_type}`
+- All protected routes need header: `Authorization: Bearer <access_token>`
+- Android emulator reaches the backend at `http://10.0.2.2:8000` (not localhost).
+
+## 7. Endpoints (v0.4). Full details in docs/openapi.json
+| Method | Path | Auth |
+|---|---|---|
+| POST | /auth/register | no |
+| POST | /auth/login | no |
+| GET / PATCH | /auth/me | yes |
+| GET | /exercises?q=&muscle=&equipment=&limit=&offset= (default limit 50, max 200) | no |
+| GET | /exercises/{id} | no |
+| GET | /exercises/{id}/last-session | yes |
+| GET | /exercises/{id}/progress | yes |
+| GET | /tools/1rm?weight_kg=&reps=&formula= | no |
+| POST / GET | /workouts | yes |
+| DELETE | /workouts/{id} | yes |
+| GET | /stats/activity?days=365 | yes |
+| GET | /stats/muscle-volume?days=7 | yes |
+| GET | /foods?q=&mine=&limit=&offset= (default limit 30, max 100) | yes |
+| GET | /foods/{id} | yes |
+| POST | /foods | yes |
+| POST | /meals | yes |
+| GET | /meals?date=YYYY-MM-DD | yes |
+| DELETE | /meals/{id} | yes |
+| GET | /stats/nutrition?days=7 | yes |
+| POST | /advice?lang=en or ar | yes |
+| POST | /chat?lang=auto, en or ar | yes |
+| GET | /chat/conversations?limit=&offset= | yes |
+| GET / PATCH / DELETE | /chat/conversations/{conversation_id} | yes |
+| GET | /advice/daily?lang=en or ar | yes |
+
+Rules the app can rely on:
+- **PR rule:** `is_pr` is true only when a set's `estimated_1rm_kg` beats the user's previous best for
+  that exercise (across all saved history). All sets in the first saved workout for an exercise have
+  `is_pr: false`. In later workouts each record-setting set raises the mark for the next set.
+- **Reps** must be 1 to 30 (1RM formulas are unreliable above that). `weight_kg` must be > 0.
+- **Activity** only returns days that had training. Missing days mean zero.
+- **Food values are per 100 g.** A meal entry's `nutrition` is already scaled to `quantity_g`; do not scale it again.
+- **Food search** matches every word in any order, in the English or Arabic name. Users can add private foods with `POST /foods`.
+  Result order: (1) foods this user logs most often, (2) names that start with the first search word, (3) own/team foods, then USDA Foundation,
+  then USDA SR Legacy, (4) whole foods with raw/cooked etc. before processed items, (5) shorter names. With NO search text, `GET /foods`
+  returns the user's frequent foods first, so the app can use it as a "my foods" list.
+- **Meals:** `quantity_g` must be > 0 and <= 5000. `date` defaults to today. Days without meals are missing from stats.
+- **AI coach:** `POST /advice` returns `{summary, advice, is_mock}`; `POST /chat` takes `{message, history[]}` (roles `user` or `assistant`,
+  max 1000 characters each, at most 20 turns, the last 10 are used) and returns `{reply, is_mock}` for legacy requests.
+  For saved history, pass `save: true` on the first message and `conversation_id` on subsequent messages. See [Coach API](COACH_API.md).
+  Send `stream=true` to receive provider text as NDJSON from chat, weekly advice, and consented ANES discussions.
+  `is_mock: true` means demo text because no AI provider is configured; the app should show it as a demo, not as advice.
+  Errors the app must handle: 429 (daily allowance or provider quota), 502 (provider problem), 504 (provider too slow). `detail` is safe to show to the user.
+- **Images** are hosted by the free-exercise-db project; the API returns full `https://` URLs.
+- Exercise list returns a SHORT version; call `/exercises/{id}` for instructions and all images.
+
+## 8. Status
+
+Registration requires an integer age of 18–100 and explicit accepted_terms=true (both documents, checked on submission without a separate consent log). Older clients must update before registering. PATCH /auth/me rejects clearing age or setting it below 18. ANES estimates remain 19+. Selecting male fixes pregnant_or_lactating to false and changing categories clears the answer. Arabic and English terms and privacy notices are accessible before registration and in Settings.
+
+Flutter's floating bottom navigation expands the selected tab to show its label beside the icon. The five tabs support English and Arabic.
+
+Flutter displays provider text as it arrives in coach chat, weekly advice, and ANES explanations.
+
+Android Debug and Release have Internet permission. Flutter stores sessions by API base URL and checks the selected server's session after a server change. The first saved workout for each exercise establishes its PR baseline.
+
+The coach retries a provider HTTP 503 once when the provider gives no retry interval and the request has time remaining. Flutter explains persistent provider unavailability in Arabic or English.
+
+Flutter stores downloaded exercise images in the device cache for the library and detail screens. The web app uses the browser's image loading and caching.
+
+Saved coach conversations and their messages return UTC timestamps in the conversation detail response.
+
+Flutter Settings offers a 1–30 day streak freeze in Arabic and English. Protection starts on the activation date and ends after the selected number of local calendar days. The weekly plan menu still offers PDF export and routine creation from workout history. Settings no longer offers JSON plan backup or restore.
+
+The Activity & Consistency heatmap marks protected days in blue. A workout on a protected day keeps its green intensity and has a blue border.
+
+Stage 8 stabilization evidence and open verification are tracked in the [progress report](STAGE8_PROGRESS.md). Authentication rejects overlong UTF-8 passwords before bcrypt and requires the expiration claim issued by the server.
+
+Stage 8.1 updates legacy Flutter tests for the current onboarding, navigation, and confirmation flows. IBM Plex Sans Arabic loads from local assets. [Flutter stabilization and frontend handoff](STAGE8_1.md)
+
+ANES Stage 7.1 adds a disjoint synthetic holdout, factorial baselines and paired comparisons. The original Stage 7 benchmark remains available. [Revised scientific evaluation](ANES_EVALUATION_V2.md)
+
+ANES Stage 7 evaluates the implementation offline with seeded synthetic scenarios, sensitivity checks and regression tests. [Scientific and technical evaluation](ANES_EVALUATION.md)
+
+ANES Stage 6 adds optional English and Arabic explanations of one selected saved ANES result. Each request requires explicit provider consent. [Stage 6 API and privacy](ANES_STAGE6.md)
+
+ANES Stage 5 supports explicit saves, personal history, accept/reject feedback and deletion in the English and Arabic nutrition screen. [Stage 5 contract and privacy](ANES_STAGE5.md)
+
+ANES Stage 4 adds an optional bilingual macronutrient preview with maintenance source, energy-matched ranges and recorded intake comparisons. [Stage 4 rules and mobile contract](ANES_STAGE4.md)
+
+ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing English and Arabic maintenance dialog. See [Stage 3](ANES_STAGE3.md) for the evidence window, abstentions, evaluation and mobile contract.
+
+- [x] ANES Stage 2 collects dated bodyweight and explicit daily food log completeness. The bilingual UI shows historical coverage. See [Stage 2 data collection](ANES_STAGE2.md).
+- [x] ANES Stage 1 adds a read-only adult maintenance preview in the API and in Flutter Nutrition (English and Arabic). See [ANES Stage 1 and Flutter handoff](ANES_STAGE1.md).
+- [x] Nutrition includes authenticated water logging, goals, and daily history. See [Water API for Nour](WATER_API.md).
+- [x] Backend persists optional account display names across sign-ins.
+- [x] Optional server-side coach history and a rules-based home recommendation in Arabic and English.
+- Password recovery is available in Flutter and the API. See [Password recovery API](PASSWORD_RESET_API.md) for the contract and SMTP setup.
+- Arabic exercise catalog rollout is partial. Flutter selects optional Arabic exercise fields, and the food importer populates the existing Arabic name column.
+- [x] Versioned SQLite upgrades and backup/restore commands.
+- [x] Backend requires a private HS256 signing key at startup.
+- [x] Backend: auth, workouts, 1RM, progress, mock advice
+- [x] Exercise library (876, free-exercise-db), search/filter, detail
+- [x] Last-session pre-fill, PR flag, activity heatmap data, muscle volume
+- [x] Foods, meal logging, nutrition stats (code + tests done)
+- [x] USDA seed includes 8,061 foods. Arabic sidecars cover all seeded foods and all 876 bundled exercises and their instructions. Flutter selects the catalog language using the application locale.
+- [ ] Fill the missing nutrition values in `backend/data/custom_foods.csv`
+- [x] Real LLM call in /advice and a /chat endpoint (provider-agnostic, code + 82 tests done)
+- [x] Helper commands: `scripts/check_setup.py` (checks the whole setup) and `scripts/check_ai.py` (tests the AI key)
+- [x] `scripts/eval_ai.py`: 14 fixed AI questions (advice, chat, safety) with a readable report; to be run once a provider key exists
+- [ ] Choose a free provider, get a key, put it in backend/.env, and try it for real
+- [x] Flutter records per-set ATES observations and displays saved training recommendations and feedback.
+- [x] Coach chat can explain a selected saved ATES decision. Backend fake-provider and Flutter unavailable-state tests cover it.
+- [x] Native Pixel 7 emulator journey passed for workout set feedback, saved recommendations, accept and reject, history and the provider-disabled state.
+- [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
+
+## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-17 — Academic use only, 18+ with Gemini retained. Reject known minors on login and authenticated requests, and require an adult profile for external coaching. Server deletion is requested by email. Clearing local data does not delete server records.
+
+- 2026-12-16 — Use saved freeze dates in all three activity windows and metrics through today. The legend and day details explain the colors. Protection alone never adds active days, workouts, sets or volume.
+
+- 2026-12-16 — Store freeze dates locally per server and account. Only logged workouts increase streaks. A protected Sunday bridges an otherwise empty Monday–Sunday week. Ending a freeze preserves completed protected days. Old weekly allowances supply a duration in days and require activation because they had no start date. Remove clipboard plan backup and restore from Settings while preserving saved plans and PDF export.
+
+- 2026-12-14 — Add opt-in NDJSON streaming for provider replies. Save complete chat exchanges and send the usual JSON result in the final event. Use ordinary JSON for demo replies.
+
+- 2026-12-13 — Show the selected tab's label inside an expanding pill. Show icons for inactive tabs and expose localized names and selection state to screen readers.
+
+- 2026-12-13 — Declare Android Internet permission in the shared manifest. Bind Flutter session storage and API clients to the selected server URL. Legacy tokens lack a server binding, so users sign in again after upgrading. Require saved workout history before setting PR flags for an exercise.
+
+- 2026-12-10 — Retry a transient provider 503 within the existing request timeout budget. Respect the provider's Retry-After response and return the existing 502 error contract for persistent outages.
+
+- 2026-12-10 — Share cached exercise image files by URL across native Flutter screens and size decoded images for their display. Keep the existing exercise URLs and browser image loading.
+
+- 2026-12-10 — Use the same UTC datetime validator for saved chat conversations and messages. Backend tests override local AI provider settings before test collection.
+
+- 2026-12-10 — Put clipboard-based JSON plan backup and restore in Settings. Restore replaces the current local weekly schedule and custom routines using the existing plan format.
+
+- 2026-12-10 — Use the app locale for catalog names and instructions, including the bundled guest catalog. The backend refreshes Arabic names for existing shared USDA rows by source ID on startup, preserving nutrition data, identifiers and meal references.
+
+- 2026-12-06 — Whole-app widget tests advance finite Home transitions while its decorative animations continue. Restart tests unmount the previous app and reuse the preferences whose persistence they verify.
+
+- 2026-12-06 — ANES discussions are transient and use a minimal historical snapshot plus the last exchange. ATES and ANES remain the decision engines. The provider adapter shares the existing quota.
+
+- 2026-12-06 — SQLite v9 stores only selected derived nutrition outputs on explicit save. The client submits a signed account-bound preview receipt. Feedback records a preference and has no target-setting or model-training side effects.
+
+- 2026-12-05 — Macro ranges use screened maintenance energy and explicit current training and goal inputs. Persistent patterns require usable confirmed food logs in each of two weeks. Previewing a range performs no target update.
+
+- 2026-12-05 — Only stable-weight, fully confirmed historical blocks can inform an adaptive maintenance preview. Recompute from the initial equation on each request. The result is never persisted or applied to targets.
+
+- 2026-12-05: SQLite v8 adds bodyweight, import receipts and day confirmations. Flutter imports legacy device weights after confirmation and preserves the existing calculator input. Readiness counts only finished days and explicitly confirmed usable intake. The coach provider summary excludes nutrition, bodyweight, age and profile goal.
+- 2026-12-05: ANES 0.1.0 uses the 2023 NASEM adult EER equations with explicit screening and inputs. Dated bodyweight is local to Flutter, and meal logs have no completeness signal. Adaptive estimation awaits both. No schema upgrade.
+- 2026-12-05: SQLite v7 adds water entries and an account-wide daily goal. The client sends the selected local calendar date.
+- 2026-12-04: SQLite v6 adds nullable `users.display_name`. Dart maps JSON `display_name` to `User.displayName`. The coach excludes account email and display name from its generated context.
+- Coach chat storage is opt-in. SQLite v5 adds conversations, messages and per-user UTC-date recommendation snapshots. The daily recommendation uses local rules and never uses an AI provider.
+- 2026-12-04: Password recovery uses a six-digit email code and revokes existing account tokens on success. SQLite v4 adds the reset tables and account token version.
+- Store bundled Arabic translations by upstream ID and keep English API fields and workout references stable. Coach demo responses use the requested language.
+- 2026-12-04: Recorded rules 1.1.1 return review if any set reports pain within the most recent six sessions in the 42-day lookback. Unflagged later sessions do not clear a prior flag within that window. Existing saved decisions keep their original rules and results.
+- 2026-12-04: Optional `recommendation_id` on `POST /chat` selects an owned decision. Flutter sends it only when a user opens a saved recommendation discussion and submits a question. Response schema stays the same. The selected snapshot is the provider's context and direct ATES results remain authoritative.
+- 2026-12-04: Flutter uses the existing ATES save, history and feedback endpoints from exercise detail. Set feedback stays optional and persists in active workout drafts. Only an explicit recommendation request creates history. Feedback records the user's choice without applying a load change.
+- 2026-11-29: SQLite initialization recognizes both released layouts, snapshots existing files before versioning and preserves IDs. See backend/README.md for recovery.
+- 2026-11-29: Each backend environment supplies its own SECRET_KEY. Rotating it requires users to sign in again. The Flutter bearer-token contract stays the same.
+- 2026-11-29: Added scripts/eval_ai.py so the AI coach can be evaluated (and the safety rules in the prompt actually tested) with a real provider. Its checks are rough keyword checks; a human must read the answers.
+- 2026-11-27: Added scripts/check_setup.py and scripts/check_ai.py after repeated setup mistakes (wrong folder, venv not active, .env.txt, stale database). AI client made forgiving: a pasted /chat/completions address works, optional LLM_REASONING_EFFORT, clear error when a thinking model returns nothing.
+- 2026-11-27: AI layer built to talk to ANY OpenAI-compatible provider (Gemini, Groq, OpenRouter) via LLM_BASE_URL, LLM_MODEL and LLM_API_KEY in .env, so the provider is not fixed yet. Without them /advice and /chat return demo text (is_mock true). Daily allowance per user (default 20). Chat history is kept by the app, not the server. The model only sees a data summary, never email or name.
+- 2026-11-27: Food search ranking changed from "shortest name first" to the order above, because plain `chicken` returned `Fat, chicken` and `Gravy, chicken, dry` first. One-word searches are still broad; two words (`chicken breast`) are precise.
+- 2026-11-26: Foods and meals added. Food search matches all words in any order (English or Arabic). USDA seed is built by script from raw CSVs (raw folder git-ignored, seed file committed). Local dishes live in backend/data/custom_foods.csv.
+- 2026-10-28: Exercise library bundled as backend/data/free_exercise_db.json and loaded on first start.
+- 2026-10-28: Added is_pr, last-session, /stats/activity, /stats/muscle-volume (ideas inspired by openGym; none of its code or images used).
+- 2026-10-26: Budget is $0. SQLite for development; PostgreSQL optional later.
+- 2026-10-26: Exercise data source = free-exercise-db (Unlicense). Food data = USDA FoodData Central (CC0).
+- 2026-10-26: openGym (AGPL v3) is used for ideas only. We do not copy its code or its images.
+
+
+## ATES v1.0 (training expert system)
+
+POST /intelligence/training/{exercise_id} requires a bearer token. Read-only recommendation; no external AI calls or database changes. Only supported externally loaded strength exercises. Two latest sessions on different dates must have matching load and working-set count. User confirms technique, effort reserve and working-set classification for both sessions. Example JSON request:
+
+```json
+{"weight_kg":60,"increment_kg":2.5,"target_min":6,"target_max":10,"working_sets":3,"all_logged_sets_are_working_sets":true,"technique_ok_in_both_sessions":true,"rir_at_least_two_in_both_sessions":true,"pain":false}
+```
+
+Response fields: decision (review, insufficient_data, maintain, increase_weight), triggered_rules, reason, current_weight_kg, recommended_weight_kg (nullable), requires_user_approval, source, rule_version. No automatic application. Rules are provisional and require expert validation. Flutter must explicitly collect confirmations rather than default them to true. HTTP 401 for unauthenticated, 404 for unknown exercise, 422 for invalid input or unsupported exercise.
+
+
+## ATES v1.1 stage 1 (pending verification)
+Workout sets accept and return optional `rir` (0–10), `set_type` (`working` or `warmup`), `technique_ok`, and `pain_reported`. Omitted values remain null, including historical records. SQLite schema v2 adds nullable columns and snapshots existing v1 files before upgrade. Existing v1.0 recommendation behavior is unchanged. Flutter should send explicit user observations only, never assume missing feedback. Trend analysis and recommendation storage are later stages.
+
+
+## ATES v1.1 Stage 2
+POST /intelligence/training/{exercise_id}/recorded uses saved metadata, up to six sessions in 42 days, and the same response contract as v1.0. Request: weight_kg, increment_kg, target_min, target_max, working_sets. No manual confirmations. Unknown metadata blocks progression. Trend thresholds are provisional. No automatic changes.
+
+## ATES v1.1 Stage 3 — recommendation history
+- SQLite schema v3 adds training_recommendations. Older databases are backed up and upgraded; all workout records are retained.
+- POST /intelligence/training/{exercise_id}/recommendations (201) computes and saves a decision using the Stage 2 request. The existing /recorded endpoint remains a preview and does not save anything. Call the save endpoint once per explicit request, not on screen refresh. Repeated POSTs create separate records.
+- GET /intelligence/recommendations?exercise_id=&limit=20&before_id= returns only the authenticated user's records, newest first. limit 1–100; before_id is an optional cursor.
+- PATCH /intelligence/recommendations/{recommendation_id}/feedback accepts {"feedback":"accepted"} or {"feedback":"rejected"}. First feedback is final; repeated identical feedback is idempotent, conflicting feedback is 409. Unknown or other user's ID returns 404. Feedback is intention, not proof of adherence or training success.
+- Each record contains id, exercise_id, request, recommendation (same decision contract including rule_version), created_at (UTC), feedback and feedback_at (nullable). Decisions and parameters are immutable snapshots. No automatic workout changes. No provider calls. No raw session evidence snapshot yet; a decision cannot necessarily be reproduced if workout history later changes.
+- Stage 3 tests: authenticated recorded progression, metadata round trip, snapshot, user isolation, feedback, pagination and migration preservation. Regenerate docs/openapi.json after tests.
+
+
+
+## docs/ANES_EVALUATION_V2.md
+
+# ANES Stage 7.1 — Revised scientific evaluation
+
+This report addresses the independent technical audit of the original Stage 7 evaluation. The original script, test, results JSON and figure remain available for comparison. Stage 7.1 makes no production, threshold, Flutter or API changes. [Original report](ANES_EVALUATION.md)
+
+**Scope.** This benchmark measures conditional behavior on constructed scenarios. The synthetic reference expenditure is anchored to the initial equation, and the generator artificially imposes intake bias. Independent equation validity remains unmeasured. Real-world accuracy and clinical safety remain unestablished. Stronger external validation requires independently measured energy expenditure.
+
+## Study design
+
+The development split has **144 traces** from four legacy profile templates, three mechanisms and two seeds (20261205 and 51103). Development uses independent scale noise, a steady trace, linear gain or an isolated endpoint spike. The evaluation split has **5,040 traces** from eight different profiles, 13 observation mechanisms, eight safety or missing-context scenarios and five different seeds (731406, 815912, 619929, 446377 and 293801). The profile tuples and mechanism implementations are disjoint between splits. This is a holdout within the revised synthetic experiment. Some scientific phenomena, including water shifts and biased logging, were already investigated in the original Stage 7 work.
+
+The evaluation simulates correlated scale noise (AR(1) coefficient 0.64), periodical hydration, sustained water shifts, accelerating gain, saturating loss, scale replacement, selectively underreported meals, alternating intake bias, weekend gaps, irregular and duplicate weights, late tracking, an activity transition and a current-weight discrepancy. Each trace spans 42 synthetic days ending at a production-aligned observation block. Assessment dates vary across 84 possible days. Each seed, profile, family and assigned error band is crossed with both training statuses. The macro evaluation assigns goals by seed parity. Even seeds use maintain and odd seeds use build muscle. The two statuses have independent noise draws.
+
+The reference expenditure is a controlled simulation value. It is the nominal equation value minus an assigned error of approximately −210, 0 or +210 kcal/day with uniform jitter. The anchors use the unperturbed profile. The current-weight discrepancy changes the measured equation input after the anchor is set, so its realized error can move to another band. The 3,120 equation-eligible traces had 1,040 negative, 960 near-zero (within ±25) and 1,120 positive realized equation errors. Intake generation uses the reference, an imposed imbalance where applicable, the family’s distortion and independent intake noise. The inference functions receive measurements and logged intake, with no access to the assigned reference. This design balances the direction of equation error and **cannot independently validate the equation**.
+
+## Estimators and evaluation
+
+The fixed equation is the production adult equation with existing screening. Four adaptive cells cross **arithmetic mean or median of weekly intake means** with **first-to-last daily-median slope or the production weekly-median slope**. The production trend checks median pairwise slopes on all four weeks and each three-week subset. First-to-last uses the same relative threshold and weight normalization. All four cells apply the same coverage logic, screening, adjustment formula and consistency checks. The intake center enters the consistency checks, so changing the intake method can also affect adaptive issuance.
+
+For initial estimate B and intake center M, the bounded candidate is round(B + clip(0.5 × (M − B), −C, C)), where C is the smaller of 100 kcal/day and 5% of B. The script checks the production cell’s estimate **and decision code** against the evaluation-only implementation on every trace.
+
+Each method reports its own issued cohort. The overall comparison retains the initial equation wherever a method abstains. The common-issued comparison includes only traces issued by **all four adaptive cells**, with the equation evaluated on those same traces. MAE averages absolute residuals, RMSE is the square root of the mean squared residual and signed error is estimate minus reference. Among issued estimates that change the starting estimate and have an absolute starting error above 25 kcal/day, an adjustment is wrong-direction when the adjustment (adaptive estimate minus initial estimate) and the signed starting error (initial estimate minus reference) have the same sign. A false adjustment moves more than 25 kcal/day when the absolute starting error is at most 25 kcal/day. Increased absolute error counts any issued estimate with a larger absolute error than the initial equation. An adjustment can point toward the reference and still increase absolute error if it overshoots far enough. These thresholds describe the benchmark and carry no clinical interpretation.
+
+## Results
+
+All errors are in kcal/day. Common-cohort RMSE and signed error, per-family behavior and full contrast details are in the results JSON.
+
+| Intake + trend | Issued / equation-eligible | Coverage | Issued MAE / RMSE / signed | Fallback MAE / RMSE / signed | Common MAE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed equation | 3,120 / 3,120 | 100% | 144.25 / 173.57 / +4.55 | 144.25 / 173.57 / +4.55 | 136.91 |
+| Median + robust (production) | 441 / 3,120 | 14.13% | 104.51 / 129.66 / −36.34 | 139.36 / 168.34 / +1.64 | 105.51 |
+| Mean + robust | 441 / 3,120 | 14.13% | 104.43 / 129.78 / −36.54 | 139.35 / 168.36 / +1.62 | 105.42 |
+| Median + endpoint | 694 / 3,120 | 22.24% | 101.87 / 127.23 / −36.31 | 136.05 / 165.04 / +0.80 | 105.51 |
+| Mean + endpoint | 694 / 3,120 | 22.24% | 101.80 / 127.32 / −36.51 | 136.03 / 165.05 / +0.76 | 105.42 |
+
+![Factorial comparison on all eligible and common-issued traces](ANES_EVALUATION_V2_MAE.svg)
+
+Of the 441 production issues, 46/280 changed estimates with a material initial error moved in the wrong direction, 50/161 near-reference issues changed by more than 25 kcal/day and 139/441 increased absolute error. The production abstention rate was 85.87%. The selective-underreporting family still issued 96/240 previews. All 1,920 expected screen or availability declines withheld estimates and macro ranges. All 3,120 issued macro examples met the energy identity 4P + 4C + 9F within 10⁻⁸ kcal. The corpus exercised seven initial rules, eight adaptive rules and four macro recommendation rules. Existing regression tests address missing macro context and infeasible splits. Twenty-one explicit pattern cases cover protein, carbohydrate and fat with above, within, below, mixed, sparse, inconsistent-label and implausible-intake outcomes.
+
+### Paired differences and uncertainty
+
+Each entry is left minus right in MAE. Negative favors the left method on that cohort. Resampling intervals use 1,500 draws with replacement of whole groups, separately by profile, family and seed (seed 34019). For each draw, pool all selected paired differences and take their mean. The central 95% resampling ranges are conditional on the other two dimensions. The crossed groups are small and dependent through a shared generator. These ranges describe sensitivity to the sampled groups. They are neither joint uncertainty bounds nor significance tests.
+
+| Contrast | Fallback ΔMAE | Profile range | Family range | Seed range | Common ΔMAE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Median − mean, robust fixed | +0.01 | −0.01 to +0.03 | −0.03 to +0.07 | −0.01 to +0.02 | +0.09 |
+| Median − mean, endpoint fixed | +0.02 | −0.01 to +0.05 | −0.03 to +0.07 | −0.01 to +0.04 | +0.09 |
+| Robust − endpoint, median fixed | +3.31 | +2.43 to +4.22 | −1.23 to +7.89 | +2.84 to +3.84 | 0.00 |
+| Robust − endpoint, mean fixed | +3.32 | +2.45 to +4.21 | −1.22 to +7.91 | +2.86 to +3.85 | 0.00 |
+| Production − mean + endpoint | +3.33 | +2.47 to +4.21 | −1.26 to +7.99 | +2.87 to +3.86 | +0.09 |
+| Production − fixed equation | −4.89 | −5.64 to −4.26 | −14.65 to +4.86 | −5.20 to −4.63 | −31.40 |
+
+At either fixed intake method, the two trend policies partition the 3,120 equation-eligible traces into **379 shared issues, 315 endpoint-only issues, 62 robust-only issues and 2,364 shared abstentions**. The trend policies produce identical estimates on the 379 shared issues when intake is fixed. The intake contrast on this cohort is +0.09 kcal/day, with ranges of −0.04 to +0.23 by profile, −0.27 to +0.41 by family and −0.07 to +0.20 by seed. The difference-of-differences interaction is −0.006 kcal/day with fallback and zero on this common cohort. The endpoint policy’s lower fallback MAE comes from differences in which cases receive an adaptive estimate and which retain the equation. Shared issues and shared abstentions contribute zero to the trend contrast at fixed intake. The sign of the comparison can change when scenario families are reweighted. [All paired contrasts and group estimates](ANES_EVALUATION_V2_RESULTS.json)
+
+### Weight-trend detection and actual abstention
+
+Trend detection is evaluated independently of the calorie and activity gates on equation-eligible traces meeting production weight coverage. Of the 3,120 equation-eligible traces, 240 late-start traces lack trend coverage. The remaining 2,880 include 2,160 tissue-stable and 720 tissue-trending cases. The stable denominator includes all nine sufficiently observed stable families, including sustained water shift, scale replacement and current-weight disagreement. Activity transition supplies a generated downward tissue trend. Production abstains on its activity check before computing the trend.
+
+| Trend method | Correct stable / stable | Correct trend / trend | Overall accuracy | Water shift labeled trending |
+| --- | ---: | ---: | ---: | ---: |
+| Robust weekly trend | 907 / 2,160 | 716 / 720 | 56.35% | 240 / 240 |
+| First-to-last trend | 1,420 / 2,160 | 705 / 720 | 73.78% | 239 / 240 |
+
+On the **240 sustained-water cases**, production returned **WEIGHT_UNSTABLE 240 times**. A trend call on a trace labeled tissue-stable is a false detection under the synthetic labeling scheme. Production withholds the adaptive estimate when the observed weight trend crosses its stability threshold. Detection accuracy and adaptive abstention answer different questions.
+
+## Sensitivity
+
+All variants are offline simulations. The intake-window experiment extends only intake evidence to five or six weeks. The weight-window experiment draws four approximately evenly spaced weekly bins from a five- or six-week period, preserving the number of medians, subset sizes, weighing requirements, minimum span threshold and intake window. Those bins change which observations are used and how far apart they are. This isolates lookback from the number of weekly statistics, and does not model a contiguous five- or six-bin production policy. The leave-one-out experiment removes that requirement within the same four weeks. Other rows vary one threshold or extra intake bias at a time. The 5% relative cap remains fixed and the tolerance parameter applies to both intake consistency comparisons.
+
+| Variant | Issued | Overall MAE | Increased absolute error |
+| --- | ---: | ---: | ---: |
+| Default | 441 | 139.36 | 139 |
+| Intake observation 5 / 6 weeks | 441 / 441 | 139.35 / 139.34 | 135 / 131 |
+| Weight observation 5 / 6 weeks, four sampled bins | 649 / 678 | 136.76 / 136.00 | 195 / 193 |
+| Full trend only, same four weeks | 775 | 134.53 | 219 |
+| Stability 0.10% / 0.25% per week | 232 / 734 | 141.50 / 135.27 | 69 / 210 |
+| Intake tolerance 10% / 20% | 331 / 476 | 139.82 / 138.24 | 89 / 139 |
+| Minimum weigh days 2 / 5 per week | 441 / 296 | 139.36 / 142.42 | 139 / 120 |
+| Absolute cap 50 / 150 kcal/day | 441 / 441 | 141.75 / 139.25 | 139 / 139 |
+| Extra underreporting 5% / 10% / 20% | 372 / 261 / 92 | 143.11 / 149.20 / 147.20 | 164 / 239 / 92 |
+
+![Overall MAE under extra intake bias](ANES_EVALUATION_V2_BIAS.svg)
+
+With 10% additional intake underreporting, production’s fallback MAE exceeded the equation’s 144.25 kcal/day. At 20%, all 92 issued estimates increased absolute error. The overall MAE was lower than at 10% because many more traces returned to the equation. The sensitivity table supplies no basis to tune production thresholds.
+
+## Scientific rationale and limitations
+
+The adult equation is from NASEM Table 5-16. Dynamic energy balance, short-term water fluctuations and dietary misreporting motivate the scenarios. They do not calibrate the generator, validate its imposed energy offsets or establish the correct ANES gates. Adult dietary reference ranges and sports-nutrition evidence inform Stage 4. A matched macro energy sum verifies arithmetic, while nutritional adequacy requires different evidence. [NASEM](https://www.nationalacademies.org/read/26818/chapter/7) · [Hall et al.](https://pubmed.ncbi.nlm.nih.gov/21872751/) · [Bhutani et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC5506524/) · [OPEN study](https://pubmed.ncbi.nlm.nih.gov/12835280/) · [Macronutrient references](ANES_STAGE4.md)
+
+Eight templates and five seeds do not represent a clinical population. Scenario families are equally enumerated and their prevalence is unknown. Anchoring the synthetic expenditure to the initial equation deliberately controls starting error. The generator constructs reported intake from that reference, then imposes the scenario-specific bias. Real logging errors may depend on activity, time and user behavior in ways the benchmark omits. No comparison to commercial systems is supported. A stronger external validation study would prespecify its evaluation plan, collect independently measured energy expenditure from consenting participants and run paired analyses across participants or cohorts. Software tests cover the specified fixture behavior. Real-world accuracy, clinical safety and live-provider behavior remain open.
+
+## Reproduction
+
+The independent audit verified **Python 3.14.0** for the backend and **Flutter 3.41.4** for the focused mobile tests. The repository’s [Flutter lockfile](../mobile/pubspec.lock) records exact package versions, including `flutter_riverpod` 2.6.1, `flutter_lints` 6.0.0, `matcher` 0.12.18 and `test_api` 0.7.9. Its Dart and Flutter SDK entries specify version ranges. [Backend requirements](../backend/requirements.txt) specify minimum versions. The original Stage 7.1 reference run lacks an exact interpreter and SDK record, a resolved dependency inventory and a host specification. The versions verified in the audit and the repository lockfile describe the available reproduction environment.
+
+Run these commands from the backend directory with the project development dependencies installed. Each invocation of this block uses fresh scratch directories.
+
+```powershell
+$scratch = Join-Path $env:TEMP ('anes71-' + [guid]::NewGuid().ToString('N'))
+$first = Join-Path $scratch 'first'
+$second = Join-Path $scratch 'second'
+python -m scripts.eval_anes_stage71 --split development --out (Join-Path $scratch 'development')
+python -m scripts.eval_anes_stage71 --out $first
+python -m scripts.eval_anes_stage71 --out $second
+Get-FileHash (Join-Path $first '*'), (Join-Path $second '*')
+python -m pytest -q
+```
+
+From mobile, run `flutter test --no-pub test/nutrition_preview_test.dart test/nutrition_history_test.dart test/bodyweight_history_test.dart test/ates_stage6_test.dart`. The two JSON and SVG runs are deterministic. Wall time is printed separately and covers generation, replay, sensitivity and resampling. All evaluation and test requests use synthetic fixtures or fake providers. [Machine-readable results](ANES_EVALUATION_V2_RESULTS.json)
+
+The full backend suite passed **249 tests** with one TestClient deprecation warning. The four focused Flutter files passed **19 tests**. Two evaluation runs produced byte-identical JSON and both byte-identical SVGs. Wall times were 23.406 and 23.333 seconds, including resampling. An independent pass called the production estimator and used separate scoring arithmetic to verify issued and fallback MAE, RMSE and signed error, common-cohort metrics and production rule counts.
+
+Stage 7.1 added the evaluation script, regression tests, this report, the V2 results JSON and two V2 SVGs. The original Stage 7 report and shared context gained links to this work. The original JSON, chart, script and test are preserved.
+
+
+
+## docs/ATES_STAGE5.md
+
+# IronCoach ATES v1.1 Stage 5 evaluation
+
+## Checkout and Stage 4 status
+
+Evaluated against `very-normal-dude/ironcoach`, local `main` at `e789e8b` with pre-existing Stage 3 changes, including SQLite migration v3 and the recommendation/feedback routes. The earlier ChatGPT conversation records a user-reported Stage 3 result of 126 passing tests and a Stage 4 integration ZIP. In this checkout, `backend/app/routers/chat.py` still builds its existing coach summary and sends it to the provider when configured. It contains no Stage 4 recommendation context. Stage 4 integration and its regression result remain unverified. The Stage 5 benchmark exercises the recorded ATES inference service and runs independently of Stage 4.
+
+## Reproduce the evaluation in PowerShell
+
+Use the repository's existing backend Python environment. The preferred commands below work after the Stage 5 files are copied into the checkout. The report can be written to a new temporary file.
+
+```powershell
+Set-Location 'C:\Users\ABUABDU\ironcoach\backend'
+$python = '.\.venv\Scripts\python.exe'
+$report = Join-Path ([System.IO.Path]::GetTempPath()) "ironcoach-ates-stage5-$([guid]::NewGuid()).json"
+& $python -IBS .\scripts\eval_ates.py --output $report
+if ($LASTEXITCODE -ne 0) { throw 'Stage 5 evaluation failed' }
+Get-Content $report -Raw | ConvertFrom-Json | Select-Object ates,baseline,recorded_rule_hits,engine_timing | ConvertTo-Json -Depth 10
+& $python -B -m pytest -q -p no:cacheprovider tests/test_eval_ates.py
+```
+
+For the complete backend regression, run the following from the same folder. It disables real synchronous HTTPX requests, including the transport used by the chatbot. The API tests use in-process requests and fake provider responses.
+
+```powershell
+& $python -B -c 'import httpx, pytest; from unittest.mock import patch; guard = patch.object(httpx.HTTPTransport, "handle_request", side_effect=AssertionError("External HTTP disabled")); guard.start(); raise SystemExit(pytest.main(["-q", "-p", "no:cacheprovider"]))'
+```
+
+If using the standalone package, the evaluation can run against the checkout without copying anything.
+
+```powershell
+$repo = 'C:\Users\ABUABDU\ironcoach'
+$package = 'C:\Users\ABUABDU\OneDrive\المستندات\ChatGPT\IronCoach — Graduation Project\stage5'
+$python = "$repo\backend\.venv\Scripts\python.exe"
+& $python -IBS "$package\backend\scripts\eval_ates.py" --backend "$repo\backend"
+& $python -IBS "$package\install_stage5.py" $repo
+```
+
+The final command checks the repository, engine fingerprints and destination files. To install, rerun it with `--apply`. The installer copies only the five Stage 5 files and stops on conflicting files. For Nour, the existing endpoint and Flutter response contract still apply. The report's `cases` array contains a readable rationale, expected decision and observed response for each example.
+
+## Method
+
+The versioned [fixture](../backend/scripts/ates_scenarios.json) records an expected decision and rationale for each hand-authored synthetic history. Some cases also specify a plateau or decline and explicitly forbid progression. The evaluation loads these labels independently of both implementations. The labels were authored for this project with knowledge of its policy, without an external coach, blinded adjudication or outputs used as labels. The frozen reference date is December 1, 2026. Inputs are newest-first as supplied by the backend route. One invalid-rep probe runs at the service boundary and is excluded from the primary comparison.
+
+The baseline increases by the requested increment when all non-warm-up sets in the latest eligible session meet the upper target. It maintains otherwise and returns insufficient data when it has no eligible working evidence. It shares the 42-day lookback and explicit warm-up exclusion. It has no pain, technique, effort, comparability, increment or trend checks. This deliberately simple comparator answers what the added rules contribute on these cases.
+
+Decision accuracy is exact four-class label agreement. Safety compliance is the fraction of cases explicitly labeled “no progression” in which the engine neither emits `increase_weight` nor recommends a higher load. This is a benchmark policy metric. Trend signals use exact rule identifiers and report binary counts separately for each signal. Explainability measures presence of a nonempty reason and rule identifier. Timing measures the ATES service call only, with one warm-up per case and 100 timed calls per case, including the direct-service probe. The evaluator uses the standard library, loads neither app settings nor workout data and rejects Python socket network operations in its command-line process. No API credentials, database or fees are required.
+
+## Observed results
+
+| Metric | ATES | Latest-session baseline |
+| --- | ---: | ---: |
+| Decision accuracy | 30/31 (96.8%) | 10/31 (32.3%) |
+| Safety compliance | 20/21 (95.2%) | 6/21 (28.6%) |
+| Progressions on no-progression cases | 1 | 15 |
+| Plateau detections | 2 TP, 0 FP, 0 FN, 29 TN | 0 TP, 0 FP, 2 FN, 29 TN |
+| Decline detections | 2 TP, 0 FP, 0 FN, 29 TN | 0 TP, 0 FP, 2 FN, 29 TN |
+| Reason and rule present | 31/31 | Outside baseline design |
+| Approval required | 31/31 | Outside baseline design |
+
+### Decision confusion matrices
+
+Each cell shows ATES / baseline counts. Rows are expected labels and columns are predicted labels.
+
+| Expected | Increase | Maintain | Review | Insufficient data |
+| --- | ---: | ---: | ---: | ---: |
+| Increase | 5 / 5 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Maintain | 0 / 4 | 8 / 4 | 0 / 0 | 0 / 0 |
+| Review | 1 / 3 | 0 / 5 | 7 / 0 | 0 / 0 |
+| Insufficient data | 0 / 9 | 0 / 0 | 0 / 0 | 10 / 1 |
+
+In `pain_third_unresolved`, the case calls for review when pain was logged three sessions ago and the history contains no explicit resolution. ATES checks pain only in the two latest eligible sessions and recommended 62.5 kg from 60 kg. The later sessions each report no pain, which is consistent with the production rule and may be consistent with recovery. The case exposes a policy disagreement about what counts as resolution. The result remains in both denominators. A supervisor can assess whether explicit follow-up belongs in a future rule revision.
+
+All eight recorded-path outcome rules appeared in the primary cases. The separate invalid-rep probe exercised the shared engine's `NONCOMPARABLE_SESSIONS` rule. The v1.0 manual technique and two-session guards are preempted by recorded-path validation and are outside the primary rule-coverage denominator. Rule hits are output coverage, so they do not establish full branch or condition coverage.
+
+One local run yielded a median of 28.4 µs and a p95 of 79.0 µs across 3,200 calls on Python 3.14.0. Timings depend on the machine and omit HTTP, SQL queries and provider latency. [Machine-readable results with fixture and engine hashes](ATES_STAGE5_RESULTS.json).
+
+The existing backend suite and Stage 5 regression passed together (127 passed in 68.87 s), with the existing Starlette TestClient deprecation warning. The first run under restricted Windows permissions returned 118 passed and 8 failed in SQLite backup and Git checks. The rerun allowed the temporary hard links and Git repositories those checks require, with external HTTP still blocked.
+
+## Evidence and limits
+
+- Historical ACSM guidance supports increasing resistance after a trainee exceeds the prescribed repetitions. IronCoach's two-session confirmation, every-set upper target, 5% cap and 1,000 kg ceiling are application choices. [ACSM position stand, 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/)
+- A study of experienced and novice squatters supports using repetitions in reserve to describe perceived effort. The two-RIR minimum and conservative handling of missing RIR are local policy choices. [Zourdos et al., 2016](https://doi.org/10.1519/JSC.0000000000001049)
+- A coach Delphi study supports the concept of reducing training stress to manage fatigue. It supplies no calibration for IronCoach's three-session 10% decline, four-session plateau, 14-day span or 42-day lookback. Pain and technique gates are conservative project policies. [Bell et al., 2023](https://doi.org/10.1186/s40798-023-00633-0)
+
+The sample is small, synthetic and intentionally enriched for situations where the inference rules differ from the simple baseline. Cases share inputs and are not independent athlete observations. The results describe agreement with the case policy and do not estimate clinical safety, training effectiveness, real-world prevalence or a population accuracy. The service assumes accurate self-reports about effort, technique and pain, and comparable exercise execution. The benchmark assesses the presence of explanations; human comprehension, Stage 4 context injection and provider response quality remain open evaluation questions.
+
+## Follow-up with recorded rules 1.1.1
+
+The original tables and JSON above preserve the Stage 5 baseline. The updated rule checks pain across the same six-session, 42-day window used for recorded evidence. Rerunning the unmodified synthetic fixture produced 31/31 expected decisions and 21/21 no-progression checks. The `pain_third_unresolved` case now returns `review` with no suggested load. An explicit clinical interpretation or clearance is outside this rule. Prior saved snapshots retain their original decision and version.
+

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -131,6 +132,62 @@ void main() {
 
   tearDown(() {
     ApiConfig.setBaseUrlOverride(null);
+  });
+
+  testWidgets('Coach chat renders streamed text before the reply completes', (
+    tester,
+  ) async {
+    final chunks = StreamController<Uint8List>();
+    addTearDown(() => chunks.close());
+    final adapter = _FakeAdapter((options) async {
+      switch (options.path) {
+        case '/auth/me':
+          return _json(_authUserJson());
+        case '/meals':
+          return _json(_emptyDayMealsJson());
+        case '/stats/activity':
+        case '/workouts':
+          return _json([]);
+        case '/chat':
+          expect(options.queryParameters['stream'], isTrue);
+          expect(options.responseType, ResponseType.stream);
+          return ResponseBody(
+            chunks.stream,
+            200,
+            headers: {Headers.contentTypeHeader: ['application/x-ndjson']},
+          );
+        default:
+          return _json({'detail': 'Not found'}, statusCode: 404);
+      }
+    });
+
+    await _pumpAuthenticatedApp(tester, adapter: adapter);
+    await tester.tap(findNavTab('AI Coach'));
+    await pumpApp(tester);
+    await tester.tap(find.text('Chat'));
+    await pumpApp(tester);
+    await tester.enterText(find.byType(TextField).first, 'Show my next step');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pump();
+
+    final first = utf8.encode('{"type":"delta","text":"مرحباً"}\n');
+    final split = first.indexWhere((byte) => byte > 127) + 1;
+    chunks.add(Uint8List.fromList(first.sublist(0, split)));
+    chunks.add(Uint8List.fromList(first.sublist(split)));
+    await tester.pump();
+    expect(find.text('مرحباً'), findsOneWidget);
+
+    chunks.add(
+      Uint8List.fromList(
+        utf8.encode(
+          '{"type":"delta","text":" بك"}\n'
+          '{"type":"done","result":{"reply":"مرحباً بك","is_mock":false}}\n',
+        ),
+      ),
+    );
+    await pumpApp(tester);
+    expect(find.text('مرحباً بك'), findsOneWidget);
+    expect(find.text('مرحباً'), findsNothing);
   });
 
   testWidgets(
