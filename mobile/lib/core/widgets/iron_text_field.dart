@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/numeric_input.dart';
 import '../theme/app_colors.dart';
@@ -22,6 +23,7 @@ class IronTextField extends StatelessWidget {
     this.textDirection,
     this.onChanged,
     this.onFieldSubmitted,
+    this.inputFormatters,
     this.autofillHints,
   });
 
@@ -40,6 +42,7 @@ class IronTextField extends StatelessWidget {
   final TextDirection? textDirection;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
+  final List<TextInputFormatter>? inputFormatters;
   final Iterable<String>? autofillHints;
 
   @override
@@ -57,7 +60,9 @@ class IronTextField extends StatelessWidget {
       textDirection: textDirection ?? (numeric ? TextDirection.ltr : null),
       onChanged: onChanged,
       onFieldSubmitted: onFieldSubmitted,
-      inputFormatters: numeric ? const [NumericInput()] : null,
+      inputFormatters: numeric
+          ? [const NumericInput(), ...?inputFormatters]
+          : inputFormatters,
       autofillHints: autofillHints,
       cursorColor: AppColors.kiwiLime,
       style: Theme.of(

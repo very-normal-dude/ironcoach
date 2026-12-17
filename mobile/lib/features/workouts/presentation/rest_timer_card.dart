@@ -106,6 +106,9 @@ class _RestTimerCardState extends State<RestTimerCard> {
         _completeTimer();
       } else {
         setState(() => _remainingSeconds -= 1);
+        if (widget.soundCueEnabled && _remainingSeconds <= 3) {
+          SoundService.instance.play(IronSound.countdown);
+        }
       }
     });
   }

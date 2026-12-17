@@ -1002,7 +1002,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     }
 
     HapticFeedback.mediumImpact();
-    SoundService.instance.playSuccess();
+    SoundService.instance.play(IronSound.setDone);
     setState(() {
       set.isCompleted = true;
       set.completedAtUtc = DateTime.now().toUtc();

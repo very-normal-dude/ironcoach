@@ -7,11 +7,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Sound cues bundled offline in `assets/sounds/`.
 enum IronSound {
-  tick('sounds/tick.wav', 0.45),
-  tap('sounds/tap.wav', 0.55),
-  success('sounds/success.wav', 0.70),
-  timerDone('sounds/timer_done.wav', 0.85),
-  message('sounds/message.wav', 0.60);
+  intro('sounds/intro.wav', 0.67),
+  tick('sounds/tick.wav', 0.32),
+  tap('sounds/tap.wav', 0.42),
+  success('sounds/success.wav', 0.53),
+  timerDone('sounds/timer_done.wav', 0.82),
+  message('sounds/message.wav', 0.51),
+  send('sounds/send.wav', 0.48),
+  key('sounds/key.wav', 0.22),
+  login('sounds/login.wav', 0.55),
+  setDone('sounds/set.wav', 0.62),
+  countdown('sounds/countdown.wav', 0.52),
+  workout('sounds/workout.wav', 0.68),
+  record('sounds/record.wav', 0.72);
 
   const IronSound(this.assetPath, this.defaultVolume);
 
@@ -39,6 +47,12 @@ class SoundService {
   static const Duration _minTickInterval = Duration(milliseconds: 28);
 
   bool _enabled = true;
+  bool typingEnabled = true;
+  final _keyClock = Stopwatch();
+  static final _context = AudioContext(
+    android: const AudioContextAndroid(audioFocus: AndroidAudioFocus.none),
+    iOS: AudioContextIOS(category: AVAudioSessionCategory.ambient),
+  );
   bool _disposed = false;
   DateTime _lastTickAt = DateTime.fromMillisecondsSinceEpoch(0);
   int _tickPoolIndex = 0;
@@ -57,7 +71,8 @@ class SoundService {
   }
 
   /// Synchronously updates the in-memory enabled flag without side effects.
-  void syncEnabled(bool enabled) {
+  void syncEnabled(bool enabled, {required bool typing}) {
+    typingEnabled = typing;
     _enabled = enabled;
   }
 
@@ -90,18 +105,24 @@ class SoundService {
   /// Plays a soft UI click for buttons, unit toggles, and tab switches.
   void playTap() => play(IronSound.tap);
 
-  /// Plays an uplifting chime for set completion, workout save, meal/goal save.
+  /// Plays a soft confirmation for saves such as meals and goals.
   void playSuccess() => play(IronSound.success);
 
   /// Plays a clear gym alert tone when the rest timer finishes.
   void playTimerDone() => play(IronSound.timerDone);
 
-  /// Plays a subtle pop for AI Coach message send/receive.
-  void playMessage() => play(IronSound.message);
+  bool _canPlay(IronSound sound) =>
+      _enabled && !_disposed && (sound != IronSound.key || typingEnabled);
 
   /// Plays [sound] asynchronously without throwing on web autoplay blocks.
   void play(IronSound sound) {
-    if (!_enabled || _disposed) return;
+    if (!_canPlay(sound)) return;
+    if (sound == IronSound.key) {
+      if (_keyClock.isRunning && _keyClock.elapsedMilliseconds < 45) return;
+      _keyClock
+        ..reset()
+        ..start();
+    }
     if (sound == IronSound.tick) {
       playTick();
       return;
@@ -125,9 +146,19 @@ class SoundService {
 
   Future<void> _playSingleInternal(IronSound sound) async {
     try {
+      final deadline = sound == IronSound.intro ? (Stopwatch()..start()) : null;
       final player = await _acquirePlayer(sound);
-      if (player == null || !_enabled || _disposed) return;
+      if (player == null || !_canPlay(sound)) return;
       await player.stop();
+      if (!_canPlay(sound)) return;
+      if (deadline != null) {
+        await player.setSource(AssetSource(sound.assetPath));
+        if (!_canPlay(sound) || deadline.elapsedMilliseconds > 350) return;
+        await player.setVolume(sound.defaultVolume);
+        await player.seek(deadline.elapsed);
+        if (_canPlay(sound)) await player.resume();
+        return;
+      }
       await player.play(
         AssetSource(sound.assetPath),
         volume: sound.defaultVolume,
@@ -143,7 +174,8 @@ class SoundService {
       if (_tickPool.length < _tickPoolSize) {
         final player = AudioPlayer();
         await player.setReleaseMode(ReleaseMode.stop);
-        if (!kIsWeb) {
+        await player.setAudioContext(_context);
+        if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
           await player.setPlayerMode(PlayerMode.lowLatency);
         }
         _tickPool.add(player);
@@ -164,6 +196,12 @@ class SoundService {
     try {
       final player = AudioPlayer();
       await player.setReleaseMode(ReleaseMode.stop);
+      await player.setAudioContext(_context);
+      if (sound == IronSound.key &&
+          !kIsWeb &&
+          defaultTargetPlatform == TargetPlatform.android) {
+        await player.setPlayerMode(PlayerMode.lowLatency);
+      }
       _players[sound] = player;
       return player;
     } catch (_) {

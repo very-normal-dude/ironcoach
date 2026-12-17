@@ -1,13 +1,54 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config/api_base_url_provider.dart';
+import '../../../core/config/api_config.dart';
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/services/sound_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/iron_button.dart';
+import '../../../core/widgets/iron_logo.dart';
 import '../../../core/widgets/iron_card.dart';
 import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_language_pill.dart';
 import '../../../core/widgets/iron_text_field.dart';
+
+/// Observe only single insertions at the caret. Never retain or forward text.
+/// Platform keyboards may report a one-character paste as an ordinary edit.
+class CredentialClick extends TextInputFormatter {
+  const CredentialClick();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final keyboard = HardwareKeyboard.instance;
+    if (isSingleInsertion(oldValue, newValue) &&
+        !keyboard.isControlPressed &&
+        !keyboard.isMetaPressed) {
+      SoundService.instance.play(IronSound.key);
+    }
+    return newValue;
+  }
+
+  static bool isSingleInsertion(
+    TextEditingValue before,
+    TextEditingValue after,
+  ) {
+    final offset = before.selection.extentOffset;
+    return offset >= 0 &&
+        before.selection.isCollapsed &&
+        after.selection.isCollapsed &&
+        after.selection.extentOffset == offset + 1 &&
+        after.text.length == before.text.length + 1 &&
+        after.text.startsWith(before.text.substring(0, offset)) &&
+        after.text.endsWith(before.text.substring(offset));
+  }
+}
 
 /// Shared form validation helpers matching `docs/openapi.json` constraints.
 abstract final class AuthValidators {
@@ -120,13 +161,21 @@ class AuthFormView extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 28),
-                  Text(
-                    strings.appName,
-                    style: textTheme.labelLarge?.copyWith(
-                      color: AppColors.kiwiLime,
-                      letterSpacing: 1.6,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  Row(
+                    children: [
+                      const IronLogo(size: 36),
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          strings.appName,
+                          style: textTheme.labelLarge?.copyWith(
+                            color: AppColors.kiwiLime,
+                            letterSpacing: 1.6,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -156,6 +205,7 @@ class AuthFormView extends StatelessWidget {
                           ],
                           IronTextField(
                             controller: emailController,
+                            inputFormatters: const [CredentialClick()],
                             label: strings.emailLabel,
                             hint: strings.emailHint,
                             enabled: !isSubmitting,
@@ -173,6 +223,7 @@ class AuthFormView extends StatelessWidget {
                           const SizedBox(height: 16),
                           IronTextField(
                             controller: passwordController,
+                            inputFormatters: const [CredentialClick()],
                             label: strings.passwordLabel,
                             hint: strings.passwordHint,
                             enabled: !isSubmitting,
@@ -256,12 +307,72 @@ class AuthFormView extends StatelessWidget {
                       onPressed: isSubmitting ? null : onContinueAsGuest,
                     ),
                   ],
+                  if (!kIsWeb &&
+                      defaultTargetPlatform == TargetPlatform.android)
+                    _AndroidServerPicker(
+                      strings: strings,
+                      disabled: isSubmitting,
+                    ),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AndroidServerPicker extends ConsumerWidget {
+  const _AndroidServerPicker({required this.strings, required this.disabled});
+
+  final AppStrings strings;
+  final bool disabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(apiBaseUrlProvider);
+    final choices = {
+      ApiConfig.androidUsbBaseUrl: strings.usbPhone,
+      ApiConfig.androidEmulatorBaseUrl: strings.androidEmulator,
+    };
+    return TextButton.icon(
+      icon: const Icon(Icons.dns_outlined),
+      label: Text(choices[current] ?? strings.serverUrlLabel),
+      onPressed: disabled
+          ? null
+          : () async {
+              final selected = await showDialog<String>(
+                context: context,
+                builder: (context) => SimpleDialog(
+                  title: Text(strings.serverUrlLabel),
+                  children: [
+                    for (final entry in choices.entries)
+                      ListTile(
+                        title: Text(entry.value),
+                        subtitle: Text(
+                          entry.key,
+                          textDirection: TextDirection.ltr,
+                        ),
+                        selected: current == entry.key,
+                        trailing: current == entry.key
+                            ? const Icon(Icons.check)
+                            : null,
+                        onTap: () => Navigator.pop(context, entry.key),
+                      ),
+                    ListTile(
+                      title: Text(strings.resetUrl),
+                      onTap: () => Navigator.pop(context, ''),
+                    ),
+                  ],
+                ),
+              );
+              if (context.mounted && selected != null && selected != current) {
+                await ref
+                    .read(apiBaseUrlProvider.notifier)
+                    .setBaseUrl(selected);
+              }
+            },
     );
   }
 }

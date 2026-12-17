@@ -22,7 +22,10 @@ class SettingsNotifier extends Notifier<AppSettings> {
     final repo = ref.watch(localSettingsRepositoryProvider);
     final syncLoaded = repo.loadSync();
     if (syncLoaded != null) {
-      SoundService.instance.syncEnabled(syncLoaded.soundEffectsEnabled);
+      SoundService.instance.syncEnabled(
+        syncLoaded.soundEffectsEnabled,
+        typing: syncLoaded.typingSoundEnabled,
+      );
       return syncLoaded;
     }
     Future<void>.microtask(_hydrate);
@@ -33,7 +36,10 @@ class SettingsNotifier extends Notifier<AppSettings> {
     final loaded = await ref
         .read(localSettingsRepositoryProvider)
         .loadSettings();
-    SoundService.instance.syncEnabled(loaded.soundEffectsEnabled);
+    SoundService.instance.syncEnabled(
+      loaded.soundEffectsEnabled,
+      typing: loaded.typingSoundEnabled,
+    );
     state = loaded;
   }
 
@@ -60,6 +66,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> setRestSoundCue(bool enabled) =>
       _persist(state.copyWith(restSoundCueEnabled: enabled));
+
+  Future<void> setTypingSoundEnabled(bool enabled) {
+    SoundService.instance.typingEnabled = enabled;
+    return _persist(state.copyWith(typingSoundEnabled: enabled));
+  }
 
   Future<void> setSoundEffectsEnabled(bool enabled) async {
     final prefs =

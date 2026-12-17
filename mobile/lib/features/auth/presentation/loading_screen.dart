@@ -5,6 +5,7 @@ import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/iron_button.dart';
+import '../../../core/widgets/iron_logo.dart';
 import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_language_pill.dart';
 import '../../../core/widgets/iron_loader.dart';
@@ -59,6 +60,8 @@ class _LoadingScreenState extends ConsumerState<LoadingScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          const IronLogo(size: 72),
+                          const SizedBox(height: 12),
                           Text(
                             strings.appName,
                             style: Theme.of(context).textTheme.displaySmall

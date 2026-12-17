@@ -20,6 +20,7 @@ import '../../../data/models/ai_coach.dart';
 import '../../../data/repositories/ai_coach_repository.dart';
 import '../../auth/application/auth_provider.dart';
 import '../../home/application/home_tour_provider.dart';
+import '../../nutrition/presentation/nutrition_preview_dialog.dart';
 import '../application/coach_providers.dart';
 
 enum _CoachTab { advice, chat }
@@ -343,6 +344,24 @@ class _DemoResponseBadge extends StatelessWidget {
 class _PersonalAdviceTab extends ConsumerWidget {
   const _PersonalAdviceTab({required this.strings});
 
+  Future<void> _withNutrition(BuildContext context, WidgetRef ref) async {
+    final userId = ref.read(authProvider).user?.id;
+    if (userId == null) return;
+    final receipt = await showDialog<String>(
+      context: context,
+      builder: (_) =>
+          NutritionPreviewDialog(userId: userId, forWeeklyPlan: true),
+    );
+    if (receipt == null ||
+        !context.mounted ||
+        ref.read(authProvider).user?.id != userId) {
+      return;
+    }
+    await ref
+        .read(coachAdviceProvider.notifier)
+        .generateAdvice(lang: strings.langCode, nutritionReceipt: receipt);
+  }
+
   final AppStrings strings;
 
   @override
@@ -403,6 +422,19 @@ class _PersonalAdviceTab extends ConsumerWidget {
                     ? () => showGuestAuthGateModal(context, ref)
                     : () => notifier.generateAdvice(lang: strings.langCode),
               ),
+              if (!isGuest) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: adviceState.isLoading
+                      ? null
+                      : () => _withNutrition(context, ref),
+                  icon: const Icon(Icons.restaurant_outlined),
+                  label: Text(
+                    strings.includeNutritionPlan,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -451,6 +483,7 @@ class _AdviceResultCard extends StatelessWidget {
   List<MapEntry<String, String>> _flattenSummary(Map<String, dynamic> map) {
     final entries = <MapEntry<String, String>>[];
     for (final entry in map.entries) {
+      if (entry.key == 'expert_plan') continue;
       final value = entry.value;
       if (value == null) continue;
       if (value is Map) {
@@ -500,11 +533,25 @@ class _AdviceResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final summaryEntries = _flattenSummary(result.summary);
+    final plan = result.summary['expert_plan'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (result.isMock) ...[
+        if (plan is Map) ...[
+          if (plan['mode'] != 'ai') ...[
+            Text(strings.rulesOnlyPlan, style: textTheme.bodySmall),
+            const SizedBox(height: 10),
+          ],
+          IronCard(
+            padding: const EdgeInsets.all(18),
+            child: SelectableText(
+              result.advice,
+              style: textTheme.bodyLarge?.copyWith(height: 1.55),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ] else if (result.isMock) ...[
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -588,13 +635,14 @@ class _AdviceResultCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        IronCard(
-          padding: const EdgeInsets.all(18),
-          child: SelectableText(
-            result.advice,
-            style: textTheme.bodyLarge?.copyWith(height: 1.55),
+        if (plan is! Map)
+          IronCard(
+            padding: const EdgeInsets.all(18),
+            child: SelectableText(
+              result.advice,
+              style: textTheme.bodyLarge?.copyWith(height: 1.55),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -636,14 +684,14 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
     final text = _messageController.text;
     if (text.trim().isEmpty || ref.read(coachChatProvider).isSending) return;
 
-    SoundService.instance.playMessage();
+    SoundService.instance.play(IronSound.send);
     final future = ref
         .read(coachChatProvider.notifier)
         .sendMessage(text, lang: widget.strings.langCode);
     _scrollToBottom();
     final sent = await future;
     if (sent && mounted) {
-      SoundService.instance.playMessage();
+      SoundService.instance.play(IronSound.message);
       _messageController.clear();
       setState(() {});
       _scrollToBottom();

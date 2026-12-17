@@ -134,6 +134,66 @@ void main() {
     ApiConfig.setBaseUrlOverride(null);
   });
 
+  testWidgets('Weekly plan uses a fresh preview with one-request consent', (tester) async {
+    final adapter = _FakeAdapter((options) async {
+      switch (options.path) {
+        case '/auth/me':
+          return _json(_authUserJson());
+        case '/meals':
+          return _json(_emptyDayMealsJson());
+        case '/workouts':
+        case '/stats/activity':
+          return _json([]);
+        case '/intelligence/nutrition/initial-estimate':
+          expect(options.data['age'], 25);
+          expect(options.data['weight_kg'], 82);
+          expect(options.data['activity_level'], isNull);
+          final preview = _json({
+            'status': 'initial_estimate',
+            'rule_code': 'NASEM_2023_ADULT_EER',
+            'estimated_maintenance_kcal_per_day': 2300,
+            'model_rmse_kcal_per_day': 339,
+          });
+          preview.headers['x-ironcoach-nutrition-preview'] = ['signed-preview'];
+          return preview;
+        case '/advice':
+          expect(options.headers['X-IronCoach-Account'], 1);
+          return _json({
+            'summary': {'expert_plan': {'mode': 'ai'}},
+            'advice': 'Your verified plan',
+            'is_mock': false,
+          });
+        default:
+          return _json({}, statusCode: 404);
+      }
+    });
+    await _pumpAuthenticatedApp(tester, adapter: adapter);
+    await tester.tap(findNavTab('AI Coach'));
+    await pumpApp(tester);
+    await tester.tap(find.text('Calculate nutrition and include it'));
+    await pumpApp(tester);
+    await tester.tap(find.text('Get estimate'));
+    await pumpApp(tester);
+    final send = find.widgetWithText(FilledButton, 'Create combined plan');
+    expect(tester.widget<FilledButton>(send).onPressed, isNull);
+    expect(adapter.calls.where((c) => c.path == '/advice'), isEmpty);
+    final consent = find.byType(CheckboxListTile).last;
+    await tester.ensureVisible(consent);
+    await tester.tap(consent);
+    await pumpApp(tester);
+    await tester.ensureVisible(send);
+    await tester.tap(send);
+    await pumpApp(tester);
+    expect(adapter.calls.lastWhere((c) => c.path == '/advice').data, {
+      'mode': 'weekly', 'nutrition_receipt': 'signed-preview', 'consent': true,
+    });
+    expect(find.text('Your verified plan'), findsOneWidget);
+    expect(find.textContaining('expert_plan'), findsNothing);
+    await tester.tap(find.text('Refresh Advice'));
+    await pumpApp(tester);
+    expect(adapter.calls.lastWhere((c) => c.path == '/advice').data, {'mode': 'weekly'});
+  });
+
   testWidgets('Coach chat renders streamed text before the reply completes', (
     tester,
   ) async {

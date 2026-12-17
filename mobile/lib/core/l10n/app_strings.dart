@@ -908,8 +908,22 @@ class AppStrings {
   String get personalAdviceTitle =>
       _pick(ar: 'التوصية الشخصية الأسبوعية', en: 'Personal Coaching Advice');
   String get personalAdviceDescription => _pick(
-    ar: 'تحليل لآخر ١٤ يوماً من التمارين والوجبات لتوجيه أسبوعك القادم.',
-    en: 'Analyzes your last 14 days of training and nutrition to guide your next week.',
+    ar: 'يراجع ATES سجلّك باستخدام آخر إعداداتك لما يصل إلى ٣ تمارين. لإضافة التغذية، احسب تقديراً جديداً مع ANES.',
+    en: 'ATES reviews your logs using the latest targets for up to 3 exercises. For nutrition, add a fresh ANES estimate.',
+  );
+  String get includeNutritionPlan => _pick(
+    ar: 'احسب التغذية وأضفها للتوصية',
+    en: 'Calculate nutrition and include it',
+  );
+  String get planConsent => _pick(
+    ar: 'أوافق لهذه المرة على مشاركة تقدير الحفاظ ونطاقات المغذيات المتاحة مع مزوّد الذكاء الاصطناعي الخارجي لترتيب خطوات الأسبوع مع نتائج التدريب. قد يحتفظ المزوّد بالنتائج. لن تُرسل إجابات الأهلية أو سجلّات الوجبات.',
+    en: 'For this request, I agree to share my maintenance estimate and available nutrient ranges with the external AI provider to plan my week alongside training results. The provider may retain results. Screening answers and meal logs stay private.',
+  );
+  String get combinedPlan =>
+      _pick(ar: 'أنشئ توصية التدريب والتغذية', en: 'Create combined plan');
+  String get rulesOnlyPlan => _pick(
+    ar: 'النتائج من الأنظمة الخبيرة. لم يتوفر ترتيب المدرب الذكي للخطوات.',
+    en: 'Expert system results are shown. AI prioritisation was unavailable.',
   );
   String get generateAdviceButton =>
       _pick(ar: 'احصل على التوصية', en: 'Get Advice');
@@ -1058,10 +1072,13 @@ class AppStrings {
   );
   String get serverUrlLabel =>
       _pick(ar: 'عنوان الخادم (Base URL)', en: 'Server Base URL');
-  String get serverUrlHint => 'http://10.0.2.2:8000';
+  String get serverUrlHint => 'http://127.0.0.1:8000';
+  String get usbPhone => _pick(ar: 'هاتف عبر USB', en: 'USB phone');
+  String get androidEmulator =>
+      _pick(ar: 'محاكي أندرويد', en: 'Android emulator');
   String get serverUrlHelper => _pick(
-    ar: 'مثال: 10.0.2.2 لمحاكي أندرويد أو عنوان IP المحلي لهاتفك.',
-    en: 'Use 10.0.2.2 for Android emulator or your PC LAN IP on a phone.',
+    ar: 'استخدم 127.0.0.1 مع تحويل المنفذ عبر USB، أو 10.0.2.2 للمحاكي، أو عنوان الكمبيوتر المحلي عبر Wi-Fi.',
+    en: 'Use 127.0.0.1 with USB port forwarding, 10.0.2.2 on the emulator, or your computer’s LAN IP over Wi-Fi.',
   );
   String get applyUrl => _pick(ar: 'حفظ العنوان', en: 'Apply URL');
   String get resetUrl => _pick(ar: 'استعادة الافتراضي', en: 'Reset Default');
@@ -1132,14 +1149,21 @@ class AppStrings {
     ar: 'أصوات النقرات والمسطرة والتنبيهات داخل التطبيق',
     en: 'UI taps, ruler ticks, timer & workout chimes',
   );
+  String get typingSoundLabel => _pick(ar: 'صوت الكتابة', en: 'Typing sound');
+  String get typingSoundSubtitle => _pick(
+    ar: 'نقرة خفيفة في حقول البريد الإلكتروني وكلمة المرور فقط',
+    en: 'Soft clicks in email and password fields only',
+  );
   String get settingsRestTimerSection =>
       _pick(ar: 'تنبيهات مؤقت الراحة', en: 'Rest Timer Alerts');
   String get restVibrationLabel =>
       _pick(ar: 'الاهتزاز عند الانتهاء', en: 'Vibration on Finish');
   String get restFlashLabel =>
       _pick(ar: 'وميض الشاشة عند الانتهاء', en: 'Screen Flash on Finish');
-  String get restSoundCueLabel =>
-      _pick(ar: 'صوت تنبيه خفيف', en: 'Subtle Sound Cue');
+  String get restSoundCueLabel => _pick(
+    ar: 'صوت العدّ التنازلي وانتهاء الراحة',
+    en: 'Countdown and finish sounds',
+  );
   String get settingsStreakFreezeSection =>
       _pick(ar: 'حماية السلسلة', en: 'Streak protection');
   String get streakFreezeEnableLabel =>
@@ -1681,8 +1705,8 @@ class AppStrings {
     (
       heading: _pick(ar: 'المدرب الذكي', en: 'AI coach'),
       body: _pick(
-        ar: 'عند طلب نصيحة أو محادثة، قد نرسل إلى Gemini ملخص التدريب وسؤالك وسياق المحادثة والتوصية المختارة. يستبعد الملخص اسمك وبريدك. تتطلب مناقشة تقدير غذائي موافقة منفصلة لمشاركة النتيجة والسؤال والسياق المحدد. قد تستخدم Google المدخلات والردود لتحسين خدماتها المجانية وقد يراجعها أشخاص. استخدم بيانات محاكاة ولا ترسل معلومات شخصية أو صحية حساسة.',
-        en: 'Advice and chat may send a training summary, your message, prior context and the selected recommendation to Gemini. The summary excludes your name and email. Discussing a nutrition estimate requires separate consent to share that result, question and limited context. Google may use inputs and responses to improve its free services and human reviewers may see them. Use simulated data and avoid personal or sensitive health information.',
+        ar: 'عند طلب نصيحة أو محادثة، قد نرسل إلى Gemini ملخص التدريب وسؤالك وسياق المحادثة والتوصية المختارة. يستبعد الملخص اسمك وبريدك. تتطلب إضافة تقدير غذائي إلى التوصية الأسبوعية أو مناقشته موافقة منفصلة لمشاركة النتيجة والسؤال والسياق المحدد. قد تستخدم Google المدخلات والردود لتحسين خدماتها المجانية وقد يراجعها أشخاص. استخدم بيانات محاكاة ولا ترسل معلومات شخصية أو صحية حساسة.',
+        en: 'Advice and chat may send a training summary, your message, prior context and the selected recommendation to Gemini. The summary excludes your name and email. Including a nutrition estimate in weekly advice or discussing it requires separate consent to share the result and applicable context. Google may use inputs and responses to improve its free services and human reviewers may see them. Use simulated data and avoid personal or sensitive health information.',
       ),
     ),
     (

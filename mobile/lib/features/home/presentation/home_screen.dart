@@ -11,6 +11,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/guest_auth_gate.dart';
 import '../../../core/widgets/iron_button.dart';
+import '../../../core/widgets/iron_logo.dart';
 import '../../../core/widgets/iron_card.dart';
 import '../../../core/widgets/iron_error_banner.dart';
 import '../../../core/widgets/iron_loader.dart';
@@ -348,13 +349,21 @@ class _HomeHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                isGuest
-                    ? strings.guestGreeting
-                    : strings.welcomeBackUser(displayName),
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+              Row(
+                children: [
+                  const IronLogo(size: 32, showGlow: false),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      isGuest
+                          ? strings.guestGreeting
+                          : strings.welcomeBackUser(displayName),
+                      style: textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
               if (isGuest)

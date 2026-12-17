@@ -74,22 +74,25 @@ class CoachAdviceNotifier extends Notifier<CoachAdviceState> {
     return const CoachAdviceState();
   }
 
-  Future<void> generateAdvice({required String lang}) async {
-    if (ref.read(authProvider).isGuest) return;
+  Future<void> generateAdvice({
+    required String lang,
+    String? nutritionReceipt,
+  }) async {
+    final auth = ref.read(authProvider);
+    final accountId = auth.user?.id;
+    if (auth.isGuest || accountId == null) return;
     if (state.isLoading) return;
     final request = _request = CancelToken();
-    state = state.copyWith(isLoading: true, clearError: true);
+    state = const CoachAdviceState(isLoading: true);
     try {
       final result = await ref
           .read(aiCoachRepositoryProvider)
           .getAdvice(
+            accountId: accountId,
+            nutritionReceipt: nutritionReceipt,
             lang: lang,
             cancelToken: request,
-            onDelta: (text) {
-              if (!request.isCancelled) {
-                state = state.copyWith(partialReply: state.partialReply + text);
-              }
-            },
+            // The weekly plan is assembled only after validating the complete AI selection.
           );
       if (request.isCancelled) return;
       state = CoachAdviceState(result: result, isLoading: false);

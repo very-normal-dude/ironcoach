@@ -114,6 +114,7 @@ class WorkoutSummaryScreen extends ConsumerStatefulWidget {
 }
 
 class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
+  bool _playedSummary = false;
   final Map<int, ExerciseDetail> _resolvedDetails = <int, ExerciseDetail>{};
 
   @override
@@ -130,8 +131,6 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      HapticFeedback.heavyImpact();
-      SoundService.instance.playSuccess();
       unawaited(_enrichExerciseDetails());
     });
   }
@@ -667,6 +666,16 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
 
     final analysis = _computeAnalysis(strings, settings);
     final prs = analysis.prs;
+    if (!_playedSummary) {
+      _playedSummary = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        HapticFeedback.heavyImpact();
+        SoundService.instance.play(
+          prs.isEmpty ? IronSound.workout : IronSound.record,
+        );
+      });
+    }
     final exerciseItems = analysis.exerciseItems;
     final workedMuscles = _computeWorkedMuscles(
       exerciseItems.map((e) => e.exerciseId).toList(growable: false),

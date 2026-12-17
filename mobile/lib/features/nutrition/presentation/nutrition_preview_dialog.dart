@@ -12,7 +12,13 @@ import '../../../data/repositories/nutrition_preview_repository.dart';
 import '../../auth/application/auth_provider.dart';
 
 class NutritionPreviewDialog extends ConsumerStatefulWidget {
-  const NutritionPreviewDialog({super.key, required this.userId});
+  const NutritionPreviewDialog({
+    super.key,
+    required this.userId,
+    this.forWeeklyPlan = false,
+  });
+
+  final bool forWeeklyPlan;
 
   final int userId;
 
@@ -53,6 +59,19 @@ class _NutritionPreviewDialogState
   bool _saved = false;
   bool _saveFailed = false;
   bool _expired = false;
+  bool _shareOnce = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final profile = ref.read(authProvider).user;
+    if (!widget.forWeeklyPlan || profile == null || profile.id != widget.userId) {
+      return;
+    }
+    _age.text = profile.age?.toString() ?? '';
+    _height.text = profile.heightCm?.toString() ?? '';
+    _weight.text = profile.weightKg?.toString() ?? '';
+  }
 
   @override
   void dispose() {
@@ -81,6 +100,7 @@ class _NutritionPreviewDialogState
     setState(() {
       update();
       _result = null;
+      _shareOnce = false;
       _saved = _saveFailed = _expired = false;
       _error = null;
     });
@@ -124,6 +144,7 @@ class _NutritionPreviewDialogState
     setState(() {
       _loading = true;
       _result = null;
+      _shareOnce = false;
       _saved = _saveFailed = _expired = false;
       _error = null;
     });
@@ -421,7 +442,28 @@ class _NutritionPreviewDialogState
               ],
               if (feedback != null)
                 Semantics(liveRegion: true, child: Text(feedback)),
-              if (_result?.receipt != null && !_expired)
+              if (widget.forWeeklyPlan && _result?.receipt != null) ...[
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(
+                    strings.planConsent,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  value: _shareOnce,
+                  onChanged: (value) =>
+                      setState(() => _shareOnce = value == true),
+                ),
+                FilledButton(
+                  onPressed: !_shareOnce || _loading
+                      ? null
+                      : () => Navigator.of(context).pop(_result!.receipt),
+                  child: Text(strings.combinedPlan),
+                ),
+              ],
+              if (!widget.forWeeklyPlan &&
+                  _result?.receipt != null &&
+                  !_expired)
                 TextButton.icon(
                   icon: const Icon(Icons.bookmark_outline),
                   onPressed: _loading || _saved ? null : _save,

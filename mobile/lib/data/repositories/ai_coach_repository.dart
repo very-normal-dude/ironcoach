@@ -26,6 +26,8 @@ class AiCoachRepository {
 
   /// Requests weekly coaching advice (`POST /advice?lang=ar|en`).
   Future<AdviceResult> getAdvice({
+    int? accountId,
+    String? nutritionReceipt,
     String lang = 'en',
     void Function(String)? onDelta,
     CancelToken? cancelToken,
@@ -34,6 +36,14 @@ class AiCoachRepository {
     final data = await _postAi(
       '/advice',
       lang: normalizedLang,
+      headers: accountId == null ? null : {'X-IronCoach-Account': accountId},
+      data: {
+        'mode': 'weekly',
+        if (nutritionReceipt != null) ...{
+          'nutrition_receipt': nutritionReceipt,
+          'consent': true,
+        },
+      },
       onDelta: onDelta,
       cancelToken: cancelToken,
     );
@@ -248,8 +258,6 @@ class AiCoachRepository {
         message: 'The AI response was interrupted.',
         isNetworkError: true,
       );
-    } finally {
-      body.close();
     }
     throw const ApiException(
       message: 'The AI response was interrupted.',

@@ -228,6 +228,7 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
       children: [
         IronTextField(
           controller: _email,
+          inputFormatters: const [CredentialClick()],
           label: strings.emailLabel,
           hint: strings.emailHint,
           enabled: !_busy,
@@ -274,6 +275,7 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
           const SizedBox(height: 10),
           IronTextField(
             controller: _password,
+            inputFormatters: const [CredentialClick()],
             label: strings.resetNewPassword,
             enabled: !_busy,
             obscureText: true,
@@ -293,6 +295,7 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
           const SizedBox(height: 12),
           IronTextField(
             controller: _confirmation,
+            inputFormatters: const [CredentialClick()],
             label: strings.resetConfirmPassword,
             enabled: !_busy,
             obscureText: true,

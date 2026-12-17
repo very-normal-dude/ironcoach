@@ -9,6 +9,7 @@ import 'core/l10n/locale_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/services/sound_service.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/launch_intro.dart';
 import 'data/repositories/local_settings_repository.dart';
 import 'features/home/presentation/home_walkthrough_overlay.dart';
 
@@ -19,18 +20,22 @@ Future<void> main() async {
   final initialSettings = LocalSettingsRepository(prefs: prefs).loadSync();
   SoundService.instance.initFromPrefs(prefs);
   if (initialSettings != null) {
-    SoundService.instance.syncEnabled(initialSettings.soundEffectsEnabled);
+    SoundService.instance.syncEnabled(
+      initialSettings.soundEffectsEnabled,
+      typing: initialSettings.typingSoundEnabled,
+    );
   }
   runApp(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-      child: const IronCoachApp(),
+      child: const IronCoachApp(showIntro: true),
     ),
   );
 }
 
 class IronCoachApp extends ConsumerWidget {
-  const IronCoachApp({super.key});
+  const IronCoachApp({super.key, this.showIntro = false});
+  final bool showIntro;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,6 +61,7 @@ class IronCoachApp extends ConsumerWidget {
           children: [
             ?child,
             const AppWalkthroughOverlay(),
+            if (showIntro) const LaunchIntro(),
           ],
         );
       },

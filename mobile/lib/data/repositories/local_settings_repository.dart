@@ -54,6 +54,7 @@ class AppSettings {
     this.restVibrationEnabled = true,
     this.restFlashEnabled = true,
     this.restSoundCueEnabled = true,
+    this.typingSoundEnabled = true,
     this.soundEffectsEnabled = true,
     this.defaultFreezeDays = 1,
   });
@@ -65,6 +66,7 @@ class AppSettings {
   final bool restVibrationEnabled;
   final bool restFlashEnabled;
   final bool restSoundCueEnabled;
+  final bool typingSoundEnabled;
   final bool soundEffectsEnabled;
   // Carry over the old device-wide duration until each account picks its own.
   final int defaultFreezeDays;
@@ -79,6 +81,7 @@ class AppSettings {
     bool? restVibrationEnabled,
     bool? restFlashEnabled,
     bool? restSoundCueEnabled,
+    bool? typingSoundEnabled,
     bool? soundEffectsEnabled,
   }) {
     return AppSettings(
@@ -89,6 +92,7 @@ class AppSettings {
       restVibrationEnabled: restVibrationEnabled ?? this.restVibrationEnabled,
       restFlashEnabled: restFlashEnabled ?? this.restFlashEnabled,
       restSoundCueEnabled: restSoundCueEnabled ?? this.restSoundCueEnabled,
+      typingSoundEnabled: typingSoundEnabled ?? this.typingSoundEnabled,
       soundEffectsEnabled: soundEffectsEnabled ?? this.soundEffectsEnabled,
       defaultFreezeDays: defaultFreezeDays,
     );
@@ -165,6 +169,7 @@ class AppSettings {
       restVibrationEnabled: (json['rest_vibration_enabled'] as bool?) ?? true,
       restFlashEnabled: (json['rest_flash_enabled'] as bool?) ?? true,
       restSoundCueEnabled: (json['rest_sound_cue_enabled'] as bool?) ?? true,
+      typingSoundEnabled: (json['typing_sound_enabled'] as bool?) ?? true,
       soundEffectsEnabled: (json['sound_effects_enabled'] as bool?) ?? true,
       defaultFreezeDays: days is int
           ? days.clamp(1, StreakFreeze.maxDays)
@@ -183,6 +188,7 @@ class AppSettings {
       'rest_vibration_enabled': restVibrationEnabled,
       'rest_flash_enabled': restFlashEnabled,
       'rest_sound_cue_enabled': restSoundCueEnabled,
+      'typing_sound_enabled': typingSoundEnabled,
       'sound_effects_enabled': soundEffectsEnabled,
       'default_freeze_days': defaultFreezeDays,
     };

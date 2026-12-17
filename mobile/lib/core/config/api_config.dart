@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// Automatically targets:
 /// - `http://127.0.0.1:8000` when running on Web / Chrome (`kIsWeb`).
-/// - `http://10.0.2.2:8000` when running on the Android emulator.
+/// - Android uses adb reverse by default. Select the emulator from sign-in.
 /// - `http://127.0.0.1:8000` on desktop / iOS simulator fallbacks.
 ///
 /// Supports overriding at build time via `--dart-define=API_BASE_URL=...`
@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 /// devices on the same Wi-Fi network.
 abstract final class ApiConfig {
   static const String webBaseUrl = 'http://127.0.0.1:8000';
+  static const String androidUsbBaseUrl = 'http://127.0.0.1:8000';
   static const String androidEmulatorBaseUrl = 'http://10.0.2.2:8000';
   static const String defaultPort = '8000';
 
@@ -77,7 +78,7 @@ abstract final class ApiConfig {
 
     final platform = platformOverride ?? defaultTargetPlatform;
     if (platform == TargetPlatform.android) {
-      return androidEmulatorBaseUrl;
+      return androidUsbBaseUrl;
     }
 
     return webBaseUrl;

@@ -768,6 +768,18 @@ void main() {
     await pumpApp(tester);
     expect(find.byType(LoginScreen).hitTestable(), findsOneWidget);
     final strings = AppStrings.forLocale(const Locale('ar'));
+    final usb = find.text(strings.usbPhone);
+    await tester.ensureVisible(usb);
+    await tester.tap(usb);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(strings.androidEmulator));
+    await tester.pumpAndSettle();
+    expect(container.read(apiBaseUrlProvider), 'http://10.0.2.2:8000');
+    await tester.tap(find.text(strings.androidEmulator));
+    await tester.pumpAndSettle();
+    await tester.tap(usb);
+    await tester.pumpAndSettle();
+    expect(container.read(apiBaseUrlProvider), 'http://127.0.0.1:8000');
     final forgot = find.text(strings.forgotPasswordButton);
     await tester.ensureVisible(forgot);
     await tester.tap(forgot);

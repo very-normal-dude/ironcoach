@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/config/api_base_url_provider.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/services/sound_service.dart';
 import '../../../data/models/user.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/repositories/local_active_workout_repository.dart';
@@ -212,6 +213,7 @@ class AuthNotifier extends Notifier<AuthState> {
           .triggerAfterSignIn(userScope: user.email);
     }
     if (revision != _serverRevision) return;
+    SoundService.instance.play(IronSound.login);
     state = AuthState(
       status: needsOnboardingFor(user)
           ? AuthStatus.needsOnboarding

@@ -825,8 +825,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             variant: IronButtonVariant.secondary,
                             expanded: true,
                             isLoading: _isSwitchingAccount,
-                            onPressed:
-                                (_isSavingProfile || _isLoggingOut)
+                            onPressed: (_isSavingProfile || _isLoggingOut)
                                 ? null
                                 : () => _switchAccount(strings),
                           ),
@@ -847,8 +846,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             variant: IronButtonVariant.danger,
                             expanded: true,
                             isLoading: _isLoggingOut,
-                            onPressed:
-                                (_isSavingProfile || _isSwitchingAccount)
+                            onPressed: (_isSavingProfile || _isSwitchingAccount)
                                 ? null
                                 : () => _signOut(strings),
                           ),

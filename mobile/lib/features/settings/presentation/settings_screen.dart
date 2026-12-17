@@ -423,13 +423,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       horizontal: 18,
                       vertical: 8,
                     ),
-                    child: _SettingsSwitchRow(
-                      icon: Icons.graphic_eq_rounded,
-                      label: strings.soundEffectsLabel,
-                      subtitle: strings.soundEffectsSubtitle,
-                      value: settings.soundEffectsEnabled,
-                      onChanged: (enabled) =>
-                          notifier.setSoundEffectsEnabled(enabled),
+                    child: Column(
+                      children: [
+                        _SettingsSwitchRow(
+                          icon: Icons.graphic_eq_rounded,
+                          label: strings.soundEffectsLabel,
+                          subtitle: strings.soundEffectsSubtitle,
+                          value: settings.soundEffectsEnabled,
+                          onChanged: (enabled) =>
+                              notifier.setSoundEffectsEnabled(enabled),
+                        ),
+                        const Divider(),
+                        _SettingsSwitchRow(
+                          icon: Icons.keyboard_outlined,
+                          label: strings.typingSoundLabel,
+                          subtitle: strings.typingSoundSubtitle,
+                          value:
+                              settings.soundEffectsEnabled &&
+                              settings.typingSoundEnabled,
+                          onChanged: settings.soundEffectsEnabled
+                              ? notifier.setTypingSoundEnabled
+                              : null,
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -1008,7 +1024,7 @@ class _SettingsSwitchRow extends StatelessWidget {
   final String label;
   final String? subtitle;
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
