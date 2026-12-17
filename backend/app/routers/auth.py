@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app import models, schemas
@@ -122,6 +122,41 @@ def confirm_password_reset(
         db, data.email.lower(), ip, code, password
     ):
         raise HTTPException(status_code=400, detail="Invalid or expired reset code")
+
+
+@reset_router.post("/change-password", response_model=schemas.Token, responses={
+    400: {"description": "Incorrect current password"},
+    409: {"description": "Password unchanged"},
+})
+def change_password(
+    data: schemas.PasswordChange,
+    user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Replace the password and return a fresh token, revoking all old tokens."""
+    current = data.current_password.get_secret_value()
+    password = data.new_password.get_secret_value()
+    if len(password.encode("utf-8")) > 72:
+        raise HTTPException(status_code=422, detail="Invalid new password")
+    if not verify_password(current, user.password_hash):
+        raise HTTPException(status_code=400, detail="Incorrect current password")
+    if current == password:
+        raise HTTPException(status_code=409, detail="Choose a different password")
+
+    user_id, version = user.id, user.auth_version
+    new_hash = hash_password(password)
+    challenge = models.PasswordResetCode
+    db.execute(delete(challenge).where(challenge.user_id == user_id))
+    changed = db.execute(
+        update(models.User)
+        .where(models.User.id == user_id, models.User.auth_version == version)
+        .values(password_hash=new_hash, auth_version=version + 1)
+    )
+    if changed.rowcount != 1:
+        db.rollback()
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    db.commit()
+    return schemas.Token(access_token=create_access_token(user_id, version + 1))
 
 
 router.include_router(reset_router)

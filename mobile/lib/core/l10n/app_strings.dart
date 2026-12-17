@@ -1640,6 +1640,26 @@ class AppStrings {
   String get resetResend => _pick(ar: 'إعادة إرسال الرمز', en: 'Resend code');
   String resetResendWait(int seconds) =>
       _pick(ar: 'إعادة الإرسال بعد $seconds ث', en: 'Resend in ${seconds}s');
+  String get changePassword =>
+      _pick(ar: 'تغيير كلمة المرور', en: 'Change password');
+  String get currentPassword =>
+      _pick(ar: 'كلمة المرور الحالية', en: 'Current password');
+  String get confirmNewPassword =>
+      _pick(ar: 'تأكيد كلمة المرور الجديدة', en: 'Confirm new password');
+  String get incorrectPassword => _pick(
+    ar: 'كلمة المرور الحالية غير صحيحة. حاول مجدداً.',
+    en: 'Incorrect current password. Try again.',
+  );
+  String get differentPassword => _pick(
+    ar: 'اختر كلمة مرور مختلفة عن الحالية.',
+    en: 'Choose a different password.',
+  );
+  String get passwordChanged =>
+      _pick(ar: 'تم تغيير كلمة المرور.', en: 'Password changed.');
+  String get otherSessions => _pick(
+    ar: 'بعد التغيير، سيُسجّل خروجك من الأجهزة الأخرى.',
+    en: 'Changing your password signs you out on other devices.',
+  );
   String get resetNewPassword =>
       _pick(ar: 'كلمة المرور الجديدة', en: 'New password');
   String get resetConfirmPassword =>

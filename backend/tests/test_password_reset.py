@@ -47,6 +47,30 @@ def confirm(client, code, **changes):
     return client.post(CONFIRM, json={"email": EMAIL, "code": code, "new_password": PASSWORD} | changes)
 
 
+def test_change_password(recovery):
+    client, sent, _, _ = recovery
+    path = "/auth/change-password"
+    token = login(client, "old-password").json()["access_token"]
+    auth = {"Authorization": f"Bearer {token}"}
+    body = {"current_password": "old-password", "new_password": PASSWORD}
+    assert client.post(path, json=body).status_code == 401
+    assert client.post(path, headers=auth, json=body | {"current_password": "wrong"}).status_code == 400
+    for password, status in [("old-password", 409), ("x7!q", 422), ("a"*65, 422), ("ب"*37, 422)]:
+        response = client.post(path, headers=auth, json=body | {"new_password": password})
+        assert response.status_code == status
+        assert password not in response.text
+
+    client.post(REQUEST, json={"email": EMAIL})
+    result = client.post(path, headers=auth, json=body)
+    assert result.status_code == 200
+    fresh = result.json()["access_token"]
+    assert client.get("/auth/me", headers={"Authorization": f"Bearer {fresh}"}).status_code == 200
+    assert client.get("/auth/me", headers=auth).status_code == 401
+    assert confirm(client, sent[0][1]).status_code == 400
+    assert login(client, "old-password").status_code == 401
+    assert login(client, PASSWORD).status_code == 200
+
+
 def test_generic_request_and_single_use_session_revocation(recovery):
     client, sent, _, sessions = recovery
     old_token = login(client, "old-password").json()["access_token"]

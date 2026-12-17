@@ -39,6 +39,11 @@ class UserCreate(BaseModel):
     display_name: DisplayName = None
 
 
+class PasswordChange(BaseModel):
+    current_password: SecretStr
+    new_password: SecretStr = Field(min_length=8, max_length=64)
+
+
 class PasswordResetRequest(BaseModel):
     email: EmailStr
 

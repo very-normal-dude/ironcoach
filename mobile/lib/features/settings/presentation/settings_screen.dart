@@ -20,6 +20,7 @@ import '../../../data/repositories/local_settings_repository.dart';
 import '../../auth/application/auth_provider.dart';
 import '../../home/application/home_tour_provider.dart';
 import '../application/settings_provider.dart';
+import 'change_password_screen.dart';
 
 /// Dedicated Settings screen (`/settings`) backed by [LocalSettingsRepository].
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -762,6 +763,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          IronButton(
+                            label: strings.changePassword,
+                            icon: Icons.lock_outline,
+                            variant: IronButtonVariant.secondary,
+                            expanded: true,
+                            onPressed:
+                                (_isSigningOut ||
+                                    _isDeletingAccount ||
+                                    _isSwitchingAccount)
+                                ? null
+                                : () async {
+                                    final changed = await Navigator.of(context)
+                                        .push<bool>(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                const ChangePasswordScreen(),
+                                          ),
+                                        );
+                                    if (changed == true && context.mounted) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            strings.passwordChanged,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  },
+                          ),
+                          const SizedBox(height: 14),
+                          const Divider(),
+                          const SizedBox(height: 14),
                           Text(
                             strings.switchAccountSubtitle,
                             style: textTheme.bodySmall?.copyWith(

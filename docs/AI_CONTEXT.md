@@ -124,6 +124,8 @@ Rules the app can rely on:
 
 ## 8. Status
 
+- Signed-in users can change their password from Settings via `POST /auth/change-password`.
+
 - Personal advice now posts mode=weekly to /advice. It recomputes ATES for up to three exercises using the latest non-rejected targets per exercise (no fallback to older targets on rejection). A fresh ANES preview can be added from Coach using a signed nutrition_receipt and explicit consent per request. No automatic history writes. The mobile app uses the complete validated plan.
 - The glass tap replaces only tap.wav. Sound triggers and settings stay unchanged.
 - Flutter Home prioritizes starting or resuming a session, nutrition and compact expandable coach advice. Shared loading placeholders, empty messages and Arabic numeric input are available.
@@ -189,6 +191,8 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-17 — Flutter checks confirmation locally and sends only `current_password` and `new_password`. The API rejects reuse, invalidates reset codes and old tokens, and returns a replacement token for this device.
 
 - 2026-12-17: Weekly mode keeps expert results authoritative. The AI selects priorities from eligible actions. Invalid responses, provider failure or quota exhaustion fall back to local rules. Only derived estimates and ranges can accompany training decisions after consent. No screening answers, raw logs or receipts go to the provider. Legacy requests without a body are unchanged.
 - 2026-12-17: Keep detailed coach actions expandable on Home. Normalize Arabic and Persian digits before numeric filters and share UI metrics and higher contrast secondary text.

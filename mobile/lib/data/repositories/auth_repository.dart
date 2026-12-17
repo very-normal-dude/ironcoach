@@ -59,7 +59,18 @@ class AuthRepository {
       data: <String, dynamic>{'username': email.trim(), 'password': password},
       options: Options(contentType: Headers.formUrlEncodedContentType),
     );
-    final data = response.data;
+    return _saveToken(response.data);
+  }
+
+  Future<void> changePassword(String current, String password) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      '/auth/change-password',
+      data: {'current_password': current, 'new_password': password},
+    );
+    await _saveToken(response.data);
+  }
+
+  Future<AuthToken> _saveToken(Map<String, dynamic>? data) async {
     if (data == null) {
       throw const ApiException(message: 'Empty server response');
     }
