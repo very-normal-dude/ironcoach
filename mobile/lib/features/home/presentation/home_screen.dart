@@ -833,7 +833,7 @@ class _GoalProgressCard extends StatelessWidget {
                   value: targets == null
                       ? '${totals.proteinG.round()} ${strings.unitGram}'
                       : '${totals.proteinG.round()}/${targets.proteinTargetG} ${strings.unitGram}',
-                  accentColor: AppColors.electricBlue,
+                  accentColor: AppColors.kiwiLime,
                 ),
               ),
               const SizedBox(width: 8),
