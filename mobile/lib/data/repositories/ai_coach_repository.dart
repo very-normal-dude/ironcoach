@@ -94,6 +94,9 @@ class AiCoachRepository {
     int? recommendationId,
     bool save = false,
     int? conversationId,
+    bool sharePersonalContext = false,
+    String? experienceLevel,
+    String? nutritionReceipt,
     void Function(String)? onDelta,
     CancelToken? cancelToken,
   }) async {
@@ -131,6 +134,16 @@ class AiCoachRepository {
             .map((turn) => turn.toJson())
             .toList(growable: false),
       };
+    }
+
+    if (sharePersonalContext) {
+      payload['share_personal_context'] = true;
+      if (experienceLevel != null) {
+        payload['experience_level'] = experienceLevel;
+      }
+      if (nutritionReceipt != null) {
+        payload['nutrition_receipt'] = nutritionReceipt;
+      }
     }
 
     final data = await _postAi(

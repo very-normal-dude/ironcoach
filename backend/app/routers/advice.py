@@ -94,7 +94,7 @@ class WeeklyRequest(BaseModel):
     @model_validator(mode="after")
     def check_consent(self):
         if self.consent != (self.nutrition_receipt is not None):
-            raise ValueError("Sharing a nutrition preview requires both a receipt and fresh consent")
+            raise ValueError("Sharing a nutrition preview requires both a receipt and explicit consent")
         return self
 
 

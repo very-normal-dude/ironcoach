@@ -10,7 +10,9 @@ from sqlalchemy.orm import Session
 from app import models, schemas
 from app.database import get_db
 from app.deps import get_current_user, require_adult
-from app.services import ai_limits, ai_stream, coach, llm
+from app.services import ai_limits, ai_stream, coach, llm, weekly_plan
+from app.services.personal_coach import build_personal_context
+from app.routers.intelligence import weekly_progressions
 from app.routers.nutrition_history import Account, Database
 from app.routers.nutrition_recommendations import owned_record
 from app.services.intelligence.nutrition_explanation import explanation_prompt
@@ -162,11 +164,22 @@ def chat(
             }
         }
 
+    fresh_nutrition = None
+    if data.nutrition_receipt is not None:
+        if not data.share_personal_context or summary is not None:
+            raise HTTPException(422, "Sharing a nutrition preview requires consent in a general coach chat")
+        fresh_nutrition = weekly_plan.nutrition_for_request(db, user, data.nutrition_receipt)
+
     is_mock = not llm.is_configured()
     if is_mock:
         reply = mock_reply(data.message, lang)
     else:
-        messages = chat_messages(data.message, history, lang, summary, user, db)
+        messages = chat_messages(
+            data.message, history, lang, summary, user, db,
+            share_personal_context=data.share_personal_context,
+            experience_level=data.experience_level,
+            fresh_nutrition=fresh_nutrition,
+        )
         if stream:
             bind = db.get_bind()
             db.rollback()
@@ -226,9 +239,27 @@ def chat_messages(
     summary: dict | None,
     user: models.User,
     db: Session,
+    *,
+    share_personal_context: bool = False,
+    experience_level: str | None = None,
+    fresh_nutrition=None,
 ) -> list[dict[str, str]]:
     if summary is None:
-        prompt = coach.system_prompt(lang, coach.build_user_summary(user, db))
+        current = coach.build_user_summary(user, db, closed_dates=share_personal_context)
+        if share_personal_context:
+            current["personal_context"] = build_personal_context(db, user, experience_level)
+            current["personal_context"]["current_ates_assessments"] = weekly_progressions(db, user, lang)
+            if fresh_nutrition is not None:
+                current["personal_context"]["nutrition"]["fresh_anes"] = {
+                    "source": fresh_nutrition.source,
+                    "estimated_maintenance_kcal_per_day": (
+                        fresh_nutrition.adaptive_kcal if fresh_nutrition.source == "adaptive"
+                        else fresh_nutrition.initial_kcal
+                    ),
+                    "ranges": fresh_nutrition.model_dump(mode="json", include={"ranges"})["ranges"],
+                    "uncertainty": fresh_nutrition.uncertainty,
+                }
+        prompt = coach.system_prompt(lang, current)
     else:
         prompt = coach.system_prompt(lang, summary)
         prompt += (

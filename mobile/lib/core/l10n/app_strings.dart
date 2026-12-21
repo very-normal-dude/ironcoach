@@ -905,19 +905,57 @@ class AppStrings {
   );
   String get coachTabAdvice => _pick(ar: 'التوصية', en: 'Advice');
   String get coachTabChat => _pick(ar: 'المحادثة', en: 'Chat');
+  String get chatPersonalContext => _pick(
+    ar: 'تخصيص الإجابات باستخدام بياناتي',
+    en: 'Personalize replies with my data',
+  );
+  String get chatPersonalContextDisclosure => _pick(
+    ar: 'عند التفعيل، أوافق على مشاركة العمر والطول والوزن والهدف والمستوى وملخصات التمارين والتغذية والماء والتقديرات المحفوظة مع مزوّد الذكاء الاصطناعي في المحادثات. قد يحتفظ بها. يمكنك الإيقاف في أي وقت. استخدم بيانات محاكاة.',
+    en: 'While enabled, share age, height, weight, goal, experience, training, nutrition, water and saved estimate summaries with the AI provider in chats. It may retain them. Turn off at any time. Use simulated data.',
+  );
+  String get chatCalculateNutrition => _pick(
+    ar: 'احسب سعرات الحفاظ لهذه المحادثة',
+    en: 'Calculate maintenance for this chat',
+  );
+  String get chatNutritionAttached => _pick(
+    ar: 'تم إرفاق تقدير التغذية لهذه الرسالة',
+    en: 'Nutrition estimate attached for this message',
+  );
+  String get chatNutritionConsent => _pick(
+    ar: 'أوافق على مشاركة تقدير الحفاظ ونطاقات المغذيات مع مزوّد الذكاء الاصطناعي لهذه الرسالة. قد يحتفظ بها.',
+    en: 'I agree to share this maintenance estimate and nutrient ranges with the AI provider for this message. It may retain them.',
+  );
+  String get chatAttachNutrition =>
+      _pick(ar: 'أرفق التقدير بالمحادثة', en: 'Attach estimate to chat');
   String get personalAdviceTitle =>
       _pick(ar: 'التوصية الشخصية الأسبوعية', en: 'Personal Coaching Advice');
   String get personalAdviceDescription => _pick(
-    ar: 'يراجع ATES سجلّك باستخدام آخر إعداداتك لما يصل إلى ٣ تمارين. لإضافة التغذية، احسب تقديراً جديداً مع ANES.',
-    en: 'ATES reviews your logs using the latest targets for up to 3 exercises. For nutrition, add a fresh ANES estimate.',
-  );
-  String get includeNutritionPlan => _pick(
-    ar: 'احسب التغذية وأضفها للتوصية',
-    en: 'Calculate nutrition and include it',
+    ar: 'يراجع المدرب سجلّ تمارينك ويحسب احتياجاتك الغذائية تلقائياً بعد إعداد التغذية.',
+    en: 'The coach reviews your training and automatically calculates nutrition needs after setup.',
   );
   String get planConsent => _pick(
-    ar: 'أوافق لهذه المرة على مشاركة تقدير الحفاظ ونطاقات المغذيات المتاحة مع مزوّد الذكاء الاصطناعي الخارجي لترتيب خطوات الأسبوع مع نتائج التدريب. قد يحتفظ المزوّد بالنتائج. لن تُرسل إجابات الأهلية أو سجلّات الوجبات.',
-    en: 'For this request, I agree to share my maintenance estimate and available nutrient ranges with the external AI provider to plan my week alongside training results. The provider may retain results. Screening answers and meal logs stay private.',
+    ar: 'أوافق على حفظ إعدادات الحساب على هذا الجهاز وإعادة حساب التغذية عند طلب التوصية. أوافق على مشاركة التقدير ونطاقات المغذيات المتاحة مع مزوّد الذكاء الاصطناعي، الذي قد يحتفظ بها. يمكنني إيقاف ذلك من الإعدادات. لن تُرسل إجابات الأهلية أو سجلّات الوجبات للمزوّد.',
+    en: 'I agree to save this setup on this device and recalculate nutrition when I request advice. I agree to share estimates and available nutrient ranges with the AI provider, which may retain them. I can disable this in Settings. Screening answers and meal logs stay private from the provider.',
+  );
+  String get weeklyNutritionSetup =>
+      _pick(ar: 'إعداد التغذية التلقائي', en: 'Automatic nutrition setup');
+  String get weeklyNutritionSetupIntro => _pick(
+    ar: 'أكمل بياناتك مرة واحدة لإضافة تقدير غذائي جديد عند كل طلب توصية. حدّث الإعداد من الإعدادات إذا تغيّر نشاطك أو وضعك الصحي.',
+    en: 'Complete your setup once to include a fresh nutrition estimate with each request. Update your setup in Settings if your activity or health changes.',
+  );
+  String get weeklyTrainingOnly =>
+      _pick(ar: 'التدريب فقط', en: 'Training only');
+  String get weeklyNutritionEnabled => _pick(
+    ar: 'يُحسب تقدير التغذية تلقائياً عند طلب التوصية.',
+    en: 'Nutrition is recalculated automatically when you request advice.',
+  );
+  String get weeklyNutritionDisabled => _pick(
+    ar: 'أكمل الإعداد لإضافة التغذية إلى توصياتك.',
+    en: 'Complete setup to include nutrition in your advice.',
+  );
+  String get weeklyNutritionDisable => _pick(
+    ar: 'إيقاف وإعادة إعداد التغذية',
+    en: 'Disable and reset nutrition setup',
   );
   String get combinedPlan =>
       _pick(ar: 'أنشئ توصية التدريب والتغذية', en: 'Create combined plan');
@@ -1725,8 +1763,8 @@ class AppStrings {
     (
       heading: _pick(ar: 'المدرب الذكي', en: 'AI coach'),
       body: _pick(
-        ar: 'عند طلب نصيحة أو محادثة، قد نرسل إلى Gemini ملخص التدريب وسؤالك وسياق المحادثة والتوصية المختارة. يستبعد الملخص اسمك وبريدك. تتطلب إضافة تقدير غذائي إلى التوصية الأسبوعية أو مناقشته موافقة منفصلة لمشاركة النتيجة والسؤال والسياق المحدد. قد تستخدم Google المدخلات والردود لتحسين خدماتها المجانية وقد يراجعها أشخاص. استخدم بيانات محاكاة ولا ترسل معلومات شخصية أو صحية حساسة.',
-        en: 'Advice and chat may send a training summary, your message, prior context and the selected recommendation to Gemini. The summary excludes your name and email. Including a nutrition estimate in weekly advice or discussing it requires separate consent to share the result and applicable context. Google may use inputs and responses to improve its free services and human reviewers may see them. Use simulated data and avoid personal or sensitive health information.',
+        ar: 'عند طلب نصيحة أو محادثة، قد نرسل إلى Gemini ملخص التدريب وسؤالك وسياق المحادثة والتوصية المختارة. عند تفعيل تخصيص الإجابات من الإعدادات، تشارك بموافقتك العمر والطول والوزن والهدف والمستوى وملخصات التمارين والتغذية والماء والتقديرات المحفوظة أثناء المحادثات. يتيح إعداد التغذية التلقائي إرسال تقدير حديث مع كل توصية أسبوعية بعد موافقتك. يمكنك إيقاف الخيارين من الإعدادات. تستبعد الملخصات اسمك وبريدك وإجابات الأهلية وسجلات الوجبات الفردية. يتطلب إرفاق تقدير غذائي حديث بالمحادثة موافقة منفصلة. قد تستخدم Google المدخلات والردود لتحسين خدماتها المجانية وقد يراجعها أشخاص. استخدم بيانات محاكاة ولا ترسل معلومات شخصية أو صحية حساسة.',
+        en: 'Advice and chat may send a training summary, your message, prior context and the selected recommendation to Gemini. By enabling personalized replies in Settings, you consent to sharing age, height, weight, goal, experience, training, nutrition, water and saved estimate summaries in chats. Automatic nutrition setup lets us share a fresh estimate with each weekly advice request after your consent. You can disable either option in Settings. Summaries exclude your name, email, screening answers and individual meal logs. Attaching a fresh nutrition estimate to chat requires separate consent. Google may use inputs and responses to improve its free services and human reviewers may see them. Use simulated data and avoid personal or sensitive health information.',
       ),
     ),
     (

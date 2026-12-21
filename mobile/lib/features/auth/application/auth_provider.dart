@@ -374,6 +374,11 @@ class AuthNotifier extends Notifier<AuthState> {
     const avatarPrefsKey = 'iron_coach_avatar_b64';
     await prefs.remove(avatarPrefsKey);
     await prefs.remove(LocalSettingsRepository.freezeKey(server, user));
+    if (user != null) {
+      final coachKey = LocalSettingsRepository.coachKey(server, user);
+      await prefs.remove('$coachKey:personalize');
+      await prefs.remove('$coachKey:nutrition');
+    }
     if (email != null && email.trim().isNotEmpty) {
       final normalizedEmail = email.trim().toLowerCase();
       await prefs.remove(_emailKey(email));

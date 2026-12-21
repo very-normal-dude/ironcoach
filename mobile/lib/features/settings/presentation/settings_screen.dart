@@ -18,7 +18,9 @@ import '../../../core/widgets/iron_text_field.dart';
 import '../../../data/models/streak_freeze.dart';
 import '../../../data/repositories/local_settings_repository.dart';
 import '../../auth/application/auth_provider.dart';
+import '../../coach/application/coach_preferences.dart';
 import '../../home/application/home_tour_provider.dart';
+import '../../nutrition/presentation/nutrition_preview_dialog.dart';
 import '../application/settings_provider.dart';
 import 'change_password_screen.dart';
 
@@ -298,6 +300,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final strings = AppStrings.forLocale(locale);
     final settings = ref.watch(settingsProvider);
     final isGuest = ref.watch(authProvider.select((s) => s.isGuest));
+    final userId = ref.watch(authProvider.select((s) => s.user?.id));
+    final coach = ref.watch(coachPreferencesProvider);
     final notifier = ref.read(settingsProvider.notifier);
     final textTheme = Theme.of(context).textTheme;
 
@@ -417,6 +421,57 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  if (!isGuest && userId != null) ...[
+                    _SectionLabel(label: strings.navAiCoach),
+                    const SizedBox(height: 10),
+                    IronCard(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(strings.chatPersonalContext),
+                            subtitle: Text(
+                              strings.chatPersonalContextDisclosure,
+                            ),
+                            value: coach.asData?.value.personalize ?? false,
+                            onChanged: coach.asData == null
+                                ? null
+                                : (enabled) => ref
+                                      .read(coachPreferencesProvider.notifier)
+                                      .setPersonalize(enabled),
+                          ),
+                          const Divider(),
+                          _ActionTile(
+                            icon: Icons.restaurant_outlined,
+                            title: strings.weeklyNutritionSetup,
+                            subtitle: coach.asData?.value.nutrition != null
+                                ? strings.weeklyNutritionEnabled
+                                : strings.weeklyNutritionDisabled,
+                            onTap: () async {
+                              if (coach.asData == null) return;
+                              await showDialog<String>(
+                                context: context,
+                                builder: (_) => NutritionPreviewDialog(
+                                  userId: userId,
+                                  forWeeklyPlan: true,
+                                ),
+                              );
+                            },
+                          ),
+                          if (coach.asData?.value.nutrition != null)
+                            TextButton(
+                              onPressed: () => ref
+                                  .read(coachPreferencesProvider.notifier)
+                                  .setNutrition(null),
+                              child: Text(strings.weeklyNutritionDisable),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                   _SectionLabel(label: strings.settingsSoundFeedbackSection),
                   const SizedBox(height: 10),
                   IronCard(

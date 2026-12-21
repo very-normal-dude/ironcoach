@@ -82,7 +82,8 @@ def test_weekly_anes_consent_and_provider_boundary(client, monkeypatch):
     assert "2167" in sent
     for private in ("@test", "pregnant", "eating_disorder", "weight_kg", "height_cm", token):
         assert private not in sent
-    client.post("/advice", headers=owner, json={"mode":"weekly"})
+    training_only = client.post("/advice?lang=en", headers=owner, json={"mode":"weekly"})
+    assert "automatic nutrition setup in Settings" in training_only.json()["advice"]
     assert "anes" not in json.loads(calls[-1][-1]["content"])
     assert not client.get("/intelligence/nutrition/recommendations", headers=owner).json()
 

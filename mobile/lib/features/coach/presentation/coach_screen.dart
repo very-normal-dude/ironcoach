@@ -22,6 +22,7 @@ import '../../auth/application/auth_provider.dart';
 import '../../home/application/home_tour_provider.dart';
 import '../../nutrition/presentation/nutrition_preview_dialog.dart';
 import '../application/coach_providers.dart';
+import '../application/coach_preferences.dart';
 
 enum _CoachTab { advice, chat }
 
@@ -344,22 +345,57 @@ class _DemoResponseBadge extends StatelessWidget {
 class _PersonalAdviceTab extends ConsumerWidget {
   const _PersonalAdviceTab({required this.strings});
 
-  Future<void> _withNutrition(BuildContext context, WidgetRef ref) async {
+  Future<void> _generate(BuildContext context, WidgetRef ref) async {
     final userId = ref.read(authProvider).user?.id;
     if (userId == null) return;
+    final server = ref.read(apiClientProvider).baseUrl;
+    final preferences = await ref.read(coachPreferencesProvider.future);
+    if (!context.mounted ||
+        ref.read(authProvider).user?.id != userId ||
+        ref.read(apiClientProvider).baseUrl != server) {
+      return;
+    }
+    if (preferences.nutrition != null) {
+      await ref
+          .read(coachAdviceProvider.notifier)
+          .generateAdvice(lang: strings.langCode);
+      return;
+    }
+    if (preferences.trainingOnly) {
+      await ref
+          .read(coachAdviceProvider.notifier)
+          .generateAdvice(lang: strings.langCode, includeNutrition: false);
+      return;
+    }
     final receipt = await showDialog<String>(
       context: context,
-      builder: (_) =>
-          NutritionPreviewDialog(userId: userId, forWeeklyPlan: true),
+      builder: (_) => NutritionPreviewDialog(
+        userId: userId,
+        forWeeklyPlan: true,
+        allowTrainingOnly: true,
+      ),
     );
     if (receipt == null ||
         !context.mounted ||
-        ref.read(authProvider).user?.id != userId) {
+        ref.read(authProvider).user?.id != userId ||
+        ref.read(apiClientProvider).baseUrl != server) {
       return;
+    }
+    if (receipt.isEmpty) {
+      await ref.read(coachPreferencesProvider.notifier).setNutrition(null);
+      if (!context.mounted ||
+          ref.read(authProvider).user?.id != userId ||
+          ref.read(apiClientProvider).baseUrl != server) {
+        return;
+      }
     }
     await ref
         .read(coachAdviceProvider.notifier)
-        .generateAdvice(lang: strings.langCode, nutritionReceipt: receipt);
+        .generateAdvice(
+          lang: strings.langCode,
+          nutritionReceipt: receipt.isEmpty ? null : receipt,
+          includeNutrition: receipt.isNotEmpty,
+        );
   }
 
   final AppStrings strings;
@@ -369,7 +405,7 @@ class _PersonalAdviceTab extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final isGuest = ref.watch(authProvider.select((s) => s.isGuest));
     final adviceState = ref.watch(coachAdviceProvider);
-    final notifier = ref.read(coachAdviceProvider.notifier);
+    ref.watch(coachPreferencesProvider);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
@@ -420,21 +456,8 @@ class _PersonalAdviceTab extends ConsumerWidget {
                 expanded: true,
                 onPressed: isGuest
                     ? () => showGuestAuthGateModal(context, ref)
-                    : () => notifier.generateAdvice(lang: strings.langCode),
+                    : () => _generate(context, ref),
               ),
-              if (!isGuest) ...[
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: adviceState.isLoading
-                      ? null
-                      : () => _withNutrition(context, ref),
-                  icon: const Icon(Icons.restaurant_outlined),
-                  label: Text(
-                    strings.includeNutritionPlan,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -448,7 +471,7 @@ class _PersonalAdviceTab extends ConsumerWidget {
                       strings,
                     )
                   : strings.errorForStatus(null),
-              onRetry: () => notifier.generateAdvice(lang: strings.langCode),
+              onRetry: () => _generate(context, ref),
               retryLabel: strings.retry,
             ),
           ),
@@ -660,6 +683,14 @@ class _CoachChatTab extends ConsumerStatefulWidget {
 class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
+  String? _nutritionReceipt;
+
+  void _clearPersonalContext() {
+    if (!mounted) return;
+    setState(() {
+      _nutritionReceipt = null;
+    });
+  }
 
   @override
   void dispose() {
@@ -685,9 +716,20 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
     if (text.trim().isEmpty || ref.read(coachChatProvider).isSending) return;
 
     SoundService.instance.play(IronSound.send);
+    final chat = ref.read(coachChatProvider);
+    final sharePersonalContext =
+        chat.activeSession?.recommendationId == null &&
+        (ref.read(coachPreferencesProvider).asData?.value.personalize ?? false);
+    final nutritionReceipt = sharePersonalContext ? _nutritionReceipt : null;
+    _clearPersonalContext();
     final future = ref
         .read(coachChatProvider.notifier)
-        .sendMessage(text, lang: widget.strings.langCode);
+        .sendMessage(
+          text,
+          lang: widget.strings.langCode,
+          sharePersonalContext: sharePersonalContext,
+          nutritionReceipt: nutritionReceipt,
+        );
     _scrollToBottom();
     final sent = await future;
     if (sent && mounted) {
@@ -695,6 +737,29 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
       _messageController.clear();
       setState(() {});
       _scrollToBottom();
+    }
+  }
+
+  Future<void> _attachNutrition() async {
+    final userId = ref.read(authProvider).user?.id;
+    if (userId == null) return;
+    final server = ref.read(apiClientProvider).baseUrl;
+    final conversation = ref.read(coachChatProvider).activeSessionId;
+    final receipt = await showDialog<String>(
+      context: context,
+      builder: (_) =>
+          NutritionPreviewDialog(userId: userId, forCoachChat: true),
+    );
+    if (!mounted ||
+        ref.read(authProvider).user?.id != userId ||
+        ref.read(apiClientProvider).baseUrl != server ||
+        ref.read(coachChatProvider).activeSessionId != conversation) {
+      return;
+    }
+    if (receipt != null &&
+        (ref.read(coachPreferencesProvider).asData?.value.personalize ??
+            false)) {
+      setState(() => _nutritionReceipt = receipt);
     }
   }
 
@@ -717,6 +782,25 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
     final textTheme = Theme.of(context).textTheme;
     final isGuest = ref.watch(authProvider.select((s) => s.isGuest));
     final chatState = ref.watch(coachChatProvider);
+    final canPersonalize =
+        !isGuest && chatState.activeSession?.recommendationId == null;
+    final sharePersonalContext =
+        ref.watch(coachPreferencesProvider).asData?.value.personalize ?? false;
+    ref.listen(coachPreferencesProvider, (_, next) {
+      if (next.asData?.value.personalize == false) _clearPersonalContext();
+    });
+    ref.listen(authProvider.select((s) => s.user?.id), (_, _) {
+      _clearPersonalContext();
+    });
+    ref.listen(apiClientProvider.select((client) => client.baseUrl), (_, _) {
+      _clearPersonalContext();
+    });
+    ref.listen(coachChatProvider.select((state) => state.activeSessionId), (
+      _,
+      _,
+    ) {
+      _clearPersonalContext();
+    });
     final charCount = _messageController.text.length;
     final canSend =
         _messageController.text.trim().isNotEmpty &&
@@ -804,6 +888,20 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (canPersonalize && sharePersonalContext)
+                TextButton.icon(
+                  onPressed: chatState.isSending ? null : _attachNutrition,
+                  icon: Icon(
+                    _nutritionReceipt == null
+                        ? Icons.calculate_outlined
+                        : Icons.check_circle_outline,
+                  ),
+                  label: Text(
+                    _nutritionReceipt == null
+                        ? strings.chatCalculateNutrition
+                        : strings.chatNutritionAttached,
+                  ),
+                ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [

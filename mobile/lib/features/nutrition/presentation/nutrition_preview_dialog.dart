@@ -8,17 +8,23 @@ import '../../../core/l10n/nutrition_preview_strings.dart';
 import '../../../core/l10n/nutrition_saved_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../data/models/nutrition_preview.dart';
+import '../../../data/repositories/bodyweight_repository.dart';
 import '../../../data/repositories/nutrition_preview_repository.dart';
 import '../../auth/application/auth_provider.dart';
+import '../../coach/application/coach_preferences.dart';
 
 class NutritionPreviewDialog extends ConsumerStatefulWidget {
   const NutritionPreviewDialog({
     super.key,
     required this.userId,
     this.forWeeklyPlan = false,
+    this.forCoachChat = false,
+    this.allowTrainingOnly = false,
   });
 
   final bool forWeeklyPlan;
+  final bool forCoachChat;
+  final bool allowTrainingOnly;
 
   final int userId;
 
@@ -60,17 +66,48 @@ class _NutritionPreviewDialogState
   bool _saveFailed = false;
   bool _expired = false;
   bool _shareOnce = false;
+  late final String _server;
 
   @override
   void initState() {
     super.initState();
+    _server = ref.read(apiClientProvider).baseUrl;
     final profile = ref.read(authProvider).user;
-    if (!widget.forWeeklyPlan || profile == null || profile.id != widget.userId) {
+    if (profile == null || profile.id != widget.userId) {
       return;
     }
     _age.text = profile.age?.toString() ?? '';
     _height.text = profile.heightCm?.toString() ?? '';
     _weight.text = profile.weightKg?.toString() ?? '';
+    if (widget.forCoachChat || widget.forWeeklyPlan) {
+      _loadLatestWeight();
+      _goal = profile.goal;
+    }
+  }
+
+  Future<void> _loadLatestWeight() async {
+    final initial = _weight.text;
+    final server = ref.read(apiClientProvider).baseUrl;
+    try {
+      final weight = await latestCoachWeight(
+        ref.read(bodyweightRepositoryProvider),
+        widget.userId,
+        server,
+      );
+      if (!mounted ||
+          ref.read(apiClientProvider).baseUrl != server ||
+          _authenticatedUserId(ref.read(authProvider)) != widget.userId ||
+          _weight.text != initial ||
+          _loading ||
+          _result != null) {
+        return;
+      }
+      if (weight != null) {
+        setState(() => _weight.text = weight.toStringAsFixed(2));
+      }
+    } on ApiException {
+      // The editable profile weight remains available if history cannot load.
+    }
   }
 
   @override
@@ -179,6 +216,54 @@ class _NutritionPreviewDialogState
       }
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _includeNutrition() async {
+    final receipt = _result?.receipt;
+    if (!_shareOnce ||
+        receipt == null ||
+        _loading ||
+        ref.read(apiClientProvider).baseUrl != _server ||
+        _authenticatedUserId(ref.read(authProvider)) != widget.userId) {
+      return;
+    }
+    if (widget.forWeeklyPlan) {
+      if (_sex == null ||
+          _activity == null ||
+          _pregnancy?.value != false ||
+          _eatingDisorder?.value != false ||
+          _other?.value != false) {
+        return;
+      }
+      final setup = WeeklyNutritionSetup(
+        age: int.parse(_numericText(_age)),
+        heightCm: double.parse(_numericText(_height)),
+        weightKg: double.parse(_numericText(_weight)),
+        sex: _sex!,
+        activity: _activity!,
+        adaptive: _adaptive,
+        macros: _macros,
+        goal: _goal,
+        training: _training?.value,
+        stable: _stable?.value,
+      );
+      setState(() => _loading = true);
+      // Initialise the account's preference scope before saving.
+      final preferences = ref.read(coachPreferencesProvider.notifier);
+      await ref.read(coachPreferencesProvider.future);
+      if (!mounted ||
+          ref.read(apiClientProvider).baseUrl != _server ||
+          _authenticatedUserId(ref.read(authProvider)) != widget.userId) {
+        return;
+      }
+      await preferences.setNutrition(setup);
+      if (!mounted) return;
+    }
+    if (mounted &&
+        ref.read(apiClientProvider).baseUrl == _server &&
+        _authenticatedUserId(ref.read(authProvider)) == widget.userId) {
+      Navigator.of(context).pop(receipt);
     }
   }
 
@@ -294,7 +379,8 @@ class _NutritionPreviewDialogState
   Widget build(BuildContext context) {
     final strings = AppStrings.forLocale(ref.watch(localeProvider));
     final userId = ref.watch(authProvider.select(_authenticatedUserId));
-    if (userId != widget.userId) {
+    if (userId != widget.userId ||
+        ref.watch(apiClientProvider).baseUrl != _server) {
       return AlertDialog(
         title: Text(strings.previewTitle),
         content: Text(strings.previewUnavailable),
@@ -315,7 +401,11 @@ class _NutritionPreviewDialogState
 
     return AlertDialog(
       scrollable: true,
-      title: Text(strings.previewTitle),
+      title: Text(
+        widget.forWeeklyPlan
+            ? strings.weeklyNutritionSetup
+            : strings.previewTitle,
+      ),
       content: SizedBox(
         width: 440,
         child: Form(
@@ -323,7 +413,11 @@ class _NutritionPreviewDialogState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(strings.previewIntro),
+              Text(
+                widget.forWeeklyPlan
+                    ? strings.weeklyNutritionSetupIntro
+                    : strings.previewIntro,
+              ),
               const SizedBox(height: 12),
               _number(
                 _age,
@@ -442,26 +536,33 @@ class _NutritionPreviewDialogState
               ],
               if (feedback != null)
                 Semantics(liveRegion: true, child: Text(feedback)),
-              if (widget.forWeeklyPlan && _result?.receipt != null) ...[
+              if ((widget.forWeeklyPlan || widget.forCoachChat) &&
+                  _result?.receipt != null) ...[
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(
-                    strings.planConsent,
+                    widget.forCoachChat
+                        ? strings.chatNutritionConsent
+                        : strings.planConsent,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   value: _shareOnce,
-                  onChanged: (value) =>
-                      setState(() => _shareOnce = value == true),
+                  onChanged: _loading
+                      ? null
+                      : (value) => setState(() => _shareOnce = value == true),
                 ),
                 FilledButton(
-                  onPressed: !_shareOnce || _loading
-                      ? null
-                      : () => Navigator.of(context).pop(_result!.receipt),
-                  child: Text(strings.combinedPlan),
+                  onPressed: !_shareOnce || _loading ? null : _includeNutrition,
+                  child: Text(
+                    widget.forCoachChat
+                        ? strings.chatAttachNutrition
+                        : strings.combinedPlan,
+                  ),
                 ),
               ],
               if (!widget.forWeeklyPlan &&
+                  !widget.forCoachChat &&
                   _result?.receipt != null &&
                   !_expired)
                 TextButton.icon(
@@ -479,6 +580,11 @@ class _NutritionPreviewDialogState
         ),
       ),
       actions: [
+        if (widget.allowTrainingOnly)
+          TextButton(
+            onPressed: _loading ? null : () => Navigator.of(context).pop(''),
+            child: Text(strings.weeklyTrainingOnly),
+          ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(strings.cancel),

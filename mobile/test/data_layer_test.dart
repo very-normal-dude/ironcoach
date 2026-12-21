@@ -425,6 +425,24 @@ void main() {
       expect(sentHistory.length, 20);
       expect((sentHistory.first as Map<String, dynamic>)['content'], startsWith('Turn 5'));
       expect(((sentHistory.first as Map<String, dynamic>)['content'] as String).length, 1000);
+      expect(chatBody.containsKey('share_personal_context'), isFalse);
+
+      await repo.sendChat(
+        message: 'What is my maintenance?',
+        conversationId: 7,
+        sharePersonalContext: true,
+        experienceLevel: 'advanced',
+        nutritionReceipt: 'signed-preview',
+      );
+      final personalBody = adapter.requests.last.data as Map<String, dynamic>;
+      expect(personalBody['conversation_id'], 7);
+      expect(personalBody['share_personal_context'], isTrue);
+      expect(personalBody['experience_level'], 'advanced');
+      expect(personalBody['nutrition_receipt'], 'signed-preview');
+
+      await repo.sendChat(message: 'General question', conversationId: 7);
+      expect((adapter.requests.last.data as Map<String, dynamic>)
+          .containsKey('share_personal_context'), isFalse);
 
       await repo.saveLocalHistory(longHistory);
       final restored = await repo.loadLocalHistory();

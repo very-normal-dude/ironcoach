@@ -5,8 +5,12 @@ import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../data/models/ai_coach.dart';
 import '../../../data/repositories/ai_coach_repository.dart';
+import '../../../data/repositories/bodyweight_repository.dart';
+import '../../../data/repositories/nutrition_preview_repository.dart';
 import '../../../data/repositories/local_chat_history_repository.dart';
 import '../../auth/application/auth_provider.dart';
+import '../../settings/application/settings_provider.dart';
+import 'coach_preferences.dart';
 
 /// Rules-based daily home recommendation (`GET /advice/daily?lang=ar|en`).
 ///
@@ -77,6 +81,7 @@ class CoachAdviceNotifier extends Notifier<CoachAdviceState> {
   Future<void> generateAdvice({
     required String lang,
     String? nutritionReceipt,
+    bool includeNutrition = true,
   }) async {
     final auth = ref.read(authProvider);
     final accountId = auth.user?.id;
@@ -85,15 +90,38 @@ class CoachAdviceNotifier extends Notifier<CoachAdviceState> {
     final request = _request = CancelToken();
     state = const CoachAdviceState(isLoading: true);
     try {
-      final result = await ref
-          .read(aiCoachRepositoryProvider)
-          .getAdvice(
-            accountId: accountId,
-            nutritionReceipt: nutritionReceipt,
-            lang: lang,
-            cancelToken: request,
-            // The weekly plan is assembled only after validating the complete AI selection.
+      final coach = ref.read(aiCoachRepositoryProvider);
+      if (includeNutrition && nutritionReceipt == null) {
+        final server = ref.read(apiClientProvider).baseUrl;
+        final weights = ref.read(bodyweightRepositoryProvider);
+        final nutrition = ref.read(nutritionPreviewRepositoryProvider);
+        final preferences = await ref.read(coachPreferencesProvider.future);
+        if (request.isCancelled) return;
+        final setup = preferences.nutrition;
+        if (setup != null) {
+          nutritionReceipt = await setup.calculate(
+            auth.user!,
+            server,
+            weights,
+            nutrition,
           );
+          if (request.isCancelled) return;
+          // A user can revoke their recurring consent while an estimate is
+          // being calculated, before it is sent to the coach.
+          if (ref.read(coachPreferencesProvider).asData?.value.nutrition ==
+              null) {
+            nutritionReceipt = null;
+          }
+        }
+      }
+      if (request.isCancelled) return;
+      final result = await coach.getAdvice(
+        accountId: accountId,
+        nutritionReceipt: includeNutrition ? nutritionReceipt : null,
+        lang: lang,
+        cancelToken: request,
+        // The weekly plan is assembled only after validating the complete AI selection.
+      );
       if (request.isCancelled) return;
       state = CoachAdviceState(result: result, isLoading: false);
     } catch (e) {
@@ -579,6 +607,8 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
     String rawText, {
     required String lang,
     int? recommendationId,
+    bool sharePersonalContext = false,
+    String? nutritionReceipt,
   }) async {
     if (ref.read(authProvider).isGuest) return false;
     final trimmed = rawText.trim();
@@ -598,6 +628,9 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
       state.activeSessionId,
     );
     final isLegacyLocal = activeServerId == null && activeLocal != null;
+    final experienceLevel = sharePersonalContext
+        ? ref.read(settingsProvider).experienceLevel.apiValue
+        : null;
 
     final request = _request = CancelToken();
     void onDelta(String text) {
@@ -623,6 +656,9 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
           existingSession: activeLocal,
           request: request,
           onDelta: onDelta,
+          sharePersonalContext: sharePersonalContext,
+          experienceLevel: experienceLevel,
+          nutritionReceipt: nutritionReceipt,
         );
       }
 
@@ -630,6 +666,9 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
         final reply = await _coachRepo.sendChat(
           message: clampedMessage,
           conversationId: activeServerId,
+          sharePersonalContext: sharePersonalContext,
+          experienceLevel: experienceLevel,
+          nutritionReceipt: nutritionReceipt,
           lang: lang,
           cancelToken: request,
           onDelta: onDelta,
@@ -661,6 +700,9 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
       final reply = await _coachRepo.sendChat(
         message: clampedMessage,
         save: true,
+        sharePersonalContext: sharePersonalContext,
+        experienceLevel: experienceLevel,
+        nutritionReceipt: nutritionReceipt,
         recommendationId: recommendationId,
         lang: lang,
         cancelToken: request,
@@ -747,6 +789,9 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
     required ChatSession existingSession,
     required CancelToken request,
     required void Function(String) onDelta,
+    required bool sharePersonalContext,
+    required String? experienceLevel,
+    required String? nutritionReceipt,
   }) async {
     final priorTurns = baselineMessages
         .map((m) => m.turn)
@@ -761,6 +806,9 @@ class CoachChatNotifier extends Notifier<CoachChatState> {
     final reply = await _coachRepo.sendChat(
       message: clampedMessage,
       history: boundedHistory,
+      sharePersonalContext: sharePersonalContext,
+      experienceLevel: experienceLevel,
+      nutritionReceipt: nutritionReceipt,
       lang: lang,
       recommendationId: recommendationId,
       cancelToken: request,

@@ -51,8 +51,8 @@ def training_line(item, ar):
 
 def nutrition_line(result, ar):
     if result is None:
-        return ("لإضافة التغذية، احسب احتياجاتك من هذا التبويب وأكّد بيانات النشاط والأهلية."
-                if ar else "To include nutrition, calculate a preview here and confirm activity and eligibility.")
+        return ("لإضافة التغذية، أكمل إعداد التغذية التلقائي من الإعدادات وأكّد بيانات النشاط والأهلية."
+                if ar else "To include nutrition, complete automatic nutrition setup in Settings and confirm activity and eligibility.")
     adaptive = result.source == "adaptive"
     kcal = result.adaptive_kcal if adaptive else result.initial_kcal
     if ar:

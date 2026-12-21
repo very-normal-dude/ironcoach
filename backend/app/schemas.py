@@ -4,7 +4,7 @@ from unicodedata import category
 
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BeforeValidator, BaseModel, ConfigDict, EmailStr, Field, SecretStr, StringConstraints, computed_field, field_validator, model_validator
+from pydantic import AfterValidator, BeforeValidator, BaseModel, ConfigDict, EmailStr, Field, SecretStr, StrictBool, StringConstraints, computed_field, field_validator, model_validator
 
 from app.config import settings
 
@@ -327,6 +327,9 @@ class ChatTurn(BaseModel):
 
 class ChatRequest(BaseModel):
     message: ChatText
+    share_personal_context: StrictBool = False
+    experience_level: Literal["beginner", "intermediate", "advanced"] | None = None
+    nutrition_receipt: str | None = Field(default=None, min_length=1, max_length=8192)
     recommendation_id: int | None = Field(default=None, gt=0)
     history: list[ChatTurn] = Field(default_factory=list, max_length=20)  # earlier turns; the last 10 are used
     save: bool = Field(default=False, description="Start a saved conversation when conversation_id is omitted.")

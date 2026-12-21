@@ -124,9 +124,11 @@ Rules the app can rely on:
 
 ## 8. Status
 
+- Coach chat supports personalized context through an opt-in switch in Settings, off by default and stored locally per account and server. While enabled, Flutter sends consent on every applicable message. The backend reads the authenticated profile, dated bodyweight, recent exercise progress, recorded intake and water, and saved ANES results; the client supplies its selected experience level. Fresh ANES receipts can be attached from the chat calculator with separate consent. ATES and ANES remain authoritative, and historical estimates are dated.
+
 - Signed-in users can change their password from Settings via `POST /auth/change-password`.
 
-- Personal advice now posts mode=weekly to /advice. It recomputes ATES for up to three exercises using the latest non-rejected targets per exercise (no fallback to older targets on rejection). A fresh ANES preview can be added from Coach using a signed nutrition_receipt and explicit consent per request. No automatic history writes. The mobile app uses the complete validated plan.
+- Personal advice posts mode=weekly to /advice. One button requests the weekly plan. After eligible ANES setup and consent, Flutter stores the setup locally per account and server, calculates a fresh estimate from the latest profile and dated weight each time, and sends its signed nutrition_receipt with consent. Users can choose training only or reset their setup in Settings. ATES recomputes up to three exercises using the latest non-rejected targets per exercise (no fallback to older targets on rejection). No automatic history writes. The mobile app uses the complete validated plan.
 - The glass tap replaces only tap.wav. Sound triggers and settings stay unchanged.
 - Flutter Home prioritizes starting or resuming a session, nutrition and compact expandable coach advice. Shared loading placeholders, empty messages and Arabic numeric input are available.
 
@@ -191,6 +193,10 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-21 — Move chat consent to Settings and persist it per server and account. Reset only the optional one-message nutrition attachment between messages and conversations. Replace the weekly nutrition button with first-use setup and automatic fresh estimates on subsequent advice requests. Save eligible setup and recurring consent locally; use the existing receipt and consent API contract. Users can disable or redo setup in Settings, and clearing local account data removes these preferences.
+
+- 2026-12-21 — Keep general chat's existing provider context. Opt-in `POST /chat` fields `share_personal_context`, `experience_level`, and `nutrition_receipt` allow fuller read-only coaching context. Exclude identity, raw screening answers, private food names and individual meal records; send derived results only. Fresh receipts are account-bound and require consent. Flutter resets the per-message opt-in and receipt after sending. No data migration.
 
 - 2026-12-17 — Flutter checks confirmation locally and sends only `current_password` and `new_password`. The API rejects reuse, invalidates reset codes and old tokens, and returns a replacement token for this device.
 

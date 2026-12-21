@@ -212,6 +212,9 @@ class LocalSettingsRepository implements SettingsStore {
   static String freezeKey(String server, User? user) =>
       'iron_coach_freeze_v1:$server:${user?.id}:${user?.email ?? "_guest"}';
 
+  static String coachKey(String server, User user) =>
+      'iron_coach_coach_v1:$server:${user.id}:${user.email}';
+
   StreakFreeze loadFreeze(String key) {
     final raw = _prefs?.getString(key);
     try {

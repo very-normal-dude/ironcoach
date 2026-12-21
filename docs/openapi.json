@@ -4166,6 +4166,40 @@
             "minLength": 1,
             "title": "Message"
           },
+          "share_personal_context": {
+            "type": "boolean",
+            "title": "Share Personal Context",
+            "default": false
+          },
+          "experience_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experience Level"
+          },
+          "nutrition_receipt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8192,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nutrition Receipt"
+          },
           "recommendation_id": {
             "anyOf": [
               {
