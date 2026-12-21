@@ -1,3 +1,4 @@
+import 'package:iron_coach/core/metric_limits.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -571,6 +572,10 @@ class _CustomMealFormSheetState extends ConsumerState<_CustomMealFormSheet> {
       return;
     }
 
+    if (!MetricLimits.consistentEnergy(calories, protein, carbs, fat)) {
+      setState(() => _errorMessage = strings.inconsistentEnergy);
+      return;
+    }
     setState(() => _isSaving = true);
     try {
       final notifier = ref.read(customMealsProvider.notifier);
@@ -865,7 +870,7 @@ class _LogCustomMealSheetState extends ConsumerState<_LogCustomMealSheet> {
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(2020),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      lastDate: DateTime.now(),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(

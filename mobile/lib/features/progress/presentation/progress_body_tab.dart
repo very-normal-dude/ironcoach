@@ -1,3 +1,4 @@
+import 'package:iron_coach/core/metric_limits.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -809,7 +810,7 @@ class _FitnessCalculatorsSectionState
                         ],
                         validator: (v) {
                           final parsed = double.tryParse(v?.trim() ?? '');
-                          if (parsed == null || parsed <= 0 || parsed > 1000) {
+                          if (parsed == null || !MetricLimits.load(parsed)) {
                             return strings.weightRangeError;
                           }
                           return null;
@@ -871,6 +872,8 @@ class _FitnessCalculatorsSectionState
                   isLoading: _isCalculating1Rm,
                   onPressed: () => _calculate1Rm(strings),
                 ),
+                if ((_oneRmResult?.reps ?? 0) > 10)
+                  Text(strings.highRepWarning),
                 if (_oneRmResult != null) ...[
                   const SizedBox(height: 12),
                   Container(
@@ -994,6 +997,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
   void initState() {
     super.initState();
     _selectedDate = widget.initialDate ?? DateTime.now();
+    if (_selectedDate.isAfter(DateTime.now())) _selectedDate = DateTime.now();
     _controller = TextEditingController(
       text: widget.initialWeight != null
           ? formatWeightValue(widget.initialWeight!)
@@ -1058,7 +1062,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
               ],
               validator: (v) {
                 final parsed = double.tryParse(_normalizeWeight(v ?? ''));
-                if (parsed == null || parsed < 0.01 || parsed > 500) {
+                if (!MetricLimits.bodyWeight(parsed)) {
                   return strings.weightValidationError;
                 }
                 return null;
@@ -1077,9 +1081,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
                   firstDate: _selectedDate.isBefore(DateTime(2020))
                       ? _selectedDate
                       : DateTime(2020),
-                  lastDate: _selectedDate.isAfter(DateTime.now())
-                      ? _selectedDate
-                      : DateTime.now(),
+                  lastDate: DateTime.now(),
                 );
                 if (picked != null && mounted) {
                   setState(() => _selectedDate = picked);

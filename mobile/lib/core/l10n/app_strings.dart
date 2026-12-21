@@ -416,13 +416,21 @@ class AppStrings {
     ar: 'العمر يجب أن يكون بين ١٨ و١٠٠ سنة',
     en: 'Age must be between 18 and 100',
   );
+  String get highRepWarning => _pick(
+    ar: 'تقدير أقصى وزن أقل دقة عند تجاوز ١٠ تكرارات.',
+    en: 'The estimated one-rep max is less reliable above 10 reps.',
+  );
+  String get inconsistentEnergy => _pick(
+    ar: 'السعرات لا تتوافق مع كميات البروتين والكربوهيدرات والدهون. راجع القيم.',
+    en: 'Check the calories against the protein, carbs and fat amounts.',
+  );
   String get heightValidationError => _pick(
-    ar: 'أدخل طولاً صحيحاً بالسنتيمتر (١ - ٢٩٩)',
-    en: 'Enter a valid height in cm (1–299)',
+    ar: 'أدخل طولاً صحيحاً بالسنتيمتر (١٠٠ - ٢٥٠)',
+    en: 'Enter a valid height in cm (100–250)',
   );
   String get weightValidationError => _pick(
-    ar: 'أدخل وزناً صحيحاً بالكيلوغرام (١ - ٤٩٩)',
-    en: 'Enter a valid weight in kg (1–499)',
+    ar: 'أدخل وزناً صحيحاً بالكيلوغرام (٢٥ - ٣٥٠)',
+    en: 'Enter a valid weight in kg (25–350)',
   );
 
   // Home Dashboard

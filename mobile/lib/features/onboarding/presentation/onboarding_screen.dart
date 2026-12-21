@@ -1,3 +1,4 @@
+import 'package:iron_coach/core/metric_limits.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -67,10 +68,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _selectedExperience = ref.read(settingsProvider).experienceLevel;
 
     _age = (user?.age ?? 25).clamp(18, 100);
-    _heightCm = ((user?.heightCm ?? 175.0).clamp(100.0, 240.0)).toDouble();
-    _heightInches = (_heightCm / _cmPerInch).round().clamp(36, 96);
-    _weightKg = ((user?.weightKg ?? 75.0).clamp(30.0, 220.0)).toDouble();
-    _weightLbs = (_weightKg * _lbsPerKg).round().clamp(70, 480);
+    _heightCm = ((user?.heightCm ?? 175.0).clamp(
+      MetricLimits.minHeight,
+      MetricLimits.maxHeight,
+    )).toDouble();
+    _heightInches = (_heightCm / _cmPerInch).round().clamp(39, 99);
+    _weightKg = ((user?.weightKg ?? 75.0).clamp(
+      MetricLimits.minWeight,
+      MetricLimits.maxWeight,
+    )).toDouble();
+    _weightLbs = (_weightKg * _lbsPerKg).round().clamp(55, 772);
   }
 
   @override
@@ -379,7 +386,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _buildStepExperience(AppStrings strings, TextTheme textTheme) {
     final options =
-        <({TrainingExperienceLevel level, String title, String subtitle, IconData icon})>[
+        <
+          ({
+            TrainingExperienceLevel level,
+            String title,
+            String subtitle,
+            IconData icon,
+          })
+        >[
           (
             level: TrainingExperienceLevel.beginner,
             title: strings.experienceBeginnerTitle,
@@ -461,8 +475,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           label: strings.weightLabel,
           formattedValue: weightDisplayValue,
           unitLabel: weightUnitLabel,
-          minValue: _weightUnit == _WeightUnit.kg ? 30.0 : 70.0,
-          maxValue: _weightUnit == _WeightUnit.kg ? 220.0 : 480.0,
+          minValue: _weightUnit == _WeightUnit.kg
+              ? MetricLimits.minWeight
+              : 55.0,
+          maxValue: _weightUnit == _WeightUnit.kg
+              ? MetricLimits.maxWeight
+              : 772.0,
           step: _weightUnit == _WeightUnit.kg ? 0.5 : 1.0,
           value: _weightUnit == _WeightUnit.kg
               ? _weightKg
@@ -491,12 +509,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             setState(() {
               if (_weightUnit == _WeightUnit.kg) {
                 _weightKg = (next * 2).round() / 2.0;
-                _weightLbs = (_weightKg * _lbsPerKg).round().clamp(70, 480);
+                _weightLbs = (_weightKg * _lbsPerKg).round().clamp(55, 772);
               } else {
-                _weightLbs = next.round().clamp(70, 480);
+                _weightLbs = next.round().clamp(55, 772);
                 _weightKg = double.parse(
                   (_weightLbs / _lbsPerKg).toStringAsFixed(1),
-                ).clamp(30.0, 220.0);
+                ).clamp(MetricLimits.minWeight, MetricLimits.maxWeight);
               }
             });
           },
@@ -506,8 +524,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           label: strings.heightLabel,
           formattedValue: heightDisplayValue,
           unitLabel: heightUnitLabel,
-          minValue: _heightUnit == _HeightUnit.cm ? 100.0 : 36.0,
-          maxValue: _heightUnit == _HeightUnit.cm ? 240.0 : 96.0,
+          minValue: _heightUnit == _HeightUnit.cm
+              ? MetricLimits.minHeight
+              : 39.0,
+          maxValue: _heightUnit == _HeightUnit.cm
+              ? MetricLimits.maxHeight
+              : 99.0,
           step: 1.0,
           value: _heightUnit == _HeightUnit.cm
               ? _heightCm
@@ -535,13 +557,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           onChanged: (next) {
             setState(() {
               if (_heightUnit == _HeightUnit.cm) {
-                _heightCm = next.roundToDouble().clamp(100.0, 240.0);
-                _heightInches = (_heightCm / _cmPerInch).round().clamp(36, 96);
+                _heightCm = next.roundToDouble().clamp(
+                  MetricLimits.minHeight,
+                  MetricLimits.maxHeight,
+                );
+                _heightInches = (_heightCm / _cmPerInch).round().clamp(39, 99);
               } else {
-                _heightInches = next.round().clamp(36, 96);
+                _heightInches = next.round().clamp(39, 99);
                 _heightCm = double.parse(
                   (_heightInches * _cmPerInch).toStringAsFixed(1),
-                ).clamp(100.0, 240.0);
+                ).clamp(MetricLimits.minHeight, MetricLimits.maxHeight);
               }
             });
           },

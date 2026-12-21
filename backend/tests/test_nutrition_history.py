@@ -27,7 +27,7 @@ def mark(client, headers, day, status, revision=None):
 
 def add_food(client, headers):
     food = client.post("/foods", headers=headers, json={
-        "name": "Stage 2 fixture", "calories": 100, "protein_g": 1, "carbs_g": 2, "fat_g": 3,
+        "name": "Stage 2 fixture", "calories": 100, "protein_g": 1, "carbs_g": 15, "fat_g": 4,
     })
     assert food.status_code == 201
     return food.json()["id"]

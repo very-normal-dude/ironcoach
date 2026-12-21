@@ -1,3 +1,4 @@
+import 'package:iron_coach/core/metric_limits.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,7 +47,7 @@ class _OneRmCalculatorTabState extends ConsumerState<OneRmCalculatorTab> {
 
   String? _validateWeight(String? value, AppStrings strings) {
     final parsed = double.tryParse(value?.trim() ?? '');
-    if (parsed == null || parsed <= 0 || parsed > 1000) {
+    if (parsed == null || !MetricLimits.load(parsed)) {
       return strings.weightRangeError;
     }
     return null;
@@ -293,6 +294,7 @@ class _OneRmCalculatorTabState extends ConsumerState<OneRmCalculatorTab> {
               ),
             ),
           ),
+          if ((_result?.reps ?? 0) > 10) Text(strings.highRepWarning),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
             switchInCurve: Curves.easeOutCubic,

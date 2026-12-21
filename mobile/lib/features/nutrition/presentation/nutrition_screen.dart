@@ -60,7 +60,7 @@ class NutritionScreen extends ConsumerWidget {
       context: context,
       initialDate: current,
       firstDate: DateTime(2020),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      lastDate: DateTime.now(),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -497,7 +497,12 @@ class _DateSelectorBar extends StatelessWidget {
           ),
           IconButton(
             tooltip: strings.nextDayTooltip,
-            onPressed: onNext,
+            onPressed:
+                DateUtils.dateOnly(
+                  selectedDate,
+                ).isBefore(DateUtils.dateOnly(DateTime.now()))
+                ? onNext
+                : null,
             icon: const Icon(Icons.chevron_right_rounded),
             color: AppColors.offWhite,
             visualDensity: VisualDensity.compact,

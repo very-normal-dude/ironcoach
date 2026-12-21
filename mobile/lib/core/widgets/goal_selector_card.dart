@@ -1,3 +1,4 @@
+import 'package:iron_coach/core/metric_limits.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_strings.dart';
@@ -53,7 +54,7 @@ abstract final class ProfileMetricValidators {
 
   static String? validateHeightCm(String? value, AppStrings strings) {
     final parsed = double.tryParse((value ?? '').trim());
-    if (parsed == null || parsed <= 0 || parsed >= 300) {
+    if (!MetricLimits.height(parsed)) {
       return strings.heightValidationError;
     }
     return null;
@@ -61,7 +62,7 @@ abstract final class ProfileMetricValidators {
 
   static String? validateWeightKg(String? value, AppStrings strings) {
     final parsed = double.tryParse((value ?? '').trim());
-    if (parsed == null || parsed <= 0 || parsed >= 500) {
+    if (!MetricLimits.bodyWeight(parsed)) {
       return strings.weightValidationError;
     }
     return null;

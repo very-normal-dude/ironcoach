@@ -39,7 +39,7 @@ Database = Annotated[Session, Depends(get_db)]
 
 class BodyweightInput(BaseModel):
     date: schemas.WaterDate
-    weight_kg: float = Field(strict=True, gt=0, le=500, allow_inf_nan=False)
+    weight_kg: float = Field(strict=True, ge=25, le=350, allow_inf_nan=False)
 
 
 class BodyweightOutput(BaseModel):

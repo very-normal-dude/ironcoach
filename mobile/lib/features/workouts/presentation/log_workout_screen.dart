@@ -1,3 +1,4 @@
+import 'package:iron_coach/core/metric_limits.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -633,7 +634,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(2020),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      lastDate: DateTime.now(),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -1021,7 +1022,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     int? reps,
     AppStrings strings,
   ) {
-    if (weight == null || weight <= 0 || weight > 1000) {
+    if (weight == null || !MetricLimits.load(weight)) {
       return strings.weightRangeError;
     }
     if (reps == null || reps < 1 || reps > 30) {
@@ -1045,7 +1046,7 @@ class _LogWorkoutScreenState extends ConsumerState<LogWorkoutScreen> {
     String? error;
     if (weightRaw.isNotEmpty) {
       final w = double.tryParse(weightRaw);
-      if (w == null || w <= 0 || w > 1000) {
+      if (w == null || !MetricLimits.load(w)) {
         error = strings.weightRangeError;
       }
     }
@@ -1909,7 +1910,7 @@ class _ExerciseLogCard extends StatelessWidget {
 
   String? _validateWeight(String? value) {
     final parsed = double.tryParse(value?.trim() ?? '');
-    if (parsed == null || parsed <= 0 || parsed > 1000) {
+    if (parsed == null || !MetricLimits.load(parsed)) {
       return strings.weightRangeError;
     }
     return null;
@@ -3059,7 +3060,7 @@ class _EditSetTargetDialogState extends State<_EditSetTargetDialog> {
                 final raw = (v ?? '').trim();
                 if (raw.isEmpty) return null;
                 final parsed = double.tryParse(raw);
-                if (parsed == null || parsed <= 0 || parsed > 1000) {
+                if (parsed == null || !MetricLimits.load(parsed)) {
                   return strings.weightRangeError;
                 }
                 return null;

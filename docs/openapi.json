@@ -3852,8 +3852,8 @@
           },
           "weight_kg": {
             "type": "number",
-            "maximum": 500.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 350.0,
+            "minimum": 25.0,
             "title": "Weight Kg"
           },
           "source_id": {
@@ -3896,8 +3896,8 @@
           },
           "weight_kg": {
             "type": "number",
-            "maximum": 500.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 350.0,
+            "minimum": 25.0,
             "title": "Weight Kg"
           }
         },
@@ -5257,6 +5257,7 @@
         "properties": {
           "food_id": {
             "type": "integer",
+            "exclusiveMinimum": 0.0,
             "title": "Food Id"
           },
           "quantity_g": {
@@ -6206,6 +6207,7 @@
         "properties": {
           "exercise_id": {
             "type": "integer",
+            "exclusiveMinimum": 0.0,
             "title": "Exercise Id"
           },
           "weight_kg": {
@@ -6524,8 +6526,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "exclusiveMaximum": 500.0,
-                "exclusiveMinimum": 0.0
+                "maximum": 350.0,
+                "minimum": 25.0
               },
               {
                 "type": "null"
@@ -6537,8 +6539,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "exclusiveMaximum": 300.0,
-                "exclusiveMinimum": 0.0
+                "maximum": 250.0,
+                "minimum": 100.0
               },
               {
                 "type": "null"

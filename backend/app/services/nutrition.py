@@ -20,7 +20,7 @@ def daily_nutrition(db: Session, user_id: int, since: date) -> dict[date, dict[s
     rows = db.execute(
         select(models.MealLog.date, models.MealLog.quantity_g, models.Food)
         .join(models.Food, models.Food.id == models.MealLog.food_id)
-        .where(models.MealLog.user_id == user_id, models.MealLog.date >= since)
+        .where(models.MealLog.user_id == user_id, models.MealLog.date.between(since, date.today()))
     ).all()
 
     totals: dict[date, dict[str, float]] = defaultdict(

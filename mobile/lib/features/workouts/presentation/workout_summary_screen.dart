@@ -358,6 +358,7 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
   _computeAnalysis(AppStrings strings, AppSettings settings) {
     final groupedSets = <int, List<WorkoutSet>>{};
     for (final set in widget.input.workout.sets) {
+      if (set.setType == 'warmup') continue;
       groupedSets.putIfAbsent(set.exerciseId, () => <WorkoutSet>[]).add(set);
     }
 
@@ -372,9 +373,14 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
         <int, List<({double weightKg, int reps})>>{};
 
     for (final pastWorkout in widget.input.previousWorkouts) {
-      if (pastWorkout.id == widget.input.workout.id) continue;
+      if (pastWorkout.date.compareTo(widget.input.workout.date) > 0 ||
+          (pastWorkout.date == widget.input.workout.date &&
+              pastWorkout.id >= widget.input.workout.id)) {
+        continue;
+      }
       final setsInWorkout = <int, List<({double weightKg, int reps})>>{};
       for (final set in pastWorkout.sets) {
+        if (set.setType == 'warmup') continue;
         final est = set.estimated1rmKg > 0
             ? set.estimated1rmKg
             : _estimate1Rm(set.weightKg, set.reps);
@@ -418,7 +424,9 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
       // fallback to most recent workout in local history.
       final List<({double weightKg, int reps})> previousSets;
       final lastSession = inputItem?.lastSession;
-      if (lastSession != null && lastSession.hasHistory) {
+      if (lastSession != null &&
+          lastSession.hasHistory &&
+          lastSession.date!.compareTo(widget.input.workout.date) <= 0) {
         previousSets = lastSession.sets
             .map((s) => (weightKg: s.weightKg, reps: s.reps))
             .toList(growable: false);
@@ -458,10 +466,8 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
         }
       }
 
-      final hasServerPr = todaySets.any((s) => s.isPr);
-      final beatLocalHistory =
-          priorBest1Rm != null && best1Rm > priorBest1Rm + 0.05;
-      final isPr = hasServerPr || beatLocalHistory;
+      // Local history can be incomplete. Only the server can confirm a PR.
+      final isPr = todaySets.any((s) => s.isPr);
       if (isPr) {
         prs.add(
           _PrAchievement(

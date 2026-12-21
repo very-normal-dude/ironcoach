@@ -66,9 +66,7 @@ class CustomMeal {
     final maxRatio = <double>[
       1.0,
       calories / 900.0,
-      proteinG / 100.0,
-      carbsG / 100.0,
-      fatG / 100.0,
+      (proteinG + carbsG + fatG) / 100.0,
     ].reduce(math.max);
 
     final scaleFactor = maxRatio <= 1.0

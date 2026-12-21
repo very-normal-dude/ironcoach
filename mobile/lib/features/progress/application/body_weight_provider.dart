@@ -1,3 +1,4 @@
+import 'package:iron_coach/core/metric_limits.dart';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,8 +111,7 @@ class BodyWeightNotifier extends Notifier<List<BodyWeightEntry>> {
     return day != null &&
         entry.date.compareTo(_formatDate(DateTime.now())) <= 0 &&
         _formatDate(day) == entry.date &&
-        entry.weightKg > 0 &&
-        entry.weightKg <= 500;
+        MetricLimits.bodyWeight(entry.weightKg);
   }
 
   String _formatDate(DateTime date) =>
@@ -219,6 +219,13 @@ class BodyWeightNotifier extends Notifier<List<BodyWeightEntry>> {
   }) => _schedule((scope) async {
     final local = ref.read(localBodyWeightRepositoryProvider);
     final pendingKey = _localKey(scope, 'pending');
+    if (!MetricLimits.bodyWeight(weightKg) ||
+        _formatDate(
+              date ?? DateTime.now(),
+            ).compareTo(_formatDate(DateTime.now())) >
+            0) {
+      throw ArgumentError('Invalid body weight or date');
+    }
     final entry = BodyWeightEntry(
       id:
           entryId ??

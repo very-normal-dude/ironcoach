@@ -21,7 +21,7 @@ def activity(
 ):
     """One row per day you trained. Feeds the GitHub-style activity heatmap.
     Days with no training are simply missing (the app should treat them as zero)."""
-    since = date.today() - timedelta(days=days)
+    since = date.today() - timedelta(days=days - 1)
     rows = db.execute(
         select(
             models.WorkoutSession.date,
@@ -30,7 +30,7 @@ def activity(
             models.WorkoutSet.reps,
         )
         .join(models.WorkoutSet, models.WorkoutSet.session_id == models.WorkoutSession.id)
-        .where(models.WorkoutSession.user_id == user.id, models.WorkoutSession.date >= since)
+        .where(models.WorkoutSession.user_id == user.id, models.WorkoutSession.date.between(since, date.today()))
     ).all()
 
     sessions: dict[date, set[int]] = defaultdict(set)
@@ -56,12 +56,12 @@ def muscle_volume(
     db: Session = Depends(get_db),
 ):
     """Sets and total volume per muscle group over the last N days (most trained first)."""
-    since = date.today() - timedelta(days=days)
+    since = date.today() - timedelta(days=days - 1)
     rows = db.execute(
         select(models.Exercise.muscle_group, models.WorkoutSet.weight_kg, models.WorkoutSet.reps)
         .join(models.WorkoutSet, models.WorkoutSet.exercise_id == models.Exercise.id)
         .join(models.WorkoutSession, models.WorkoutSession.id == models.WorkoutSet.session_id)
-        .where(models.WorkoutSession.user_id == user.id, models.WorkoutSession.date >= since)
+        .where(models.WorkoutSession.user_id == user.id, models.WorkoutSession.date.between(since, date.today()))
     ).all()
 
     sets: dict[str, int] = defaultdict(int)

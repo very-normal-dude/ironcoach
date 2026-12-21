@@ -74,8 +74,8 @@ class UserOut(BaseModel):
 
 class UserProfileUpdate(BaseModel):
     display_name: DisplayName = None
-    weight_kg: float | None = Field(default=None, gt=0, lt=500)
-    height_cm: float | None = Field(default=None, gt=0, lt=300)
+    weight_kg: float | None = Field(default=None, strict=True, ge=25, le=350)
+    height_cm: float | None = Field(default=None, strict=True, ge=100, le=250)
     age: int | None = Field(default=None, strict=True, ge=18, le=100)
     goal: str | None = Field(default=None, max_length=100)
 
@@ -122,18 +122,27 @@ class ExerciseDetail(ExerciseOut):
 
 
 # ---------- Workouts ----------
+def logged_day(day: date_type) -> date_type:
+    if day > date_type.today():
+        raise ValueError("Cannot log a future date")
+    return day
+
+
+LoggedDay = Annotated[date_type, AfterValidator(logged_day)]
+
+
 class SetCreate(BaseModel):
-    exercise_id: int
-    weight_kg: float = Field(gt=0, le=1000)
-    reps: int = Field(ge=1, le=30)
-    rir: int | None = Field(default=None, ge=0, le=10)
+    exercise_id: int = Field(strict=True, gt=0)
+    weight_kg: float = Field(strict=True, gt=0, le=1000)
+    reps: int = Field(strict=True, ge=1, le=30)
+    rir: int | None = Field(default=None, strict=True, ge=0, le=10)
     set_type: Literal["working", "warmup"] | None = None
     technique_ok: bool | None = None
     pain_reported: bool | None = None
 
 
 class WorkoutCreate(BaseModel):
-    date: date_type | None = None  # defaults to today
+    date: LoggedDay | None = None  # defaults to today
     notes: str | None = Field(default=None, max_length=500)
     sets: list[SetCreate] = Field(min_length=1)
 
@@ -147,7 +156,7 @@ class SetOut(BaseModel):
     reps: int
     estimated_1rm_kg: float
     is_pr: bool = False
-    rir: int | None = Field(default=None, ge=0, le=10)
+    rir: int | None = Field(default=None, strict=True, ge=0, le=10)
     set_type: Literal["working", "warmup"] | None = None
     technique_ok: bool | None = None
     pain_reported: bool | None = None
@@ -224,15 +233,21 @@ class FoodCreate(BaseModel):
 
     name: str = Field(min_length=1, max_length=250)
     name_ar: str | None = Field(default=None, max_length=250)
-    calories: float = Field(ge=0, le=900)
-    protein_g: float = Field(ge=0, le=100)
-    carbs_g: float = Field(ge=0, le=100)
-    fat_g: float = Field(ge=0, le=100)
+    calories: float = Field(strict=True, ge=0, le=900)
+    protein_g: float = Field(strict=True, ge=0, le=100)
+    carbs_g: float = Field(strict=True, ge=0, le=100)
+    fat_g: float = Field(strict=True, ge=0, le=100)
 
     @model_validator(mode="after")
     def macros_fit_in_100g(self):
         if self.protein_g + self.carbs_g + self.fat_g > 100.5:
             raise ValueError("protein_g + carbs_g + fat_g cannot exceed 100 per 100 g")
+        expected = 4 * (self.protein_g + self.carbs_g) + 9 * self.fat_g
+        # Allow rounding and variations in label energy (e.g. fibre).
+        if abs(self.calories - expected) > max(10, expected * 0.25) or (
+            self.calories == 0 and expected > 0
+        ):
+            raise ValueError("Calories do not match the supplied macronutrients")
         return self
 
 
@@ -244,9 +259,9 @@ class Macros(BaseModel):
 
 
 class MealCreate(BaseModel):
-    food_id: int
-    quantity_g: float = Field(gt=0, le=5000)
-    date: date_type | None = None  # defaults to today
+    food_id: int = Field(strict=True, gt=0)
+    quantity_g: float = Field(strict=True, gt=0, le=5000)
+    date: LoggedDay | None = None  # defaults to today
     meal_type: MealType | None = None
 
 
@@ -266,7 +281,7 @@ WaterDate = Annotated[date_type, BeforeValidator(parse_water_date)]
 
 
 class WaterCreate(BaseModel):
-    date: WaterDate
+    date: Annotated[WaterDate, AfterValidator(logged_day)]
     amount_ml: int = Field(default=250, strict=True, ge=1, le=5000)
 
 

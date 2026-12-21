@@ -468,9 +468,10 @@ void main() {
           updatedAt: now,
         );
         final normalSpec = normalMeal.toBackendFoodSpec();
-        expect(normalSpec.baseQuantityG, 100.0);
-        expect(normalSpec.food.calories, 550);
-        expect(normalSpec.food.proteinG, 48);
+        expect(normalSpec.baseQuantityG, greaterThanOrEqualTo(118.0));
+        final factor = normalSpec.baseQuantityG / 100;
+        expect(normalSpec.food.calories * factor, closeTo(550, 0.001));
+        expect(normalSpec.food.proteinG * factor, closeTo(48, 0.001));
 
         final bigMeal = CustomMeal(
           id: 'cm_2',
@@ -615,7 +616,9 @@ void main() {
       await tester.tap(find.text('Save Workout'));
       await pumpApp(tester);
       expect(find.text('Workout Completed!'), findsOneWidget);
-      final done = find.byKey(const ValueKey<String>('workout_summary_awesome_btn'));
+      final done = find.byKey(
+        const ValueKey<String>('workout_summary_awesome_btn'),
+      );
       await tester.ensureVisible(done);
       await tester.tap(done);
       await pumpApp(tester);

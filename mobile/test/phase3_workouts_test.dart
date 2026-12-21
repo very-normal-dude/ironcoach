@@ -507,13 +507,14 @@ void main() {
       if (options.path == '/workouts') return _json(<dynamic>[]);
       if (options.path == '/tools/1rm') {
         expect(options.queryParameters['weight_kg'], 100.0);
-        expect(options.queryParameters['reps'], 5);
+        final reps = options.queryParameters['reps'] as int;
+        expect(reps, anyOf(5, 12));
         expect(options.queryParameters['formula'], 'brzycki');
         return _json(<String, dynamic>{
           'weight_kg': 100.0,
-          'reps': 5,
+          'reps': reps,
           'formula': 'brzycki',
-          'estimated_1rm_kg': 112.5,
+          'estimated_1rm_kg': reps == 5 ? 112.5 : 144.0,
         });
       }
       return _json(<String, dynamic>{'detail': 'Not found'}, statusCode: 404);
@@ -542,6 +543,12 @@ void main() {
 
     expect(find.text('Estimated 1RM'), findsOneWidget);
     expect(find.text('112.5 kg'), findsOneWidget);
+    final warning = find.textContaining('less reliable above 10 reps');
+    expect(warning, findsNothing);
+    await tester.enterText(fields.at(1), '12');
+    await tester.tap(find.text('Calculate 1RM'));
+    await pumpApp(tester);
+    expect(warning, findsOneWidget);
   });
 
   testWidgets(

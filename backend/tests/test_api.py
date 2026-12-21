@@ -1067,3 +1067,38 @@ def test_anes_rejects_malformed_input(client, invalid):
     headers = register_and_login(client)
     response = client.post(ANES_PATH, json=ANES_REQUEST | invalid, headers=headers)
     assert response.status_code == 422
+
+
+def test_metric_and_log_limits(client):
+    h = register_and_login(client)
+    for weight, height in [(25, 100), (350, 250)]:
+        assert client.patch("/auth/me", headers=h, json={"weight_kg": weight, "height_cm": height}).status_code == 200
+    for field, value in [("weight_kg", 24.9), ("weight_kg", 351), ("height_cm", 99), ("height_cm", 251)]:
+        assert client.patch("/auth/me", headers=h, json={field: value}).status_code == 422
+    lift = {"exercise_id": bench_id(client), "weight_kg": 1000, "reps": 30}
+    for key, value in [("weight_kg", True), ("reps", True), ("weight_kg", 0), ("reps", 31)]:
+        assert client.post("/workouts", headers=h, json={"sets": [{**lift, key: value}]}).status_code == 422
+    for route, data in [("/workouts", {"sets": [lift]}), ("/meals", {"food_id": 1, "quantity_g": 1}), ("/water/entries", {})]:
+        assert client.post(route, headers=h, json={**data, "date": "2099-01-01"}).status_code == 422
+    food = {"name": "Test", "calories": 0, "protein_g": 0, "carbs_g": 0, "fat_g": 100}
+    assert client.post("/foods", headers=h, json=food).status_code == 422
+    assert client.post("/foods", headers=h, json={**food, "calories": 900}).status_code == 201
+
+
+def test_chronological_pr_and_window(client):
+    from datetime import date, timedelta
+
+    h = register_and_login(client)
+    ex = bench_id(client)
+    log_set(client, h, ex, 90, 1)
+    yesterday = (date.today() - timedelta(days=1)).isoformat()
+    old = log_set(client, h, ex, 80, 1, yesterday)
+    assert client.get("/workouts", headers=h).json()[0]["sets"][0]["is_pr"]
+    for route in ["activity", "muscle-volume"]:
+        rows = client.get("/stats/" + route, headers=h, params={"days": 1}).json()
+        assert len(rows) == 1 and rows[0]["sets"] == 1
+    client.delete(f"/workouts/{old['id']}", headers=h)
+    assert not client.get("/workouts", headers=h).json()[0]["sets"][0]["is_pr"]
+    warmup = {"exercise_id": ex, "weight_kg": 110, "reps": 1, "set_type": "warmup"}
+    assert not client.post("/workouts", headers=h, json={"sets": [warmup]}).json()["sets"][0]["is_pr"]
+    assert log_set(client, h, ex, 100, 1)["sets"][0]["is_pr"]

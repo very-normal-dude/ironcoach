@@ -12,11 +12,11 @@ from app.services.intelligence.training_engine import SessionEvidence, recommend
 router = APIRouter(prefix="/intelligence", tags=["intelligence"])
 
 class ProgressionRequest(BaseModel):
-    weight_kg: float = Field(gt=0, le=1000, allow_inf_nan=False)
-    increment_kg: float = Field(gt=0, le=50, allow_inf_nan=False)
-    target_min: int = Field(ge=1, le=30)
-    target_max: int = Field(ge=1, le=30)
-    working_sets: int = Field(ge=1, le=20)
+    weight_kg: float = Field(strict=True, gt=0, le=1000, allow_inf_nan=False)
+    increment_kg: float = Field(strict=True, gt=0, le=50, allow_inf_nan=False)
+    target_min: int = Field(strict=True, ge=1, le=30)
+    target_max: int = Field(strict=True, ge=1, le=30)
+    working_sets: int = Field(strict=True, ge=1, le=20)
     all_logged_sets_are_working_sets: bool = False
     technique_ok_in_both_sessions: bool = False
     rir_at_least_two_in_both_sessions: bool = False
@@ -62,11 +62,11 @@ def training_progression(exercise_id: int, data: ProgressionRequest,
 
 
 class RecordedProgressionRequest(BaseModel):
-    weight_kg: float = Field(gt=0, le=1000, allow_inf_nan=False)
-    increment_kg: float = Field(gt=0, le=50, allow_inf_nan=False)
-    target_min: int = Field(ge=1, le=30)
-    target_max: int = Field(ge=1, le=30)
-    working_sets: int = Field(ge=1, le=20)
+    weight_kg: float = Field(strict=True, gt=0, le=1000, allow_inf_nan=False)
+    increment_kg: float = Field(strict=True, gt=0, le=50, allow_inf_nan=False)
+    target_min: int = Field(strict=True, ge=1, le=30)
+    target_max: int = Field(strict=True, ge=1, le=30)
+    working_sets: int = Field(strict=True, ge=1, le=20)
 
     @model_validator(mode="after")
     def validate_range(self):

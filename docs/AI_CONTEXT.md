@@ -124,6 +124,9 @@ Rules the app can rely on:
 
 ## 8. Status
 
+- Profile and measurement writes use 25–350 kg, 100–250 cm and ages 18–100 where applicable. Logged sets use (0, 1000] kg and 1–30 reps. Mobile calculators warn above 10 reps.
+
+
 - Coach chat supports personalized context through an opt-in switch in Settings, off by default and stored locally per account and server. While enabled, Flutter sends consent on every applicable message. The backend reads the authenticated profile, dated bodyweight, recent exercise progress, recorded intake and water, and saved ANES results; the client supplies its selected experience level. Fresh ANES receipts can be attached from the chat calculator with separate consent. ATES and ANES remain authoritative, and historical estimates are dated.
 
 - Signed-in users can change their password from Settings via `POST /auth/change-password`.
@@ -193,6 +196,8 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-21: Reject future workout, meal and water writes against server calendar day. Stats cover N days including today. Replay PRs for affected exercises on insertion/deletion by date and ID, excluding warmups and using first working session as baseline. Custom foods use 4/4/9 kcal per gram with tolerance max(10 kcal per 100 g, 25% of estimate), rejecting zero kcal with nonzero macros. Serving conversion accounts for total macro mass.
 
 - 2026-12-21 — Move chat consent to Settings and persist it per server and account. Reset only the optional one-message nutrition attachment between messages and conversations. Replace the weekly nutrition button with first-use setup and automatic fresh estimates on subsequent advice requests. Save eligible setup and recurring consent locally; use the existing receipt and consent API contract. Users can disable or redo setup in Settings, and clearing local account data removes these preferences.
 

@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, or_, select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app import models, schemas
@@ -66,6 +66,8 @@ def last_session(
         .where(
             models.WorkoutSession.user_id == user.id,
             models.WorkoutSet.exercise_id == exercise_id,
+            models.WorkoutSession.date <= date.today(),
+            models.WorkoutSet.set_type.is_distinct_from("warmup"),
         )
         .order_by(models.WorkoutSession.date.desc(), models.WorkoutSession.id.desc())
         .limit(1)
@@ -78,6 +80,7 @@ def last_session(
         .where(
             models.WorkoutSet.session_id == row.id,
             models.WorkoutSet.exercise_id == exercise_id,
+            models.WorkoutSet.set_type.is_distinct_from("warmup"),
         )
         .order_by(models.WorkoutSet.id)
     ).all()
@@ -97,6 +100,29 @@ def calculate_1rm(
     )
 
 
+def _refresh_records(db: Session, user_id: int, exercise_ids: set[int]) -> None:
+    """Replay only affected exercises, preserving the first-session baseline."""
+    db.flush()
+    workout, lift = models.WorkoutSession, models.WorkoutSet
+    rows = db.execute(
+        select(lift, workout.id).join(workout, workout.id == lift.session_id)
+        .where(workout.user_id == user_id, lift.exercise_id.in_(exercise_ids),
+               workout.date <= date.today())
+        .order_by(workout.date, workout.id, lift.id)
+    )
+    best = {}
+    first = {}
+    for item, session_id in rows:
+        key = item.exercise_id
+        if item.set_type == "warmup":
+            item.is_pr = False
+            continue
+        baseline = first.setdefault(key, session_id)
+        previous = best.get(key, 0)
+        item.is_pr = session_id != baseline and item.estimated_1rm_kg > previous
+        best[key] = max(previous, item.estimated_1rm_kg)
+
+
 @router.post("/workouts", response_model=schemas.WorkoutOut, status_code=201)
 def create_workout(
     data: schemas.WorkoutCreate,
@@ -111,26 +137,11 @@ def create_workout(
     if missing:
         raise HTTPException(status_code=404, detail=f"Unknown exercise id(s): {sorted(missing)}")
 
-    # Seed the best values with saved history. Only exercises with prior workouts can
-    # earn a PR, and later sets must beat any PR already earned in this workout.
-    best = dict(
-        db.execute(
-            select(models.WorkoutSet.exercise_id, func.max(models.WorkoutSet.estimated_1rm_kg))
-            .join(models.WorkoutSession, models.WorkoutSession.id == models.WorkoutSet.session_id)
-            .where(
-                models.WorkoutSession.user_id == user.id,
-                models.WorkoutSet.exercise_id.in_(exercise_ids),
-            )
-            .group_by(models.WorkoutSet.exercise_id)
-        ).all()
-    )
-
     session = models.WorkoutSession(
         user_id=user.id, date=data.date or date.today(), notes=data.notes
     )
     for s in data.sets:
         estimate = estimate_1rm(s.weight_kg, s.reps)
-        previous = best.get(s.exercise_id)
         session.sets.append(
             models.WorkoutSet(
                 exercise_id=s.exercise_id,
@@ -141,12 +152,11 @@ def create_workout(
                 technique_ok=s.technique_ok,
                 pain_reported=s.pain_reported,
                 estimated_1rm_kg=estimate,
-                is_pr=previous is not None and estimate > previous,
+                is_pr=False,
             )
         )
-        if previous is not None:
-            best[s.exercise_id] = max(previous, estimate)
     db.add(session)
+    _refresh_records(db, user.id, exercise_ids)
     db.commit()
     db.refresh(session)
     return session
@@ -177,7 +187,9 @@ def delete_workout(
     session = db.get(models.WorkoutSession, workout_id)
     if session is None or session.user_id != user.id:
         raise HTTPException(status_code=404, detail="Workout not found")
+    affected = {item.exercise_id for item in session.sets}
     db.delete(session)
+    _refresh_records(db, user.id, affected)
     db.commit()
 
 
@@ -194,6 +206,8 @@ def exercise_progress(
         .where(
             models.WorkoutSession.user_id == user.id,
             models.WorkoutSet.exercise_id == exercise_id,
+            models.WorkoutSession.date <= date.today(),
+            models.WorkoutSet.set_type.is_distinct_from("warmup"),
         )
     ).all()
     best_per_day: dict[date, float] = defaultdict(float)
