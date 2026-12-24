@@ -1,6 +1,6 @@
+import '../../../core/l10n/numeric_input.dart';
 import 'package:iron_coach/core/metric_limits.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_strings.dart';
@@ -149,18 +149,19 @@ class _OneRmCalculatorTabState extends ConsumerState<OneRmCalculatorTab> {
                       Expanded(
                         child: TextFormField(
                           controller: _weightController,
+                          onChanged: (_) => setState(() {
+                            _result = null;
+                            _error = null;
+                          }),
                           enabled: !_isCalculating,
                           textDirection: TextDirection.ltr,
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'[0-9.]'),
-                            ),
-                          ],
+                          inputFormatters: const [NumericInput()],
                           validator: (v) => _validateWeight(v, strings),
                           decoration: InputDecoration(
+                            errorMaxLines: 4,
                             labelText: strings.weightKgInputLabel,
                             hintText: '100',
                           ),
@@ -170,14 +171,17 @@ class _OneRmCalculatorTabState extends ConsumerState<OneRmCalculatorTab> {
                       Expanded(
                         child: TextFormField(
                           controller: _repsController,
+                          onChanged: (_) => setState(() {
+                            _result = null;
+                            _error = null;
+                          }),
                           enabled: !_isCalculating,
                           textDirection: TextDirection.ltr,
                           keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
+                          inputFormatters: const [NumericInput()],
                           validator: (v) => _validateReps(v, strings),
                           decoration: InputDecoration(
+                            errorMaxLines: 4,
                             labelText: strings.repsInputLabel,
                             hintText: '5',
                           ),
@@ -263,7 +267,11 @@ class _OneRmCalculatorTabState extends ConsumerState<OneRmCalculatorTab> {
                               ? null
                               : () {
                                   SoundService.instance.playTap();
-                                  setState(() => _formula = 'epley');
+                                  setState(() {
+                                    _formula = 'epley';
+                                    _result = null;
+                                    _error = null;
+                                  });
                                 },
                         ),
                       ),
@@ -276,7 +284,11 @@ class _OneRmCalculatorTabState extends ConsumerState<OneRmCalculatorTab> {
                               ? null
                               : () {
                                   SoundService.instance.playTap();
-                                  setState(() => _formula = 'brzycki');
+                                  setState(() {
+                                    _formula = 'brzycki';
+                                    _result = null;
+                                    _error = null;
+                                  });
                                 },
                         ),
                       ),

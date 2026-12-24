@@ -270,6 +270,15 @@ void main() {
       await tester.tap(findNavTab('Progress'));
       await pumpApp(tester);
       expect(find.text('Body Mass Index (BMI)'), findsOneWidget);
+      final measurements = find.byType(TextField);
+      await tester.enterText(measurements.at(0), '٧٥');
+      await tester.enterText(measurements.at(1), '1');
+      await pumpApp(tester);
+      expect(find.text('750000.0'), findsNothing);
+      expect(find.text('Enter a valid height in cm (100–250)'), findsOneWidget);
+      await tester.enterText(measurements.at(1), '١٧٥');
+      await pumpApp(tester);
+      expect(find.text('24.5'), findsOneWidget);
       await tester.tap(find.text('Log Weight'));
       await pumpApp(tester);
       expect(find.text('Sign in to unlock full access'), findsOneWidget);

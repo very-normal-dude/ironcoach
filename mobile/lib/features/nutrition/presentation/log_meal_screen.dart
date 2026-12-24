@@ -134,7 +134,7 @@ class _LogMealScreenState extends ConsumerState<LogMealScreen> {
 
   String? _validateQuantity(String? raw, AppStrings strings) {
     final parsed = double.tryParse((raw ?? '').trim());
-    if (parsed == null || parsed <= 0 || parsed > 5000) {
+    if (parsed == null || !parsed.isFinite || parsed <= 0 || parsed > 5000) {
       return strings.quantityRangeError;
     }
     return null;
@@ -153,7 +153,10 @@ class _LogMealScreenState extends ConsumerState<LogMealScreen> {
     }
 
     final quantityG = double.tryParse(_quantityController.text.trim());
-    if (quantityG == null || quantityG <= 0 || quantityG > 5000) {
+    if (quantityG == null ||
+        !quantityG.isFinite ||
+        quantityG <= 0 ||
+        quantityG > 5000) {
       setState(() => _errorMessage = strings.quantityRangeError);
       return;
     }
@@ -292,6 +295,11 @@ class _LogMealScreenState extends ConsumerState<LogMealScreen> {
                 children: [
                   IronTextField(
                     controller: _quantityController,
+                    onChanged: (_) {
+                      if (_errorMessage != null) {
+                        setState(() => _errorMessage = null);
+                      }
+                    },
                     label: strings.quantityGramsLabel,
                     hint: strings.quantityGramsHint,
                     enabled: !_isSubmitting,

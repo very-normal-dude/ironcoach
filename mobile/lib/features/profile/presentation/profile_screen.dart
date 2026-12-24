@@ -555,10 +555,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     enabled: !_isSavingProfile,
                                     textDirection: TextDirection.ltr,
                                     keyboardType: TextInputType.number,
-                                    inputFormatters: [
-                                      const NumericInput(),
-                                      FilteringTextInputFormatter.digitsOnly,
-                                    ],
+                                    inputFormatters: const [NumericInput()],
                                     validator: (v) =>
                                         ProfileMetricValidators.validateAge(
                                           v,
@@ -580,12 +577,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                         const TextInputType.numberWithOptions(
                                           decimal: true,
                                         ),
-                                    inputFormatters: [
-                                      const NumericInput(),
-                                      FilteringTextInputFormatter.allow(
-                                        RegExp(r'[0-9.]'),
-                                      ),
-                                    ],
+                                    inputFormatters: const [NumericInput()],
                                     validator: (v) =>
                                         ProfileMetricValidators.validateHeightCm(
                                           v,
@@ -607,12 +599,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                         const TextInputType.numberWithOptions(
                                           decimal: true,
                                         ),
-                                    inputFormatters: [
-                                      const NumericInput(),
-                                      FilteringTextInputFormatter.allow(
-                                        RegExp(r'[0-9.]'),
-                                      ),
-                                    ],
+                                    inputFormatters: const [NumericInput()],
                                     validator: (v) =>
                                         ProfileMetricValidators.validateWeightKg(
                                           v,

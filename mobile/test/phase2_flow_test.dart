@@ -243,7 +243,7 @@ void main() {
         await tester.pageBack();
         await pumpApp(tester);
       }
-      await tester.enterText(fields.at(2), '25');
+      await tester.enterText(fields.at(2), '٢٥');
       await tester.ensureVisible(find.byType(Checkbox));
       await tester.tap(find.byType(Checkbox));
       await pumpApp(tester);
@@ -455,7 +455,7 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'dup@ironcoach.app');
     await tester.enterText(fields.at(1), 'password123');
-    await tester.enterText(fields.at(2), '25');
+    await tester.enterText(fields.at(2), '٢٥');
     await tester.ensureVisible(find.byType(Checkbox));
     await tester.tap(find.byType(Checkbox));
     await pumpApp(tester);

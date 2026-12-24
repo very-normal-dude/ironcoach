@@ -1,6 +1,5 @@
 import 'package:iron_coach/core/metric_limits.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/numeric_input.dart';
@@ -697,10 +696,7 @@ class _CustomMealFormSheetState extends ConsumerState<_CustomMealFormSheet> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                inputFormatters: [
-                  const NumericInput(),
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                ],
+                inputFormatters: const [NumericInput()],
                 validator: (v) => _validateMacro(v, strings, max: 5000),
                 decoration: InputDecoration(
                   labelText: '${strings.caloriesLabel} (${strings.unitKcal})',
@@ -719,10 +715,7 @@ class _CustomMealFormSheetState extends ConsumerState<_CustomMealFormSheet> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      inputFormatters: [
-                        const NumericInput(),
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      ],
+                      inputFormatters: const [NumericInput()],
                       validator: (v) => _validateMacro(v, strings, max: 500),
                       decoration: InputDecoration(
                         labelText:
@@ -740,10 +733,7 @@ class _CustomMealFormSheetState extends ConsumerState<_CustomMealFormSheet> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      inputFormatters: [
-                        const NumericInput(),
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      ],
+                      inputFormatters: const [NumericInput()],
                       validator: (v) => _validateMacro(v, strings, max: 500),
                       decoration: InputDecoration(
                         labelText:
@@ -761,10 +751,7 @@ class _CustomMealFormSheetState extends ConsumerState<_CustomMealFormSheet> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      inputFormatters: [
-                        const NumericInput(),
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      ],
+                      inputFormatters: const [NumericInput()],
                       validator: (v) => _validateMacro(v, strings, max: 500),
                       decoration: InputDecoration(
                         labelText: '${strings.fatLabel} (${strings.unitGram})',
@@ -1089,10 +1076,7 @@ class _LogCustomMealSheetState extends ConsumerState<_LogCustomMealSheet> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                inputFormatters: [
-                  const NumericInput(),
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                ],
+                inputFormatters: const [NumericInput()],
                 validator: (v) {
                   final parsed = double.tryParse((v ?? '').trim());
                   if (parsed == null ||

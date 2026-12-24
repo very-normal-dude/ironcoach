@@ -386,14 +386,12 @@ void main() {
     await tester.tap(find.text('Chicken breast, cooked'));
     await pumpApp(tester);
 
-    // Validate quantity > 0 and <= 5000
-    await tester.enterText(find.byType(TextFormField).first, '6000');
-    await tester.tap(find.text('Save Meal'));
-    await pumpApp(tester);
-    expect(
-      find.text('Enter a valid quantity between 0.1 and 5000 g.'),
-      findsOneWidget,
-    );
+    for (final invalid in ['6000', 'NaN', '-50', 'Infinity', '0']) {
+      await tester.enterText(find.byType(TextFormField).first, invalid);
+      await tester.tap(find.text('Save Meal'));
+      await pumpApp(tester);
+      expect(find.text('Enter a quantity above 0 and up to 5000 g.'), findsOneWidget);
+    }
 
     // Enter valid 200g, select Lunch, and submit
     await tester.enterText(find.byType(TextFormField).first, '200');

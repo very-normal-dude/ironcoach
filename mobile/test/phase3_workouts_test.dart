@@ -530,13 +530,13 @@ void main() {
     // Validation error on empty submit
     await tester.tap(find.text('Calculate 1RM'));
     await pumpApp(tester);
-    expect(find.text('Enter a weight between 0.1 and 1000 kg'), findsOneWidget);
+    expect(find.text('Enter a weight above 0 and up to 1000 kg'), findsOneWidget);
     expect(find.text('Reps must be between 1 and 30'), findsOneWidget);
 
     // Enter valid weight & reps, select Brzycki
     final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), '100');
-    await tester.enterText(fields.at(1), '5');
+    await tester.enterText(fields.at(0), '١٠٠');
+    await tester.enterText(fields.at(1), '٥');
     await tester.tap(find.text('Brzycki').hitTestable().last);
     await tester.tap(find.text('Calculate 1RM'));
     await pumpApp(tester);
@@ -549,6 +549,14 @@ void main() {
     await tester.tap(find.text('Calculate 1RM'));
     await pumpApp(tester);
     expect(warning, findsOneWidget);
+    await tester.enterText(fields.at(0), '-100');
+    await tester.enterText(fields.at(1), '-5');
+    await tester.tap(find.text('Calculate 1RM'));
+    await pumpApp(tester);
+    expect(find.text('Estimated 1RM'), findsNothing);
+    expect(warning, findsNothing);
+    expect(find.text('Enter a weight above 0 and up to 1000 kg'), findsOneWidget);
+    expect(find.text('Reps must be between 1 and 30'), findsOneWidget);
   });
 
   testWidgets(

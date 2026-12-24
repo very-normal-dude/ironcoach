@@ -1,6 +1,5 @@
 import 'package:iron_coach/core/metric_limits.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/numeric_input.dart';
@@ -530,7 +529,12 @@ class _FitnessCalculatorsSectionState
   ({double bmi, String label, Color color})? _computeBmi(AppStrings strings) {
     final w = double.tryParse(_bmiWeightController.text.trim());
     final hCm = double.tryParse(_bmiHeightController.text.trim());
-    if (w == null || hCm == null || w <= 0 || hCm <= 0) return null;
+    if (w == null ||
+        hCm == null ||
+        !MetricLimits.bodyWeight(w) ||
+        !MetricLimits.height(hCm)) {
+      return null;
+    }
     final hM = hCm / 100.0;
     final bmi = w / (hM * hM);
     if (bmi < 18.5) {
@@ -615,10 +619,18 @@ class _FitnessCalculatorsSectionState
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      ],
+                      inputFormatters: const [NumericInput()],
                       decoration: InputDecoration(
+                        errorMaxLines: 4,
+                        errorText:
+                            _bmiWeightController.text.isNotEmpty &&
+                                !MetricLimits.bodyWeight(
+                                  double.tryParse(
+                                    _bmiWeightController.text.trim(),
+                                  ),
+                                )
+                            ? strings.weightValidationError
+                            : null,
                         labelText: '${strings.weightLabel} (${strings.unitKg})',
                       ),
                     ),
@@ -632,10 +644,18 @@ class _FitnessCalculatorsSectionState
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      ],
+                      inputFormatters: const [NumericInput()],
                       decoration: InputDecoration(
+                        errorMaxLines: 4,
+                        errorText:
+                            _bmiHeightController.text.isNotEmpty &&
+                                !MetricLimits.height(
+                                  double.tryParse(
+                                    _bmiHeightController.text.trim(),
+                                  ),
+                                )
+                            ? strings.heightValidationError
+                            : null,
                         labelText: '${strings.heightLabel} (${strings.unitCm})',
                       ),
                     ),
@@ -800,14 +820,16 @@ class _FitnessCalculatorsSectionState
                     Expanded(
                       child: TextFormField(
                         controller: _liftWeightController,
+                        enabled: !_isCalculating1Rm,
+                        onChanged: (_) => setState(() {
+                          _oneRmResult = null;
+                          _oneRmError = null;
+                        }),
                         textDirection: TextDirection.ltr,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        inputFormatters: [
-                          const NumericInput(),
-                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                        ],
+                        inputFormatters: const [NumericInput()],
                         validator: (v) {
                           final parsed = double.tryParse(v?.trim() ?? '');
                           if (parsed == null || !MetricLimits.load(parsed)) {
@@ -816,6 +838,7 @@ class _FitnessCalculatorsSectionState
                           return null;
                         },
                         decoration: InputDecoration(
+                          errorMaxLines: 4,
                           labelText: strings.weightKgInputLabel,
                         ),
                       ),
@@ -824,12 +847,14 @@ class _FitnessCalculatorsSectionState
                     Expanded(
                       child: TextFormField(
                         controller: _liftRepsController,
+                        enabled: !_isCalculating1Rm,
+                        onChanged: (_) => setState(() {
+                          _oneRmResult = null;
+                          _oneRmError = null;
+                        }),
                         textDirection: TextDirection.ltr,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          const NumericInput(),
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
+                        inputFormatters: const [NumericInput()],
                         validator: (v) {
                           final parsed = int.tryParse(v?.trim() ?? '');
                           if (parsed == null || parsed < 1 || parsed > 30) {
@@ -838,6 +863,7 @@ class _FitnessCalculatorsSectionState
                           return null;
                         },
                         decoration: InputDecoration(
+                          errorMaxLines: 4,
                           labelText: strings.repsInputLabel,
                         ),
                       ),
@@ -851,7 +877,12 @@ class _FitnessCalculatorsSectionState
                       child: _CalcChip(
                         label: strings.formulaEpley,
                         selected: _formula == 'epley',
-                        onTap: () => setState(() => _formula = 'epley'),
+                        onTap: () => setState(() {
+                          if (_isCalculating1Rm) return;
+                          _formula = 'epley';
+                          _oneRmResult = null;
+                          _oneRmError = null;
+                        }),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -859,7 +890,12 @@ class _FitnessCalculatorsSectionState
                       child: _CalcChip(
                         label: strings.formulaBrzycki,
                         selected: _formula == 'brzycki',
-                        onTap: () => setState(() => _formula = 'brzycki'),
+                        onTap: () => setState(() {
+                          if (_isCalculating1Rm) return;
+                          _formula = 'brzycki';
+                          _oneRmResult = null;
+                          _oneRmError = null;
+                        }),
                       ),
                     ),
                   ],
@@ -1056,10 +1092,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              inputFormatters: [
-                const NumericInput(),
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹.,٫]')),
-              ],
+              inputFormatters: const [NumericInput()],
               validator: (v) {
                 final parsed = double.tryParse(_normalizeWeight(v ?? ''));
                 if (!MetricLimits.bodyWeight(parsed)) {
@@ -1068,6 +1101,7 @@ class _LogWeightDialogState extends State<_LogWeightDialog> {
                 return null;
               },
               decoration: InputDecoration(
+                errorMaxLines: 4,
                 labelText: strings.weightKgInputLabel,
                 hintText: '78.5',
               ),

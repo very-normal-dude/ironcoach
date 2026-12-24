@@ -630,8 +630,8 @@ class AppStrings {
   String get estimatedOneRmLabel =>
       _pick(ar: 'الـ 1RM التقديري', en: 'Estimated 1RM');
   String get weightRangeError => _pick(
-    ar: 'أدخل وزناً بين 0.1 و 1000 كغ',
-    en: 'Enter a weight between 0.1 and 1000 kg',
+    ar: 'أدخل وزناً أكبر من صفر وحتى 1000 كغ',
+    en: 'Enter a weight above 0 and up to 1000 kg',
   );
   String get repsRangeError => _pick(
     ar: 'التكرارات يجب أن تكون من 1 إلى 30',
@@ -853,8 +853,8 @@ class AppStrings {
     en: 'Please select a food before saving.',
   );
   String get quantityRangeError => _pick(
-    ar: 'أدخل كمية صالحة بين 0.1 و 5000 غرام.',
-    en: 'Enter a valid quantity between 0.1 and 5000 g.',
+    ar: 'أدخل كمية أكبر من صفر وحتى 5000 غرام.',
+    en: 'Enter a quantity above 0 and up to 5000 g.',
   );
 
   // Phase 5: Progress & Statistics

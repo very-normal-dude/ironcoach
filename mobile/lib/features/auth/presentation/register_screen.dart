@@ -1,3 +1,4 @@
+import '../../../core/l10n/numeric_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -88,6 +89,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         children: [
           TextFormField(
             controller: _ageController,
+            inputFormatters: const [NumericInput()],
             enabled: !_isSubmitting,
             keyboardType: TextInputType.number,
             textDirection: TextDirection.ltr,

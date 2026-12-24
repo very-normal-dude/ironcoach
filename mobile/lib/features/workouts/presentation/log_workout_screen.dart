@@ -77,8 +77,8 @@ class _SetRowDraft {
       id: setId,
       plannedWeightKg: plannedWeightKg,
       plannedReps: plannedReps,
-      recordedWeightKg: w,
-      recordedReps: r,
+      recordedWeightKg: MetricLimits.load(w) ? w : null,
+      recordedReps: r != null && r >= 1 && r <= 30 ? r : null,
       isCompleted: isCompleted,
       completedAtUtc: completedAtUtc,
       rir: rir,
@@ -2232,12 +2232,9 @@ class _ExerciseLogCard extends StatelessWidget {
                                         const TextInputType.numberWithOptions(
                                           decimal: true,
                                         ),
-                                    inputFormatters: [
-                                      const NumericInput(),
-                                      FilteringTextInputFormatter.allow(
-                                        RegExp(r'[0-9.]'),
-                                      ),
-                                    ],
+                                    inputFormatters: const [NumericInput()],
+                                    autovalidateMode: AutovalidateMode
+                                        .onUserInteractionIfError,
                                     validator: _validateWeight,
                                     decoration: InputDecoration(
                                       errorStyle: const TextStyle(
@@ -2302,10 +2299,9 @@ class _ExerciseLogCard extends StatelessWidget {
                                     textDirection: TextDirection.ltr,
                                     textAlign: TextAlign.center,
                                     keyboardType: TextInputType.number,
-                                    inputFormatters: [
-                                      const NumericInput(),
-                                      FilteringTextInputFormatter.digitsOnly,
-                                    ],
+                                    inputFormatters: const [NumericInput()],
+                                    autovalidateMode: AutovalidateMode
+                                        .onUserInteractionIfError,
                                     validator: _validateReps,
                                     decoration: InputDecoration(
                                       errorStyle: const TextStyle(
@@ -3052,10 +3048,7 @@ class _EditSetTargetDialogState extends State<_EditSetTargetDialog> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              inputFormatters: [
-                const NumericInput(),
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-              ],
+              inputFormatters: const [NumericInput()],
               validator: (v) {
                 final raw = (v ?? '').trim();
                 if (raw.isEmpty) return null;
@@ -3076,10 +3069,7 @@ class _EditSetTargetDialogState extends State<_EditSetTargetDialog> {
               controller: _repsCtrl,
               textDirection: TextDirection.ltr,
               keyboardType: TextInputType.number,
-              inputFormatters: [
-                const NumericInput(),
-                FilteringTextInputFormatter.digitsOnly,
-              ],
+              inputFormatters: const [NumericInput()],
               validator: (v) {
                 final raw = (v ?? '').trim();
                 if (raw.isEmpty) return null;
