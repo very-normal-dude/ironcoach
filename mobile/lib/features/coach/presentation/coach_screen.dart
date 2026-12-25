@@ -838,7 +838,6 @@ class _CoachChatTabState extends ConsumerState<_CoachChatTab> {
           _ChatActionChip(
             icon: Icons.add_comment_outlined,
             label: strings.newChatLabel,
-            highlight: chatState.activeSessionId != null,
             onTap: isGuest
                 ? () => showGuestAuthGateModal(context, ref)
                 : ((chatState.isSending || chatState.isLoadingConversation)
@@ -1169,14 +1168,12 @@ class _ChatActionChip extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.badgeCount = 0,
-    this.highlight = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
   final int badgeCount;
-  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -1193,32 +1190,20 @@ class _ChatActionChip extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
-              color: highlight
-                  ? AppColors.kiwiLime.withValues(alpha: 0.14)
-                  : AppColors.charcoal,
+              color: AppColors.charcoal,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: highlight
-                    ? AppColors.kiwiLime.withValues(alpha: 0.55)
-                    : AppColors.subtleBorder,
-              ),
+              border: Border.all(color: AppColors.subtleBorder),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  icon,
-                  size: 15,
-                  color: highlight ? AppColors.kiwiLime : AppColors.offWhite,
-                ),
+                Icon(icon, size: 15, color: AppColors.offWhite),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     label,
                     style: textTheme.labelMedium?.copyWith(
-                      color: highlight
-                          ? AppColors.kiwiLime
-                          : AppColors.offWhite,
+                      color: AppColors.offWhite,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1231,13 +1216,13 @@ class _ChatActionChip extends StatelessWidget {
                       vertical: 1,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.kiwiLime,
+                      color: AppColors.charcoalElevated,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       '$badgeCount',
                       style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.nearBlack,
+                        color: AppColors.secondaryGray,
                         fontWeight: FontWeight.w800,
                         fontSize: 10,
                       ),

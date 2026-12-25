@@ -35,7 +35,7 @@
   - Main Background (Near Black): `#080A07`
   - Surface / Cards (Charcoal): `#191D19`
   - Primary Text (Off White): `#F5F7F0`
-  - Secondary Text (Gray): `#777E75`
+  - Secondary Text (Gray): `#9AA397`
   - Optional Secondary Accent (Electric Blue): `#4D8DFF`
   - Error Only (Red): `#FF4545`
 - **FORBIDDEN**: Do NOT use orange (`#FF5722` or any orange shade) anywhere in the interface.
