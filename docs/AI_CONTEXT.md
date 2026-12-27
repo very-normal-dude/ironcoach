@@ -176,7 +176,7 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [x] Nutrition includes authenticated water logging, goals, and daily history. See [Water API for Nour](WATER_API.md).
 - [x] Backend persists optional account display names across sign-ins.
 - [x] Optional server-side coach history and a rules-based home recommendation in Arabic and English.
-- Password recovery is available in Flutter and the API. See [Password recovery API](PASSWORD_RESET_API.md) for the contract and SMTP setup.
+- Password recovery is available in Flutter and the API. `python scripts/setup_smtp.py` configures a dedicated Gmail sender locally after an SMTP test; each backend needs its own private `.env` configuration. Live inbox delivery must be verified by the developer. See [Password recovery API](PASSWORD_RESET_API.md) for the contract and SMTP setup.
 - Arabic exercise catalog rollout is partial. Flutter selects optional Arabic exercise fields, and the food importer populates the existing Arabic name column.
 - [x] Versioned SQLite upgrades and backup/restore commands.
 - [x] Backend requires a private HS256 signing key at startup.
@@ -196,6 +196,8 @@ ANES Stage 3 adds an authenticated, read-only adaptive preview in the existing E
 - [ ] Verify a live Gemini response with confirmed zero-cost provider configuration. See [Stage 6 verification](ATES_STAGE6.md).
 
 ## 9. Decisions log (newest first; AIs: add a line when something is decided)
+
+- 2026-12-27: Keep password recovery provider-agnostic. Add an optional Gmail SMTP setup helper for local development, testing on STARTTLS before saving credentials in the ignored backend `.env`. No API, database or Flutter changes.
 
 - 2026-12-21: Reject future workout, meal and water writes against server calendar day. Stats cover N days including today. Replay PRs for affected exercises on insertion/deletion by date and ID, excluding warmups and using first working session as baseline. Custom foods use 4/4/9 kcal per gram with tolerance max(10 kcal per 100 g, 25% of estimate), rejecting zero kcal with nonzero macros. Serving conversion accounts for total macro mass.
 

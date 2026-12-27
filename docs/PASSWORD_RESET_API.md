@@ -22,4 +22,16 @@ The database enforces a 60-second cooldown and hourly limits of five code reques
 3. For manual testing without sending external email, start an SMTP capture service on the same machine and set `SMTP_HOST=127.0.0.1`, `SMTP_PORT` to its listening port, `SMTP_SECURITY=local` and `SMTP_SENDER=ironcoach@example.org` in `backend/.env`. Leave `SMTP_USERNAME` and `SMTP_PASSWORD` empty. Read the message in the capture service, then enter its code in the app.
 4. For external delivery when authorized, configure an SMTP relay you already have access to. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SENDER`, and the relay credentials if required. Use `SMTP_SECURITY=starttls` (typically port 587) or `SMTP_SECURITY=ssl` (typically port 465) according to the relay’s settings. The sender must be permitted by the relay. Restart the API after changing the environment.
 
+## Gmail setup for local development (optional)
+
+Use a dedicated Gmail sender account, not your personal mailbox. Enable Google 2-Step Verification and create an App Password at https://myaccount.google.com/apppasswords. Some Google accounts do not permit App Passwords; in that case use an authorized SMTP relay or local capture instead.
+
+From `backend/` with your existing virtual environment active and `.env` already configured:
+
+```powershell
+python scripts/setup_smtp.py
+```
+
+Enter the dedicated Gmail address and the generated App Password at the hidden local prompt. The helper sends one explicitly labeled test email to the sender using STARTTLS on port 587. Only after SMTP accepts that message does it update the six SMTP settings in `.env`, preserving your existing database and signing key. Never share the App Password, paste it into chat, or commit `.env`. Check the inbox (including spam), restart FastAPI, and request a reset for a registered test account whose inbox you control. The SMTP test is not a reset code and does not prove inbox delivery. Provider limits apply; this is intended for local development and demonstration, not production-scale email.
+
 SMTP is disabled by default. Local capture is free. External delivery can be free if the relay offers sufficient quota and permits your sender. Provider quotas, authentication rules, hosting egress restrictions and spam filtering can affect delivery. Delivery runs after the API response, with no durable queue or automatic retry. If delivery fails or the worker stops, the user can request a new code after the cooldown. The server logs a generic delivery failure without recording the address or code.
